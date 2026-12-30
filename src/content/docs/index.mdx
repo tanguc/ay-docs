@@ -1,0 +1,100 @@
+---
+title: AyStack in 5 minutes
+description: What ay and its gateway do, in one drawing.
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+import Office from '../../components/Office.astro';
+
+After this page you know what happens between Claude Code and your AI plans, and which page to open next.
+
+Say you have two Claude plans, one from work and one of your own. Without ay, you sign out and in again to change between them. With ay, each plan has its own command, and you can let one take over when the other is at its limit.
+
+<figure class="ay-fig">
+<svg viewBox="0 0 640 690" role="img" aria-labelledby="flow-title flow-desc" style="max-width:36rem;margin-inline:auto" font-size="28" text-anchor="middle" fill="#f7efeb">
+<title id="flow-title">From Claude Code to your accounts</title>
+<desc id="flow-desc">Claude Code sends its key to the gateway. The key can use two accounts, work and personal. Work is at its limit, so personal answers.</desc>
+<g fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M320 120V290" stroke="#ff6a45" />
+<path d="M210 416C210 456 158 446 158 482" stroke="#f3bb62" />
+<path d="M430 416C430 456 482 446 482 506" stroke="#ff6a45" />
+<path d="M126 484H190" stroke="#f3bb62" />
+</g>
+<g fill="#120d0b" stroke="#4d3e37" stroke-width="2">
+<rect x="140" y="8" width="360" height="112" rx="14" />
+<rect x="225" y="172" width="190" height="64" rx="14" stroke="#ff6a45" />
+<rect x="100" y="290" width="440" height="122" rx="14" />
+<rect x="8" y="512" width="300" height="168" rx="14" />
+<rect x="332" y="512" width="300" height="168" rx="14" stroke="#ff6a45" />
+</g>
+<text x="320" y="56" font-size="32" font-weight="700">Claude Code</text>
+<text x="320" y="96" fill="#c7b8b1">on your Mac</text>
+<g fill="none" stroke="#ff6a45" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><circle cx="262" cy="204" r="11" /><path d="M273 204H304M297 204V215" /></g>
+<text x="352" y="214" font-weight="700">key</text>
+<text x="320" y="340" font-size="32" font-weight="700">gateway</text>
+<text x="320" y="382" fill="#c7b8b1">picks the account</text>
+<text x="158" y="560" font-size="32" font-weight="700">work</text>
+<text x="158" y="602" fill="#c7b8b1">first account</text>
+<text x="158" y="648" fill="#f3bb62">at its limit</text>
+<text x="482" y="560" font-size="32" font-weight="700">personal</text>
+<text x="482" y="602" fill="#c7b8b1">second account</text>
+<text x="482" y="648" fill="#ff6a45">answers now</text>
+</svg>
+<figcaption>This key can use two accounts. Work is at its limit, so personal answers. When the limit is over, work answers again.</figcaption>
+</figure>
+
+## What happens when you send a message
+
+1. You start Claude Code with a command such as `ay-claude-work`.
+2. Claude Code sends your message to the gateway, together with a key.
+3. The gateway looks at the key to see which accounts may answer.
+4. The gateway passes the message to one of them, and the answer comes back to Claude Code.
+
+A key with one account stops when that account is at its limit. A key with two accounts goes on with the second one. The gateway never uses an account that the key can't use.
+
+## Three words to know
+
+**Gateway**: a small program that runs in the background on your Mac. It holds your sign-ins and passes messages on to your accounts.
+
+**Account**: one AI plan you signed in to, such as Claude, ChatGPT or GitHub Copilot. You give it a short name, for example `work`.
+
+**Key**: a password that a command or an app shows to the gateway. It decides which accounts can answer. One key can use several accounts. `ay` makes a key for each account you add, so you don't have to type one.
+
+## The parts
+
+| Part | What you do with it |
+| --- | --- |
+| `ay` | Type it in a terminal. It signs accounts in and starts Claude Code on the one you name |
+| the gateway | Nothing on most days. It starts by itself and stays in the background |
+| <Office to="/">the back office</Office> | Open it in your browser to see and change keys, accounts and limits. On your own Mac it is at `http://localhost:8317/admin` |
+| ay-bar | Look at it in your menu bar. It shows how much of each limit is left, and when the limit starts again. It needs macOS 15 |
+
+You need only `ay` to begin. During the install you also see the name `bulkhead`. It is the part of the gateway that keeps your accounts apart, and you never start it yourself.
+
+## What you type
+
+Say you added a Claude account and a ChatGPT account, and called both `work`:
+
+```sh
+ay-claude-work    # Claude Code on your Claude account
+ay-codex-work     # Claude Code on your ChatGPT account
+ay                # your default account, the first one you added
+```
+
+Two terminals can use two accounts at the same time. The line at the bottom of Claude Code shows the account and the model you are on.
+
+## Pick what you want to do
+
+<CardGrid>
+<LinkCard title="Install and add an account" description="From nothing to a first answer." href="/docs/install/" />
+<LinkCard title="Use two accounts" description="Let one go on when the other is at its limit." href="/docs/two-accounts/" />
+<LinkCard title="See who answers" description="Find out which account a message goes to." href="/docs/who-answers/" />
+<LinkCard title="Give out a key" description="For an app, a script or another person." href="/docs/keys/" />
+<LinkCard title="Open the back office" description="See and change your gateway in the browser." href="/docs/back-office/" />
+<LinkCard title="Add another computer" description="Use the same accounts on a second Mac." href="/docs/another-computer/" />
+<LinkCard title="Fix a problem" description="What to check when something stops." href="/docs/troubleshooting/" />
+</CardGrid>
+
+## Next
+
+[Install ay and add your first account](/docs/install/). If you have ay already, go on with [two accounts](/docs/two-accounts/).

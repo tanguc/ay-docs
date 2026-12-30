@@ -1,0 +1,166 @@
+---
+title: Install and add your first account
+description: From nothing to a first answer in Claude Code.
+---
+
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+
+After this page, Claude Code runs on your Mac with your own AI account.
+
+## What you need
+
+- A Mac with macOS 13 or later, Apple silicon or Intel. The menu bar app ay-bar needs macOS 15. On an older Mac the installer leaves it out.
+- One of these: a Claude plan (Pro, Max or Team), a ChatGPT plan (free or paid), or a GitHub account with Copilot.
+
+You don't need an API key. If Claude Code is missing or too old, the installer offers to install or update it.
+
+## Install
+
+Open the Terminal app and choose one way. Both install the same parts: `ay`, the gateway and ay-bar.
+
+<Tabs>
+<TabItem label="Homebrew">
+
+```sh
+brew install tanguc/tap/ay
+ay login
+```
+
+The first `ay login` starts the installer and then signs you in.
+
+</TabItem>
+<TabItem label="One line">
+
+```sh
+curl -fsSL https://ay.sergentanguc.com/download | bash
+```
+
+The installer signs you in at the end.
+
+</TabItem>
+</Tabs>
+
+<Aside type="caution" title="Claude Code will not ask before it acts">
+After a new install, `ay` starts Claude Code with its permission prompts off. It runs commands and edits files without asking you. To change that, see [Turn the permission prompts on](#turn-the-permission-prompts-on).
+</Aside>
+
+## Answer the questions
+
+Use Up, Down and Enter to choose. Ctrl-C at the first question leaves, and nothing is installed.
+
+<Steps>
+
+1. **Which account do you want to use?** Choose Claude, ChatGPT / Codex or GitHub Copilot. For Copilot, the next question is where your GitHub account is: github.com or a company address.
+
+2. **Claude Code is not on this Mac. Install it?** You see this only when it is missing. If yours is too old, the question is whether to update it. Enter means yes.
+
+3. Wait while the parts are installed. Each one gets a line:
+
+   ```text
+   ✓ gateway       installed, runs in the background
+   ✓ bulkhead      installed
+   ✓ ay            installed
+   ✓ ay-bar        installed, open /Applications/ay-bar.app
+   ```
+
+4. **Sign in.** The terminal shows a link. Press Enter to open it in your browser and sign in there. For Copilot, type the code from the terminal on the page that opens. Then come back to the terminal.
+
+5. **Name this account.** ay proposes a name from your email. Press Enter to keep it, or type your own, such as `work`. The name becomes part of the command: `ay-claude-work`.
+
+6. **Which models should ay-claude-work use?** Press Enter to take the proposal. You can change it later with `ay models work`.
+
+7. **Add another account?** Enter means no. You can add more at any time.
+
+</Steps>
+
+If you already have a status line in Claude Code, ay also asks whether to use its own in the sessions it starts.
+
+## Start Claude Code
+
+The installer ends with the command to type. If it says "Open a new terminal", do that first.
+
+<Steps>
+
+1. Go to a project folder and type the command with the name you chose:
+
+   ```sh
+   ay-claude-work
+   ```
+
+   A ChatGPT account called work has the command `ay-codex-work`, a Copilot account `ay-copilot-work`. Plain `ay` starts your default account, the first one you added.
+
+2. The first time, Claude Code asks you to confirm that it may work without asking. Choose **Yes, I accept**. "No, exit" is selected at first, so move to the other line before you press Enter.
+
+3. Ask something. The line at the bottom shows the account, the model and how full the context is:
+
+   ```text
+   Claude work | Opus 5.6 | 18% context
+   ```
+
+</Steps>
+
+To see your limits in the menu bar, open ay-bar from the Applications folder.
+
+### Turn the permission prompts on
+
+Open `~/.config/ay/config.yaml` in a text editor and change this line:
+
+```yaml
+skip_permissions: false
+```
+
+The next session uses Claude Code's own permission mode.
+
+## Check that all is fine
+
+```sh
+ay doctor
+```
+
+It checks your settings, Claude Code, the gateway and every account. The output starts like this:
+
+```text
+ok   config /Users/ada/.config/ay/config.yaml
+ok   claude /Users/ada/.local/bin/claude 2.1.354 (needs 2.1.354 or later)
+ok   gateway main http://127.0.0.1:8317
+ok   account work: credential updated 2026-12-30 09:12
+```
+
+More lines follow. `ok` is fine, and `note` is information. A line with `FAIL` says what is wrong. [Fix a problem](/docs/troubleshooting/) helps with those.
+
+## Add another account
+
+```sh
+ay login
+```
+
+You get the same questions for the account, the name and the models. The new account has its own command right after. When you add a second Claude account, ay also asks if it should go on when the first is at its limit. [Two accounts](/docs/two-accounts/) explains the answer.
+
+## Update
+
+ay looks for a new version once an hour at most while you use it, and installs it in the background. To update right now:
+
+```sh
+ay upgrade
+```
+
+Your settings and accounts stay. `ay upgrade --check` only shows what is new. Claude Code windows that are open keep the old version until you start them again.
+
+## Uninstall
+
+```sh
+ay uninstall
+```
+
+This removes `ay`, the gateway and ay-bar. Your settings and sign-ins stay, so you can install again later and go on. To delete those too, use this command instead. It asks first:
+
+```sh
+ay uninstall --purge
+```
+
+If you installed with Homebrew, run `brew uninstall ay` after that. Claude Code itself stays on your Mac.
+
+## Next
+
+- [Use two accounts](/docs/two-accounts/), so you can go on when one is at its limit.
+- [Open the back office](/docs/back-office/) to see your gateway in the browser.

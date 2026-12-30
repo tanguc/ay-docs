@@ -1,0 +1,5 @@
+telemetry
+error report
+install statistics
+\bIP address
+192\.168\.

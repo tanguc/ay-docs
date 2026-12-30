@@ -1,0 +1,6 @@
+---
+// a link into the reader's own back office. to: its path there, like "/keys?new"
+interface Props { to?: string }
+const { to = '/' } = Astro.props;
+---
+<a class="office" href={`http://localhost:8317/admin${to}`} data-office={to} target="_blank" rel="noopener" title="Opens your back office"><slot /></a>

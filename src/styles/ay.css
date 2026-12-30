@@ -1,0 +1,73 @@
+/* the look of ay.sergentanguc.com on starlight */
+@font-face { font-family: Archivo; src: url(../assets/fonts/archivo.woff2) format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap }
+@font-face { font-family: 'JetBrains Mono'; src: url(../assets/fonts/mono-400.woff2) format('woff2'); font-weight: 400; font-display: swap }
+@font-face { font-family: 'JetBrains Mono'; src: url(../assets/fonts/mono-600.woff2) format('woff2'); font-weight: 600 700; font-display: swap }
+
+:root, :root[data-theme='dark'] {
+  color-scheme: dark;
+  --sl-font: Archivo, 'Helvetica Neue', Arial, sans-serif;
+  --sl-font-mono: 'JetBrains Mono', Menlo, monospace;
+  --sl-color-accent-low: #3b160c;
+  --sl-color-accent: #ff6a45;
+  --sl-color-accent-high: #ff8a6b;
+  --sl-color-white: #f7efeb;
+  --sl-color-gray-1: #e6d3c9;
+  --sl-color-gray-2: #d9c5bc;
+  --sl-color-gray-3: #c7b8b1;
+  --sl-color-gray-4: #7d675d;
+  --sl-color-gray-5: #4d3e37;
+  --sl-color-gray-6: #211815;
+  --sl-color-black: #15100e;
+  --sl-color-bg: #15100e;
+  --sl-color-bg-nav: #3b160c;
+  --sl-color-bg-sidebar: #15100e;
+  --sl-color-bg-inline-code: #2a1f1b;
+  --sl-color-hairline: #3a2c26;
+  --sl-color-hairline-light: #3a2c26;
+  --sl-color-hairline-shade: #3a2c26;
+  --sl-color-text-invert: #17120f;
+  --sl-text-body: 1.0625rem;
+  --sl-line-height: 1.6;
+  --sl-content-width: 46rem;
+}
+h1, h2, h3, .ay-title { letter-spacing: -0.02em }
+.content-panel h1 { font-size: clamp(2.4rem, 5vw, 3.6rem); font-weight: 800; line-height: 1; letter-spacing: -0.03em; text-wrap: balance }
+.sl-markdown-content h2 { font-weight: 800; margin-top: 2.2em }
+.sl-markdown-content h3 { font-weight: 700 }
+a:focus-visible, button:focus-visible { outline: 3px solid #ffc2b0; outline-offset: 3px }
+.ay-title { display: inline-flex; align-items: center; gap: 0.7rem; min-width: 0 }
+.ay-title a { display: inline-flex; color: var(--sl-color-white); text-decoration: none }
+.ay-docs { font-weight: 800; font-size: 1.35rem }
+nav.sidebar a[aria-current='page'], nav.sidebar a[aria-current='page']:hover { background: #ff6a45; color: #17120f; border-radius: 10px; font-weight: 700 }
+.sl-markdown-content img, .sl-markdown-content .ay-fig { border-radius: 18px }
+/* a drawing, on the same card the website uses */
+.ay-fig { background: #211815; padding: clamp(12px, 2.4vw, 26px); box-shadow: 0 8px 0 #0b0706 }
+.ay-fig svg { display: block; width: 100%; height: auto }
+.ay-fig figcaption { margin-top: 0.9rem; color: var(--sl-color-gray-3); font-size: 0.95rem }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: auto } }
+/* no theme switch after the icons, so no line to split them */
+.social-icons::after { display: none }
+.pagination-links a { border-radius: 14px; border-width: 2px; box-shadow: none }
+.pagination-links .link-title { font-size: 1.15rem; font-weight: 700 }
+/* links into the reader's back office */
+a.office { font-weight: 600; text-decoration-thickness: 2px; text-underline-offset: 3px }
+a.office::after { content: '\2197'; margin-left: 0.15em; font-size: 0.85em; text-decoration: none; display: inline-block }
+.gate { position: relative }
+.gate summary { list-style: none; cursor: pointer; min-height: 40px; display: inline-flex; align-items: center; padding: 0 16px; border: 2px solid #ff6a45; border-radius: 10px; color: var(--sl-color-white); font-weight: 700; white-space: nowrap }
+.gate summary::-webkit-details-marker { display: none }
+.gate summary:hover, .gate[open] summary { background: #ff6a45; color: #17120f }
+.gate summary:focus-visible, .gate input:focus-visible { outline: 3px solid #ffc2b0; outline-offset: 2px }
+.gate-box { position: absolute; right: 0; top: calc(100% + 10px); z-index: 20; width: min(340px, calc(100vw - 32px)); display: grid; gap: 12px; padding: 18px; background: #211815; border: 2px solid #4d3e37; border-radius: 14px; box-shadow: 0 8px 0 #0b0706 }
+.gate-open, .gate-box button { display: block; text-align: center; min-height: 44px; line-height: 44px; border-radius: 10px; font: 700 16px/44px var(--sl-font); text-decoration: none; cursor: pointer }
+.gate-open { background: #ff6a45; color: #17120f }
+.gate-box button { background: none; border: 2px solid #7d675d; line-height: 40px; color: var(--sl-color-white) }
+.gate-box label { display: grid; gap: 6px; font-size: 15px; color: var(--sl-color-gray-2) }
+.gate-box input { min-width: 0; min-height: 44px; padding: 0 12px; border: 2px solid #4d3e37; border-radius: 10px; background: #120d0b; color: var(--sl-color-white); font: 400 14.5px var(--sl-font-mono) }
+.gate-box p { margin: 0; font-size: 14px; line-height: 1.4; color: var(--sl-color-gray-3) }
+.mobile-preferences .gate-box { position: static; box-shadow: none; margin-top: 10px }
+/* note boxes in the site's colours instead of starlight's blue and purple */
+.starlight-aside--note, .starlight-aside--tip { --sl-color-asides-text-accent: #c7b8b1; --sl-color-asides-border: #7d675d; background: #211815 }
+.starlight-aside--caution { --sl-color-asides-text-accent: #f3bb62; --sl-color-asides-border: #f3bb62; background: #2a1f12 }
+.starlight-aside--danger { --sl-color-asides-text-accent: #ff8a6b; --sl-color-asides-border: #ff6a45; background: #3b160c }
+.starlight-aside { border-radius: 14px; border-inline-start-width: 6px }
+.sl-markdown-content img { border: 2px solid #4d3e37 }

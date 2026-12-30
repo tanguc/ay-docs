@@ -1,0 +1,170 @@
+---
+title: Fix common problems
+description: What a message means and what to do about it.
+---
+
+import Office from '../../components/Office.astro';
+
+After this page you can find out what is wrong and fix the most common problems yourself.
+
+## Start with ay doctor
+
+```sh
+ay doctor
+```
+
+It checks your settings, Claude Code, the gateway and each account, and changes nothing. Lines start with `ok`, `note` or `FAIL`:
+
+```text
+ok   config /Users/ada/.config/ay/config.yaml
+ok   claude /Users/ada/.local/bin/claude 2.1.360 (needs 2.1.354 or later)
+FAIL gateway main http://127.0.0.1:8317: ... connection refused
+```
+
+Look for the text after `FAIL` on this page.
+
+`ay doctor` does not see everything. An account that is at its limit, signed out or without a plan can still be `ok`. For that, open <Office to="/accounts">Accounts</Office> in the back office. It shows the state of each account.
+
+## After installing: command not found: ay
+
+Your terminal does not know the folder `~/.local/bin`, where `ay` is.
+
+Open a new terminal first. If the message stays, add the folder and open another one:
+
+```sh
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
+```
+
+## claude not found on PATH
+
+Claude Code is not installed, or your terminal can't find it. Run the command in the message, then open a new terminal:
+
+```sh
+curl -fsSL https://claude.ai/install.sh | bash
+```
+
+If the message ends with `add that directory to PATH`, Claude Code is there already. Use the fix for `command not found: ay`.
+
+## Claude Code ... is too old
+
+`ay` needs Claude Code 2.1.354 or later. Update it:
+
+```sh
+claude update
+```
+
+If you installed it with Homebrew, use `brew upgrade claude-code`.
+
+## no account is signed in
+
+The gateway runs, but it has no account yet. Type `ay login` and follow the questions.
+
+## The gateway is not running: connection refused
+
+`ay doctor` shows `FAIL gateway main` with `connection refused`, or Claude Code starts and can't connect. The gateway has stopped. Start it again:
+
+```sh
+launchctl kickstart -k gui/$(id -u)/com.tanguc.ay-gateway
+```
+
+Then run `ay doctor` once more. If it still fails, read the end of the log and run the [install command](/docs/install/) again. It keeps your accounts and settings.
+
+```sh
+tail -20 ~/Library/Logs/ay-gateway/gateway.err.log
+```
+
+Is your gateway on another computer? See [When the gateway can't be reached](/docs/another-computer/#when-the-gateway-cant-be-reached).
+
+## port 8317 is already in use
+
+You see this from the installer. Another program uses the port of the gateway. Find it, and stop it if you don't need it:
+
+```sh
+lsof -nP -iTCP:8317 -sTCP:LISTEN
+```
+
+If you need that program, add `--port 8417` to the install command.
+
+## Account at its limit: You've hit your 5-hour limit
+
+The account has used what its plan allows for now. The message can also say `weekly limit`, `Opus limit` or `Sonnet limit`, and it tells when the limit resets. Claude Code may word it a little differently. A ChatGPT account says `The usage limit has been reached`.
+
+You can:
+
+- wait until the time in the message
+- start another account, for example `ay-claude-personal`
+- let a second account take over next time: see [Two accounts and their limits](/docs/two-accounts/)
+
+## Plan ended
+
+Claude Code shows `OAuth authentication is currently not allowed for this organization`. The Claude plan of this account has ended, or a payment is due. The back office shows **Plan ended** under <Office to="/accounts">Accounts</Office>. After the first refusal, Claude Code can show `no auth available` instead.
+
+Renew the plan or pay at [claude.ai/settings/billing](https://claude.ai/settings/billing). You don't have to sign in again. The gateway tries the account again by itself, at the time you see on the page of the account.
+
+## Sign-in expired: no auth available
+
+No account of this key can answer. Most often the provider ended the sign-in. The back office then shows **Signed out** under <Office to="/accounts">Accounts</Office>. Sign in again with the name of the account:
+
+```sh
+ay login claude-work
+```
+
+You see `This is already ay-claude-work; its sign-in was renewed.` The account keeps its name, key and settings.
+
+If the back office shows **Plan ended**, use the fix above. If it shows **Rests until** and a time, wait until then.
+
+## Model not offered: unknown provider for model ...
+
+The account does not offer this model. In a session, choose another one with `/model`.
+
+If it is a Claude account, let `ay` repair the model names first:
+
+```sh
+ay fix-aliases
+ay doctor
+```
+
+If `ay doctor` still says `the gateway does not offer ... for this account`, choose other models for it:
+
+```sh
+ay models claude-work
+```
+
+With Copilot the message can be `The requested model is not supported`: Copilot lists models that some plans can't use. Choose another one with `/model`.
+
+## ay-bulkhead ... is not installed on this gateway
+
+You added a second account of the same provider, and the part that keeps accounts apart is missing. Install it, then repeat `ay login`:
+
+```sh
+curl -fsSL https://ay.sergentanguc.com/download | bash -s -- --components gateway,bulkhead,ay
+```
+
+## this client key is paused
+
+Somebody paused the key, so the gateway refuses it. `ay key list` shows your keys. Let it work again with its name:
+
+```sh
+ay key resume work
+```
+
+If the message is `this client key has expired`, give it a later date:
+
+```sh
+ay key limits work --expires 2027-06-30
+```
+
+## Ask for help
+
+```sh
+ay logs --copy
+```
+
+This copies a short report with your versions, what `ay doctor` finds and the recent errors. Prompts, keys, emails and account names are taken out. Read it, then paste it into an [issue on GitHub](https://github.com/tanguc/ay/issues).
+
+For rarer messages, see the [full list of ay messages](https://github.com/tanguc/ay/blob/main/docs/troubleshooting.md).
+
+## Next
+
+- [Two accounts and their limits](/docs/two-accounts/)
+- [Install and add your first account](/docs/install/)

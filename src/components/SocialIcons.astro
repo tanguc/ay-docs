@@ -1,0 +1,42 @@
+---
+import Default from '@astrojs/starlight/components/SocialIcons.astro';
+---
+<details class="gate">
+  <summary>Back office</summary>
+  <form class="gate-box">
+    <a class="gate-open" href="http://localhost:8317/admin/" data-office="/" target="_blank" rel="noopener">Open my back office</a>
+    <label>Address of my gateway
+      <input name="address" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="http://localhost:8317" />
+    </label>
+    <button type="submit">Save</button>
+    <p role="status">Links to the back office on these pages open there. Kept in this browser only.</p>
+  </form>
+</details>
+<Default><slot /></Default>
+<script>
+  import { home, read } from '../lib/gateway';
+
+  const saved = () => { try { return localStorage.getItem('ay-gateway'); } catch { return null; } };
+  const point = () => {
+    const base = read(saved() ?? '') ?? home;
+    for (const a of document.querySelectorAll<HTMLAnchorElement>('a[data-office]')) a.href = `${base}/admin${a.dataset.office}`;
+    for (const input of document.querySelectorAll<HTMLInputElement>('.gate-box input')) input.value = base === home ? '' : base;
+  };
+  for (const box of document.querySelectorAll<HTMLFormElement>('.gate-box')) box.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const text = box.querySelector('input')!.value;
+    const base = text.trim() ? read(text) : home;
+    const status = box.querySelector('p')!;
+    if (!base) { status.textContent = 'That is not an address. Example: https://ay.example.com'; return; }
+    try { base === home ? localStorage.removeItem('ay-gateway') : localStorage.setItem('ay-gateway', base); } catch {}
+    point();
+    status.textContent = `Saved. Links open ${base}`;
+  });
+  document.addEventListener('click', (event) => {
+    for (const one of document.querySelectorAll<HTMLDetailsElement>('details.gate[open]')) if (!one.contains(event.target as Node)) one.open = false;
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') for (const one of document.querySelectorAll<HTMLDetailsElement>('details.gate[open]')) { one.open = false; one.querySelector('summary')?.focus(); }
+  });
+  point();
+</script>
