@@ -43,7 +43,7 @@ Ask which computer this is. The tools work only on the one with the gateway.
 **The other Mac.** No `ay` there is normal: don't follow `agent.md`. Install with `--components ay --yes --no-login`. Tell the user at the end that Claude Code runs commands without asking, and where to [turn the prompts on](/docs/install/#turn-the-permission-prompts-on). Then connect in the background, and show the user the code and the link in the file. It is done at `Connected as`:
 
 ```sh
-nohup ~/.local/bin/ay connect https://ay.example.com < /dev/null > /tmp/ay-connect.txt 2>&1 &
+bash -c 'set -m; nohup ~/.local/bin/ay connect https://ay.example.com < /dev/null > /tmp/ay-connect.txt 2>&1 &'
 ```
 
 For the tunnel, run this first and leave the address out above. If SSH refuses, the user opens the tunnel:

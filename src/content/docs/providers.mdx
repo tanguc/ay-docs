@@ -46,7 +46,7 @@ You choose the name, such as `work`, after the sign-in.
 **A plan, new or signed out.** Start it in the background, with `claude-`, `codex-`, `copilot-` or `gemini-` and the name. For a company GitHub add `--host acme.ghe.com`.
 
 ```sh
-nohup ~/.local/bin/ay login codex-work --yes < /dev/null > /tmp/ay-login.txt 2>&1 &
+bash -c 'set -m; nohup ~/.local/bin/ay login codex-work --yes < /dev/null > /tmp/ay-login.txt 2>&1 &'
 sleep 8; grep -oE 'https://[^ ]+|device code: .*' /tmp/ay-login.txt
 ```
 

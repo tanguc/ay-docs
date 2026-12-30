@@ -86,7 +86,7 @@ launchctl kickstart -k gui/$(id -u)/com.tanguc.ay-gateway
 sleep 10
 ~/.local/bin/ay doctor
 END
-nohup bash /tmp/ay-port.sh > /tmp/ay-port.txt 2>&1 &
+bash -c 'set -m; nohup bash /tmp/ay-port.sh > /tmp/ay-port.txt 2>&1 &'
 ```
 
 The result is in `/tmp/ay-port.txt`. If the installer refuses the port, nothing has changed. Steps 5 and 6 are for the user.

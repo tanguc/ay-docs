@@ -282,7 +282,7 @@ ay-claude-work
 If `~/.local/bin/ay` is missing, add `--yes --no-login` to the first command. Then start this in the background, because it waits for the user:
 
 ```sh
-nohup ~/.local/bin/ay connect https://ay.example.com --no-browser > /tmp/ay-connect.txt 2>&1 &
+bash -c 'set -m; nohup ~/.local/bin/ay connect https://ay.example.com --no-browser > /tmp/ay-connect.txt 2>&1 &'
 ```
 
 Read the file after a few seconds and give the user the code and the link. They have 10 minutes. It worked when the file says `Connected as` and names a command such as `ay-claude-work`. At the end run the two checks of the last section.
