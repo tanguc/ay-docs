@@ -1,0 +1,7 @@
+---
+// the text font first: without this it comes after the styles, and the text jumps
+import Default from '@astrojs/starlight/components/Head.astro';
+import font from '../../src/assets/fonts/archivo.woff2?url';
+---
+<link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+<Default />

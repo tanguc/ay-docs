@@ -16,6 +16,7 @@ export default defineConfig({
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/tanguc/ay' }],
       customCss: ['./src/styles/ay.css'],
       components: {
+        Head: './src/components/Head.astro',
         SiteTitle: './src/components/SiteTitle.astro',
         ThemeProvider: './src/components/DarkOnly.astro',
         ThemeSelect: './src/components/Nothing.astro',
