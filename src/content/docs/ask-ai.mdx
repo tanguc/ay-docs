@@ -1,6 +1,8 @@
 ---
 title: Ask AI in the back office
 description: Ask about your gateway in your own words, and accept a change before it happens.
+prev: false
+next: { link: '/docs/people/', label: 'Invite people' }
 ---
 
 import { Steps } from '@astrojs/starlight/components';
@@ -9,18 +11,18 @@ import ForAgent from '../../components/ForAgent.astro';
 import Office from '../../components/Office.astro';
 import Flow from '../../components/Flow.astro';
 
-Ask about your gateway in your own words, or say what to change. Nothing changes before you accept it.
+Ask AI is a chat in the web page of your gateway. Ask in your own words, or say what to change. Nothing changes before you accept it.
 
 <Flow
   title="It prepares, you decide"
   columns={[
     [{ id: 'you', logo: 'chat', term: 'Ask AI', lines: [] }],
     [{ id: 'gw', logo: 'server', name: 'Gateway', note: 'your rights count' }],
-    [{ id: 'ai', logo: 'anthropic', name: 'AI model', note: 'can only read' }, { id: 'app', logo: 'key', name: 'my-app', note: 'uses Work' }],
+    [{ id: 'ai', logo: 'anthropic', name: 'AI model', note: 'can only read' }, { id: 'app', logo: 'key', name: 'recipe-app', note: 'uses Work' }],
   ]}
   wires={['you>gw', 'gw>ai', 'gw>app']}
   steps={[
-    { say: 'You ask. The gateway sends your question to the model you chose.', do: [{ type: ['you', '❯ Let my-app use Personal too'] }, { go: 'you>gw>ai' }, { set: { ai: { tone: 'on' } } }] },
+    { say: 'You ask. The gateway sends your question to the model you chose.', do: [{ type: ['you', '❯ Let recipe-app use Personal'] }, { go: 'you>gw>ai' }, { set: { ai: { tone: 'on' } } }] },
     { say: 'The model prepares a change. You see it as a card, and **nothing has changed yet**.', do: [{ go: 'ai>gw>you' }, { set: { ai: { tone: '' } } }, { type: ['you', '! Accounts: Work, Personal'] }, { type: ['you', '! Do it, or Not now?'] }] },
     { say: 'You click **Do it**. Now the gateway makes the change.', do: [{ go: 'you>gw>app' }, { set: { app: { tone: 'on', note: 'uses Work and Personal' } } }, { go: 'app>gw>you' }, { type: ['you', '✓ Done'] }] },
   ]}
@@ -50,7 +52,7 @@ Only an owner, or somebody signed in with the admin key, can do this.
 
 <Steps>
 
-1. Make a key for it with <Office to="/keys?new">New key</Office>, such as `ask-ai`. Tick the accounts that may answer.
+1. Make a key for it with <Office to="/keys?new">New key</Office>, such as `ask-ai`. Tick the accounts that may answer. Under **Expires**, choose **Never**.
 2. Open <Office to="/settings#ai">Settings</Office> and turn on **Ask AI**.
 3. Under **Who pays for it**, pick that key. Under **Model**, pick a model.
 4. Look at **Questions a day**. It is 100 for each person.
@@ -58,9 +60,9 @@ Only an owner, or somebody signed in with the admin key, can do this.
 
 </Steps>
 
-</AskOrDo>
+The same card changes the model or turns it off. Each question uses the accounts of that key, and [Usage](/docs/usage/) shows what Ask AI needs.
 
-Each question uses the accounts of that key. A key of its own lets you see in [Usage](/docs/usage/) what Ask AI needs.
+</AskOrDo>
 
 ## Ask something
 
@@ -85,7 +87,7 @@ Click **Ask AI** in the menu, or press `⌘J` (`Ctrl J` on Windows and Linux).
 
 A card waits 5 minutes. For some changes you also type your password or the name of the key. <Office to="/history">History</Office> shows the change with your name and "with AI".
 
-It can't sign in accounts, add provider keys, change passwords or restart the gateway.
+It can't sign in accounts, add keys you bought, change passwords or restart the gateway.
 
 ## What the model sees
 
@@ -105,4 +107,4 @@ This goes to the provider of the account that answers. The gateway forgets a con
 | Viewer | no |
 | A role of your own | when you tick it |
 
-It can do only what that person may do too. More about roles: [People and passwords](/docs/people/). Every detail is in [ask-ai.md](https://github.com/tanguc/ay-gateway/blob/main/docs/ask-ai.md).
+It can do only what that person may do too. More about roles: [Invite people](/docs/people/#what-each-role-may-do). Every detail is in [ask-ai.md](https://github.com/tanguc/ay-gateway/blob/main/docs/ask-ai.md).

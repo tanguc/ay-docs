@@ -1,6 +1,8 @@
 ---
-title: Work is full, Personal goes on
-description: Let a second account go on when the first one is at its limit.
+title: Let a second account take over
+description: One command for two accounts. At the limit of the first, the second goes on.
+prev: false
+next: { link: '/docs/who-answers/', label: 'See who answers' }
 ---
 
 import { Steps } from '@astrojs/starlight/components';
@@ -9,7 +11,7 @@ import Flow from '../../components/Flow.astro';
 import AskOrDo from '../../components/AskOrDo.astro';
 import ForAgent from '../../components/ForAgent.astro';
 
-One key, two accounts: when the first is full, the second goes on. You make this command once.
+One key, two accounts: when the first is at its limit, the second goes on. You make this command once.
 
 ```sh
 ay-claude-hybrid
@@ -64,15 +66,15 @@ Look in `consumers_list` for a key with both accounts. An account is missing? [A
 </ForAgent>
 
 <AskOrDo page="two-accounts" asks={[
-  "When my Work account is at its limit, go on with Personal. Give me one command for both.",
+  "Add my second Claude account and call it Personal. When Work is at its limit, go on with Personal. Give me one command for both.",
   "Let Work and Personal take turns, so that both last longer.",
   "Work is the bigger plan. Give it 75% of my requests and Personal 25%.",
   "Keep each conversation on one account, also when my accounts take turns.",
 ]}>
 
-## Say yes when you sign in
+## In the terminal
 
-Run `ay login` and add your second Claude account. `ay` asks this only then, with No selected. Choose Yes.
+Sign out of Claude in your browser first, or `ay` finds the same account again. Then run `ay login` and add the second one. `ay` asks this only then. Choose Yes.
 
 ```text
 When Work is at its limit, go on with Personal?
@@ -84,7 +86,7 @@ When Work is at its limit, go on with Personal?
 
 <Steps>
 
-1. Open <Office to="/keys?new">New key</Office> and name it `claude-hybrid`.
+1. Open <Office to="/keys?new">New key</Office> and name it `claude-hybrid`. First time there? [Sign in](/docs/back-office/#open-it-and-sign-in).
 2. Under **Accounts**, tick both.
 3. Under **How they take turns**, choose **One after the other**. The first in the list answers first.
 4. Under **Who uses it**, tick **Me** to get the command `ay-claude-hybrid`.
@@ -97,17 +99,17 @@ To change it later, open it in <Office to="/keys">Keys</Office> and click **Chan
 
 </AskOrDo>
 
-## Four ways to take turns
+## How they take turns
 
 <Flow
-  title="The same 4 requests, three ways"
+  title="The same requests, shared differently"
   columns={[
     [{ id: 'key', logo: 'key', name: 'One after the other', note: 'Work is first' }],
     [{ id: 'work', logo: 'anthropic', name: 'Work', note: '100% left', left: 100 }, { id: 'home', logo: 'anthropic', name: 'Personal', note: '100% left', left: 100 }],
   ]}
   wires={['key>work', 'key>home']}
   steps={[
-    { say: '**One after the other**: Work answers everything until it is full. Personal waits.', do: [
+    { say: '**One after the other**: Work answers everything until its limit. Personal waits.', do: [
       { set: { work: { tone: 'on' } } },
       { go: 'key>work>key' }, { set: { work: { left: 90, note: '1 request, 90% left' } } },
       { go: 'key>work>key' }, { set: { work: { left: 80, note: '2 requests, 80% left' } } },
@@ -138,7 +140,7 @@ To change it later, open it in <Office to="/keys">Keys</Office> and click **Chan
 | **By share** | One plan is bigger. An account with 0% never answers. |
 | **As the gateway does** | All keys should follow the rule in <Office to="/routing">Routing</Office>. In a new gateway that is **In turn**. |
 
-In all four, a full account is skipped.
+An account at its limit is always skipped.
 
 ## A running conversation
 
@@ -151,7 +153,7 @@ It goes on with the next account, which reads all of it once and uses more of it
 
 Turn it on, unless your keys use **One after the other**. Otherwise conversations jump between accounts.
 
-## When all accounts are full
+## When all are at their limit
 
 The request is refused, with the limit that ends first:
 
@@ -159,6 +161,6 @@ The request is refused, with the limit that ends first:
 You've hit your 5-hour limit · resets in 2h 10m
 ```
 
-Wait, or let the key [go on with another model](/docs/models/#the-account-is-full-use-another-model).
+Wait, or let the key [go on with another model](/docs/models/#at-the-limit-use-another-model).
 
-Next: [see who answers right now](/docs/who-answers/), or [all details on GitHub](https://github.com/tanguc/ay/blob/main/docs/accounts.md#a-key-for-two-claude-accounts).
+[All details on GitHub](https://github.com/tanguc/ay/blob/main/docs/accounts.md#a-key-for-two-claude-accounts).

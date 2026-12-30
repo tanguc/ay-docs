@@ -1,6 +1,8 @@
 ---
-title: Use it from another computer
-description: Reach one gateway from every machine you own.
+title: Connect another computer
+description: Reach one gateway from every computer you own.
+prev: false
+next: { link: '/docs/people/', label: 'Invite people' }
 ---
 
 import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
@@ -21,16 +23,16 @@ Your second Mac uses the accounts of your gateway. You don't sign in to them aga
   wires={['mac>gw', 'gw>work', 'gw>home']}
   steps={[
     { say: 'The second Mac shows a code. You say yes to it in the back office.', do: [{ type: ['mac', '$ ay connect'] }, { go: 'mac>gw>mac' }, { type: ['mac', 'KTPW-RHXM'] }] },
-    { say: 'The gateway sends your keys. Each one is a command.', do: [{ go: 'gw>mac' }, { set: { gw: { tone: 'on' } } }, { type: ['mac', '✓ new: ay-claude-personal'] }, { type: ['mac', '✓ new: ay-claude-work'] }] },
-    { say: 'The sign-in to **Work** stays on the gateway. The Mac only has a key.', do: [{ type: ['mac', '$ ay-claude-work'] }, { type: ['mac', '❯ Add a test'] }, { go: 'mac>gw>work' }, { set: { work: { tone: 'on' } } }, { go: 'work>gw>mac' }, { type: ['mac', '✓ 3 tests added'] }] },
+    { say: 'The gateway sends your keys. Each one is a command.', do: [{ go: 'gw>mac' }, { set: { gw: { tone: 'on' } } }, { type: ['mac', '✓ new: ay-personal'] }, { type: ['mac', '✓ new: ay-work'] }] },
+    { say: 'The sign-in to **Work** stays on the gateway. The Mac only has a key.', do: [{ type: ['mac', '$ ay-work'] }, { type: ['mac', '❯ Add a test'] }, { go: 'mac>gw>work' }, { set: { work: { tone: 'on' } } }, { go: 'work>gw>mac' }, { type: ['mac', '✓ 3 tests added'] }] },
   ]}
 />
 
-## Choose the way in
+There are two ways in:
 
 | Way | What it is | Where it works |
 |---|---|---|
-| **https address** | [Your gateway's own address](/docs/remote/), such as `https://ay.example.com` | On every Mac, also one with its own AyStack |
+| **https address** | An address such as `https://ay.example.com`, for a gateway [on a server](/docs/remote/) or [on your Mac](/docs/remote/#or-open-the-gateway-on-your-mac) | On every Mac, also one with its own AyStack |
 | **SSH tunnel** | A private line to your Mac at home, while a window stays open | Only on a Mac without its own gateway |
 
 <ForAgent>
@@ -38,7 +40,7 @@ Ask which computer this is. The tools work only on the one with the gateway.
 
 **The one with the gateway.** Step 2 is the tool `consumer_change_users` with `name` and `add` `["me"]`, once for each key. Steps 1 and 3 are for the user.
 
-**The other Mac.** No `ay` there is normal: don't follow `agent.md`. Ask whether Claude Code should ask before it runs commands. Install with `--components ay --yes --no-login`, and `--ask-permissions` after a yes. Then connect in the background, and show the user the code and the link in the file. It is done at `Connected as`:
+**The other Mac.** No `ay` there is normal: don't follow `agent.md`. Install with `--components ay --yes --no-login`. Tell the user at the end that Claude Code does not ask before it runs commands, and where to [turn that on](/docs/install/#turn-the-permission-prompts-on). Then connect in the background, and show the user the code and the link in the file. It is done at `Connected as`:
 
 ```sh
 nohup ~/.local/bin/ay connect https://ay.example.com < /dev/null > /tmp/ay-connect.txt 2>&1 &
@@ -64,7 +66,7 @@ ssh -f -N -o BatchMode=yes -o ExitOnForwardFailure=yes -L 8317:127.0.0.1:8317 ad
 
 <Steps>
 
-1. [Make yourself the owner](/docs/people/#make-yourself-the-owner), if you aren't yet.
+1. [Sign in to the back office](/docs/back-office/#open-it-and-sign-in) once, if you never did. That makes you the owner.
 2. Open a key in <Office to="/keys">Keys</Office>. Under **Who uses it**, click **Add** and tick **Me**. If your name is there, skip this key.
 3. Only for the tunnel: in System Settings, **General**, **Sharing**, turn on **Remote Login**.
 
@@ -111,13 +113,13 @@ ssh -f -N -o BatchMode=yes -o ExitOnForwardFailure=yes -L 8317:127.0.0.1:8317 ad
 
 3. `ay` shows a code such as `KTPW-RHXM` and opens the back office. Sign in, compare the code, type your password and click **Connect it**.
 
-4. The terminal lists your commands, `ay-` and the name of each key. The back office calls a key `claude-work`. `ay login` calls it `work`, so that command is `ay-work` here.
+4. The terminal lists your commands: `ay-` and the name of the key. `ay-claude-work` on the first Mac is `ay-work` here. Keys made in the back office keep their whole name.
 
    ```text
    Connected as Ada.
    gateway ay.example.com: connected as Ada
-     new      ay-claude-personal
-     new      ay-claude-work
+     new      ay-personal
+     new      ay-work
    ```
 
 </Steps>
@@ -174,5 +176,3 @@ ay disconnect https://ay.example.com
 | `no command for claude-work: config.yaml has a profile` | This Mac has an account of that name. Make a key with another name. |
 | `would send your keys where others can read them` | You typed an `http://` address. Use https or the tunnel. |
 | `FAIL gateway main` in `ay doctor`, after connecting | Normal on a Mac without a gateway of its own. |
-
-Next: [people and passwords](/docs/people/), or [fix another problem](/docs/troubleshooting/).

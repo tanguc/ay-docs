@@ -1,6 +1,8 @@
 ---
-title: People and passwords
-description: Invite somebody, choose what they can do, take it back.
+title: Invite people
+description: Invite somebody, choose what they may do, and remove them again.
+prev: false
+next: { link: '/docs/another-computer/', label: 'Connect another computer' }
 ---
 
 import { Aside, Steps } from '@astrojs/starlight/components';
@@ -12,47 +14,72 @@ import Flow from '../../components/Flow.astro';
 Several people can use one gateway. Each has a password, and a command for every key you give them.
 
 <Flow
-  title="Ada gets a command from you"
+  title="Ben gets a command from you"
   columns={[
     [{ id: 'you', logo: 'person', name: 'You', note: 'owner' }],
     [{ id: 'gw', logo: 'server', name: 'Gateway', note: 'people and keys' }],
-    [{ id: 'ada', logo: 'person', name: 'Ada', note: 'no access' }, { id: 'mac', logo: 'computer', term: "Ada's Mac", lines: [] }],
+    [{ id: 'ben', logo: 'person', name: 'Ben', note: 'no access' }, { id: 'mac', logo: 'computer', term: "Ben's Mac", lines: [] }],
   ]}
-  wires={['you>gw', 'gw>ada', 'gw>mac']}
+  wires={['you>gw', 'gw>ben', 'gw>mac']}
   steps={[
-    { say: 'You invite **Ada** and send her the link.', do: [{ go: 'you>gw>ada' }, { set: { ada: { tone: 'warn', note: 'invited' } } }] },
-    { say: 'Ada opens the link and chooses her own password. Nobody else sees it.', do: [{ go: 'ada>gw' }, { set: { ada: { tone: 'on', note: 'signed in' } } }] },
-    { say: 'She connects her Mac, and says yes to the code in the back office.', do: [{ type: ['mac', '$ ay connect ay.example.com'] }, { go: 'mac>gw>mac' }, { type: ['mac', 'KTPW-RHXM'] }, { go: 'ada>gw>mac' }, { type: ['mac', '✓ Connected as Ada.'] }] },
-    { say: 'You add Ada to the key `team`. Its command comes to her Mac by itself.', do: [{ go: 'you>gw' }, { set: { gw: { tone: 'on', note: 'team: Ada' } } }, { go: 'gw>mac' }, { type: ['mac', '✓ new: ay-team'] }] },
+    { say: 'You invite **Ben** and send the link.', do: [{ go: 'you>gw>ben' }, { set: { ben: { tone: 'warn', note: 'invited' } } }] },
+    { say: 'Ben opens the link and chooses a password. Nobody else sees it.', do: [{ go: 'ben>gw' }, { set: { ben: { tone: 'on', note: 'signed in' } } }] },
+    { say: 'Ben connects a Mac, and says yes to the code in the back office.', do: [{ type: ['mac', '$ ay connect ay.example.com'] }, { go: 'mac>gw>mac' }, { type: ['mac', 'KTPW-RHXM'] }, { go: 'ben>gw>mac' }, { type: ['mac', '✓ Connected as Ben.'] }] },
+    { say: 'You add Ben to the key `team`. Its command comes to that Mac by itself.', do: [{ go: 'you>gw' }, { set: { gw: { tone: 'on', note: 'team: Ben' } } }, { go: 'gw>mac' }, { type: ['mac', '✓ new: ay-team'] }] },
   ]}
 />
 
-## Make yourself the owner
+<ForAgent>
+Inviting, roles, links, passwords and removing a person need the user's own password: open the page with `open` and say what to click. The keys you can do:
+
+- **Who Ben is:** tools take an id, not the name. It is under `users` in `consumers_list`, or in `admin_audit` with `limit` 1000, as `person_id` next to `person`. In neither: the invite was not opened yet. `"me"` is the owner, if there is only one.
+- **Give:** `consumer_change_users` with `name` and `add`, a list of ids. A new key: `consumer_create` with `name`, `accounts`, `users` and `tokens_per_day`.
+- **Ben leaves:** show the user Ben's keys from `consumers_list`. Only Ben's: `ay key remove NAME --yes`. Shared: `consumer_change_users` with `remove`, then `ay key renew NAME --yes`. The computers of the others get the new key by themselves. Then the user removes Ben from the back office.
+</ForAgent>
+
+<AskOrDo page="people" asks={[
+  "Invite Ben to my gateway, only to look. Once the invite is open, give Ben my key team.",
+  "Make a key for Ben: only my Work account, at most 3 million tokens a day.",
+  "Ben leaves. Stop the keys only Ben uses, and renew the shared ones.",
+  "Which key is used by whom?",
+]}>
+
+## Invite Ben
+
+You need to be the owner: the first person who [signs in to the back office](/docs/back-office/#open-it-and-sign-in). Ben can open the link only if your gateway has an [https address](/docs/remote/).
 
 <Steps>
 
-1. On the computer with the gateway, copy the admin key (its master password):
-
-   ```sh
-   pbcopy < ~/.config/ay/main.management-key
-   ```
-
-2. Open <Office to="/">the back office</Office>. Paste the key and click **Next**.
-3. Choose a user name and a password of at least 12 characters. Click **Save and start** and paste the key again.
-
-</Steps>
-
-## Invite Ada
-
-Her computer can open the link only if your gateway has an [https address](/docs/remote/).
-
-<Steps>
-
-1. Open <Office to="/access?invite">Invite a person</Office> and type `Ada`, her user name.
-2. Choose her role, and how long the link is good.
+1. Open <Office to="/access?invite">Invite a person</Office> and type `Ben`, the user name.
+2. Choose a role, and how long the link is good.
 3. Type your password, click **Make the link**, then **Copy link**. Send it. It works once.
 
 </Steps>
+
+## Give Ben a key
+
+<Steps>
+
+1. Open the key in <Office to="/keys">Keys</Office>, or make a [new one](/docs/keys/). On the card **Who uses it**, click **Add**.
+2. Tick Ben, type your password and click **Add**.
+3. Ben [connects a computer](/docs/another-computer/#on-the-other-mac) once. The key `team` becomes `ay-team` there.
+
+</Steps>
+
+## Remove Ben
+
+<Steps>
+
+1. Open Ben in <Office to="/access">Access</Office> and click **Remove from back office**. Confirm with **Remove**.
+2. Tick the keys that should stop and click **Revoke**.
+
+</Steps>
+
+<Aside type="caution" title="Ben's keys work until you stop them">
+Does somebody else use the same key? [Renew it](/docs/keys/) instead. Their computers get the new one by themselves.
+</Aside>
+
+</AskOrDo>
 
 ## What each role may do
 
@@ -65,60 +92,20 @@ Her computer can open the link only if your gateway has an [https address](/docs
 
 For a role of your own, open <Office to="/access?tab=roles">Roles</Office>, select the closest one and click **New role**. Tick its rights, then **Save**.
 
-<ForAgent>
-Inviting, roles, links, passwords and removing a person need the user's own password: open the page with `open` and say what to click. The keys you can do:
-
-- **Who Ada is:** tools take her id, not her name. It is under `users` in `consumers_list`, or in `admin_audit` with `limit` 1000, as `person_id` next to `person`. In neither: she has not opened her invite. `"me"` is the owner, if there is only one.
-- **Give:** `consumer_change_users` with `name` and `add`, a list of ids. A new key: `consumer_create` with `name`, `accounts`, `users` and `tokens_per_day`.
-- **She leaves:** show the user her keys from `consumers_list`. Only hers: `ay key remove NAME --yes`. Shared: `consumer_change_users` with `remove`, then `ay key renew NAME --yes`. The computers of the others get the new key by themselves. Then the user removes her from the back office.
-</ForAgent>
-
-<AskOrDo page="people" asks={[
-  "Give Ada my key team, so that its command comes to her computer. She has opened her invite already.",
-  "Make a key for Ada: only my Work account, at most 3 million tokens a day.",
-  "Ada leaves. Stop the keys only she uses, and renew the ones she shares with others.",
-  "Which key is used by whom?",
-]}>
-
-## Give Ada a key
-
-<Steps>
-
-1. Open the key in <Office to="/keys">Keys</Office>. On the card **Who uses it**, click **Add**.
-2. Tick Ada, type your password and click **Add**.
-3. Ada [connects her computer](/docs/another-computer/#on-the-other-mac) once. The key `team` becomes `ay-team` there.
-
-</Steps>
-
-## Remove Ada
-
-<Steps>
-
-1. Open her name in <Office to="/access">Access</Office> and click **Remove from back office**. Confirm with **Remove**.
-2. Tick the keys that should stop and click **Revoke**.
-
-</Steps>
-
-<Aside type="caution" title="Her keys work until you stop them">
-Does somebody else use the same key? [Renew it](/docs/keys/) instead. Their computers get the new one by themselves.
-</Aside>
-
-</AskOrDo>
-
 ## Passwords, devices and computers
 
 Open <Office to="/access/me">your own name</Office>, or somebody else's in <Office to="/access">Access</Office>.
 
 | You want to | Do this |
 |---|---|
-| Send Ada another invite | **New link**, next to her name. The old link stops. |
+| Send Ben another invite | **New link**, next to the name. The old link stops. |
 | Change your password | **Change**, next to your user name. Your other devices are signed out. |
-| Help Ada, who forgot hers | **Send a new link**. Her computers have to connect again. |
+| Ben forgot the password | **Send a new link**. Ben's computers have to connect again. |
 | Get in without your own password | On the gateway's computer, or through the [tunnel](/docs/remote/#4-make-yourself-the-owner) to a server, sign in with **Admin key**. Open your name, **Send a new link**. |
 | Sign out a phone | **Sign out**, under **Signed in on** |
 | Take a computer away | **Take away**, under **Computers**. [Renew its keys](/docs/another-computer/#a-computer-is-lost) too. |
 | Sign in after 5 wrong passwords | Wait 30 minutes |
-| Keep Ada out for a while | **Switch off**. Her keys go on working. |
+| Keep Ben out for a while | **Switch off**. The keys go on working. |
 | See who changed what | <Office to="/history">History</Office>, **People**: sign-ins, invites, roles, computers |
 
 ## What asks for your password again
@@ -132,4 +119,4 @@ Open <Office to="/access/me">your own name</Office>, or somebody else's in <Offi
 | Take your own computer away | Not asked |
 | Look at a page, change the note of a key | Not asked |
 
-Next: [connect a computer](/docs/another-computer/). All rules: [admin-people.md](https://github.com/tanguc/ay-gateway/blob/main/docs/admin-people.md).
+All rules: [admin-people.md](https://github.com/tanguc/ay-gateway/blob/main/docs/admin-people.md).

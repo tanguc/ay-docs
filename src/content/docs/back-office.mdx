@@ -1,6 +1,8 @@
 ---
-title: The back office
+title: Use the back office
 description: The web page of your gateway, and what each part is for.
+prev: false
+next: { link: '/docs/keys/', label: 'Make a key for an app or a person' }
 ---
 
 import { Steps } from '@astrojs/starlight/components';
@@ -8,11 +10,27 @@ import AskOrDo from '../../components/AskOrDo.astro';
 import ForAgent from '../../components/ForAgent.astro';
 import Office from '../../components/Office.astro';
 
-The back office is the web page of your gateway, the program that passes your messages on to your accounts. You add accounts, give out keys and see what is used.
+The back office is the web page of your gateway. There you add accounts, make keys and see what is used.
 
-![The page Overview with the menu on the left. The card "3 things need you" lists an account that is signed out, an account that runs out in 2 hours and a key that expires soon, each with a button.](../../assets/back-office/overview.webp)
+![The top of the page Overview, "3 things need you": an account that is signed out, an account that runs out in 2 hours and a key that expires soon, each with a button.](../../assets/back-office/needs-you.webp)
 
 **Overview** comes first. It says what needs you, with a button for each.
+
+<ForAgent>
+You can't see this page, but you get the same with tools.
+
+- **First sign-in:** `pbcopy < ~/.config/ay/main.management-key`, then `open http://localhost:8317/admin`. Tell the user: the admin key is in the clipboard, paste it (twice), and choose a user name and a password of at least 12 characters. The password is not for you. Done when `curl -s http://localhost:8317/admin/api/entry` says `"people":true`. Never print the key.
+- **What needs the user:** in `accounts_list` every enabled account with `state` `needs_sign_in`, `plan_ended` or `error`, or with a `used_percent` over 90 in `limits`. In `consumers_list` every key with `state` `no_accounts`, or `rules.expires_at` within 7 days. Then `ay doctor`. A sign-in is for the user.
+- **Who changed what:** `admin_audit` with `since`, such as `2026-01-31T00:00:00Z`. No `person` means that it was done with the admin key, for example by `ay` or an agent.
+- **Take back who answers:** `consumer_undo_accounts` with `name`. Call it once: a second call brings the change back.
+</ForAgent>
+
+<AskOrDo page="back-office" asks={[
+  "Does anything on my AyStack gateway need me? Look at the accounts, limits and keys, and change nothing.",
+  "What was changed on my gateway since yesterday, and by whom?",
+  "My key recipe-app worked yesterday and uses the wrong account now. Take the last change back.",
+  "Open the back office of my gateway for me, and help me sign in the first time.",
+]}>
 
 ## Open it and sign in
 
@@ -30,7 +48,22 @@ The back office is the web page of your gateway, the program that passes your me
 
 </Steps>
 
-From then on you use your name and password. Each new tab asks for the password, and so does a device you did not use for 7 days.
+You are now the owner, and use your name and password from then on. Each new tab asks for the password, and so does a device you did not use for 7 days.
+
+## Find it, or undo it
+
+| You want to | Do this |
+|---|---|
+| Find a key, an account or a task | **Search**, or ⌘K |
+| Ask, or let it prepare a change | [Ask AI](/docs/ask-ai/), or ⌘J, once it is on |
+| Undo what you just saved | **Undo** in the message, where it has one, for 10 seconds |
+| Undo who answers for a key | Open the key: **Undo** on **Who answers**, for 7 days |
+| Go back to older settings | <Office to="/settings">Settings</Office>, **Earlier settings**: the last 10 versions, without keys and people |
+| Get in without your password | On the gateway's computer, sign in with **Admin key** |
+
+A revoked key and a removed account don't come back. The back office asks for your password before both.
+
+</AskOrDo>
 
 ## Every page
 
@@ -40,7 +73,7 @@ Each name opens that page of your own back office.
 |---|---|
 | <Office to="/">Overview</Office> | See what needs you, and what runs right now |
 | <Office to="/usage">Usage</Office> | See [who used how much](/docs/usage/), <Office to="/usage?tab=live">live</Office> or over 90 days |
-| <Office to="/keys">Keys</Office> | [Make a key](/docs/keys/), limit it, pause it, take it back |
+| <Office to="/keys">Keys</Office> | [Make a key](/docs/keys/), limit it, pause it, revoke it |
 | <Office to="/access">Access</Office> | [Invite people](/docs/people/), and see which key reaches which account |
 | <Office to="/accounts">Accounts</Office> | [Add an account](/docs/providers/), sign in again, see what is left |
 | <Office to="/models">Models</Office> | See the [models](/docs/models/) each key can use |
@@ -60,37 +93,6 @@ Click a key in **Keys** to see its accounts and what is left of them.
 ![The page Usage. A chart shows the tokens of the last 30 days, with a colour for each key. Above it are the numbers of tokens, requests, failed and refused requests.](../../assets/back-office/usage.webp)
 
 **Usage** shows who used how much. Choose a time, a key, an account, a model or an app.
-
-<ForAgent>
-You can't see this page, but you get the same with tools.
-
-- **What needs the user:** in `accounts_list` every enabled account with `state` `needs_sign_in`, `plan_ended` or `error`, or with a `used_percent` over 90 in `limits`. In `consumers_list` every key with `state` `no_accounts`, or `rules.expires_at` within 7 days. Then `ay doctor`. A sign-in is for the user.
-- **Who changed what:** `admin_audit` with `since`, such as `2026-01-31T00:00:00Z`. No `person` means that it was done with the admin key, for example by `ay` or an agent.
-- **Take back who answers:** `consumer_undo_accounts` with `name`. Call it once: a second call brings the change back.
-- **Settings of yesterday:** `config_versions_list`, the newest version with a `time` before today. None? Say so. `config_version_diff` with its `id` says what changes. Tell the user, and after a yes `config_version_restore`.
-</ForAgent>
-
-<AskOrDo page="back-office" asks={[
-  "Does anything on my AyStack gateway need me? Look at the accounts, limits and keys, and change nothing.",
-  "What was changed on my gateway since yesterday, and by whom?",
-  "My key my-app worked yesterday and uses the wrong account now. Take the last change back.",
-  "Put the settings of my gateway back to how they were yesterday. Show me first what that changes.",
-]}>
-
-## Find it, or take it back
-
-| You want to | Do this |
-|---|---|
-| Find a key, an account or a task | **Search**, or ⌘K |
-| Ask, or let it prepare a change | [Ask AI](/docs/ask-ai/), or ⌘J, once it is on |
-| Take back what you just saved | **Undo** in the message, where it has one, for 10 seconds |
-| Take back who answers for a key | Open the key: **Undo** on **Who answers**, for 7 days |
-| Go back to older settings | <Office to="/settings">Settings</Office>, **Earlier settings**: the last 10 versions, without keys and people |
-| Get in without your password | On the gateway's computer, sign in with **Admin key** |
-
-A revoked key and a removed account don't come back. The back office asks for your password before both.
-
-</AskOrDo>
 
 ## On a phone
 

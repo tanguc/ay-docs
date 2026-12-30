@@ -1,6 +1,8 @@
 ---
-title: ay-bar in the menu bar
-description: Your limits, always in sight.
+title: See your limits in the menu bar
+description: ay-bar shows what is left of each limit, always in sight.
+prev: false
+next: { link: '/docs/usage/', label: 'See usage, limits and prices' }
 ---
 
 import { Aside } from '@astrojs/starlight/components';
@@ -95,7 +97,7 @@ First make the [connection to it](/docs/another-computer/). Then give ay-bar thr
 Turn off **Launch at login** and **Hooks**, then click **Quit**. It stays closed.
 
 <Aside type="caution" title="The Trash is not enough">
-If you move only the app to the Trash, the next update of ay-bar installs it again. `ay uninstall` removes it, but [the gateway and `ay` too](/docs/updates/).
+If you move only the app to the Trash, the next update of ay-bar installs it again. [Remove one part](/docs/updates/#remove-one-part) instead.
 </Aside>
 
 </AskOrDo>
@@ -107,13 +109,13 @@ If you move only the app to the Trash, the next update of ay-bar installs it aga
   columns={[
     [{ id: 'bar', logo: 'app', name: 'ay-bar', note: 'asks every 5 minutes' }],
     [{ id: 'gw', logo: 'key', name: 'Gateway', note: 'has your Claude sign-ins' }, { id: 'cx', logo: 'tool', name: 'codex', mono: true, note: 'has its own sign-in' }],
-    [{ id: 'work', logo: 'anthropic', name: 'Work', note: 'Claude', left: 72 }, { id: 'gpt', logo: 'openai', name: 'Personal', note: 'ChatGPT', left: 88 }],
+    [{ id: 'work', logo: 'anthropic', name: 'Work', note: 'Claude', left: 72 }, { id: 'gpt', logo: 'openai', name: 'Work', note: 'ChatGPT', left: 88 }],
   ]}
   wires={['bar>gw', 'gw>work', 'bar>cx', 'cx>gpt']}
   steps={[
-    { say: 'For Claude, ay-bar asks the gateway. You don\'t sign in again.', do: [{ go: 'bar>gw>work' }, { set: { work: { tone: 'on', left: 72, note: '72% left' } } }, { go: 'work>gw>bar' }, { set: { bar: { note: 'Work 72%' } } }] },
-    { say: 'For ChatGPT, it asks the `codex` program on this Mac.', do: [{ go: 'bar>cx>gpt' }, { set: { gpt: { tone: 'on', left: 88, note: '88% left' } } }, { go: 'gpt>cx>bar' }, { set: { bar: { note: 'Work 72%, Personal 88%' } } }] },
-    { say: 'Work falls below 25%. Your Mac shows a notification, once.', do: [{ go: 'bar>gw>work' }, { set: { work: { tone: 'warn', left: 24, note: '24% left' } } }, { go: 'work>gw>bar' }, { set: { bar: { tone: 'warn', note: 'Work is running low' } } }] },
+    { say: 'For Claude, ay-bar asks the gateway. You don\'t sign in again.', do: [{ go: 'bar>gw>work' }, { set: { work: { tone: 'on', left: 72, note: '72% left' } } }, { go: 'work>gw>bar' }, { set: { bar: { note: 'Claude 72%' } } }] },
+    { say: 'For ChatGPT, it asks the `codex` program on this Mac.', do: [{ go: 'bar>cx>gpt' }, { set: { gpt: { tone: 'on', left: 88, note: '88% left' } } }, { go: 'gpt>cx>bar' }, { set: { bar: { note: 'Claude 72%, ChatGPT 88%' } } }] },
+    { say: 'Your Claude account falls below 25%. Your Mac shows a notification, once.', do: [{ go: 'bar>gw>work' }, { set: { work: { tone: 'warn', left: 24, note: '24% left' } } }, { go: 'work>gw>bar' }, { set: { bar: { tone: 'warn', note: 'Claude is running low' } } }] },
   ]}
 />
 
@@ -126,4 +128,4 @@ The installer connects ay-bar to the gateway. You do nothing for that.
 | Copilot | Turn it on in **Settings**, **Providers**. Sign in to `gh`, GitHub's program: `gh auth login` |
 | [About 30 more](https://github.com/tanguc/ay-bar#providers) | Turn them on or off in **Providers** |
 
-The same numbers, and who used them, are in [Usage](/docs/usage/). In Claude Code you see them in [the line at the bottom](/docs/status-line/).
+The same numbers, and who used them, are in [Usage](/docs/usage/).

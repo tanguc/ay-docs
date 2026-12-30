@@ -1,6 +1,8 @@
 ---
 title: Choose your models
 description: Which model answers, and a command for each family.
+prev: false
+next: { link: '/docs/back-office/', label: 'Use the back office' }
 ---
 
 import { Steps } from '@astrojs/starlight/components';
@@ -23,7 +25,7 @@ Claude Code has four places for a model. You choose which model of your account 
 <ForAgent>
 `~/.local/bin/ay models claude-work` prints the models in use and all you can choose from. With the flags below it changes them.
 
-Another model when the account is full: ask which one, because the answers then come from it. Take its name from that list. A wrong name is not refused.
+Another model when the account is at its limit: ask which one, because the answers then come from it. Take its name from that list. A wrong name is not refused.
 
 - **On another account:** `consumer_create` with `name` `work-or-gpt`, `accounts` (the ids of both, the first answers first), `order` `fill-first`, `next_models` `{"on": true, "models": ["gpt-6-luna"]}` and `users` `["me"]`. Then `~/.local/bin/ay sync` makes `ay-work-or-gpt`. Leave the key of `ay-claude-work` as it is: a new sign-in would undo it.
 - **On the same account:** `consumer_set_accounts` with `name` (its key), `order` `fill-first` and `next_models`.
@@ -31,7 +33,7 @@ Another model when the account is full: ask which one, because the answers then 
 
 <AskOrDo page="models" asks={[
   "Use Opus 5.5 for hard problems on my Work account, and start on Sonnet.",
-  "When my Work account is full, go on with GPT from my ChatGPT account.",
+  "When my Work account is at its limit, go on with GPT from my ChatGPT account.",
   "Rename the GPT command of my Copilot account to ay-gpt.",
   "Start my Copilot account when I type only ay.",
 ]}>
@@ -81,7 +83,7 @@ ay default                    # show it
 ay default copilot-work-gpt   # change it
 ```
 
-## The account is full: use another model
+## At the limit: use another model
 
 A key can go on with another model when none of its accounts can answer. This is off until you turn it on.
 
@@ -95,9 +97,9 @@ A key can go on with another model when none of its accounts can answer. This is
 
 </Steps>
 
-A model of another account? Make a [new key](/docs/keys/) with both accounts, and turn it on there.
+A model of another account? [Make a key for both](/docs/two-accounts/#or-in-the-back-office), and turn it on there.
 
-To go on with the same model on a second account, see [Work is full, Personal goes on](/docs/two-accounts/).
+The same model on a second account: [Let a second account take over](/docs/two-accounts/).
 
 </AskOrDo>
 

@@ -43,7 +43,7 @@
 > ```
 >
 > - The tools call a key a `consumer`, and an account's sign-in a `credential`. A new key goes to the clipboard and is shown only this once: `"$(pbpaste)"` puts it into a file.
-> - **Which key, which account:** `ay-my-app` runs on the key `my-app`. For the commands of `ay login`, `~/.local/bin/ay key list` has the key under PIN: `ay-claude-work` mostly runs on `work`. An account's `id` is in `consumers_list`, under `accounts` of its key. Two accounts are called Work, such as Claude and ChatGPT? Ask which one.
+> - **Which key, which account:** `ay-recipe-app` runs on the key `recipe-app`. For the commands of `ay login`, `~/.local/bin/ay key list` has the key under PIN: `ay-claude-work` mostly runs on `work`. An account's `id` is in `consumers_list`, under `accounts` of its key. Two accounts are called Work, such as Claude and ChatGPT? Ask which one.
 > - **Error `choose_person`:** the gateway has no owner yet. Run `pbcopy < ~/.config/ay/main.management-key; open http://localhost:8317/admin`. The user pastes this key, chooses a name and a password, and pastes the key again. Then repeat your call.
 > - **Error `protected`:** `ay` made this key, and a command may run on it. Say so, ask, then add `"force": true`. But never renew or remove such a key with a tool, or its command is dead: use `~/.local/bin/ay key renew work --yes` or `ay key remove`.
 > - If no tool fits, give the user the link and say what to click.

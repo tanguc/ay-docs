@@ -1,6 +1,8 @@
 ---
-title: A gateway on a server
-description: Your own address, with https and sign-in.
+title: Put the gateway on a server
+description: Your own address, with https and a password.
+prev: false
+next: { link: '/docs/another-computer/', label: 'Connect another computer' }
 ---
 
 import { Steps, Tabs, TabItem } from '@astrojs/starlight/components';
@@ -9,7 +11,7 @@ import ForAgent from '../../components/ForAgent.astro';
 import Office from '../../components/Office.astro';
 import Flow from '../../components/Flow.astro';
 
-Your gateway at your own address. You reach it from everywhere. Nobody else gets in without a key or a password.
+You reach your gateway from everywhere. Nobody gets in without a key or a password.
 
 <Flow
   title="Your laptop gets in, a stranger does not"
@@ -20,14 +22,14 @@ Your gateway at your own address. You reach it from everywhere. Nobody else gets
   ]}
   wires={['mac>gw', 'x>gw', 'gw>work', 'gw>home']}
   steps={[
-    { say: 'Your laptop asks to connect, and shows a code.', do: [{ type: ['mac', '$ ay connect ay.example.com'] }, { go: 'mac>gw>mac' }, { type: ['mac', 'KTPW-RHXM'] }] },
-    { say: 'In the back office you sign in and say yes to this code. The laptop gets your key.', do: [{ set: { gw: { tone: 'on', note: 'you said yes' } } }, { go: 'gw>mac' }, { type: ['mac', '✓ new: ay-claude-work'] }] },
     { say: 'One command, and the server asks your account.', do: [{ set: { gw: { tone: '', note: 'https, gateway' } } }, { type: ['mac', '$ ay-claude-work'] }, { type: ['mac', '❯ Add a test'] }, { go: 'mac>gw>work' }, { set: { work: { tone: 'on' } } }, { go: 'work>gw>mac' }, { type: ['mac', '✓ 3 tests added'] }] },
     { say: 'A stranger finds the address too. Without a key, the gateway refuses.', do: [{ go: '!x>gw' }, { set: { x: { tone: 'warn', note: 'refused: no key' } } }] },
   ]}
 />
 
-| You need | |
+You need two things:
+
+| What | Which |
 |---|---|
 | A server | Debian 12, Ubuntu 24.04 or newer, with SSH and 2 GB of free disk |
 | A name | `ay.example.com` on this page. Its DNS record points to the server |
@@ -99,7 +101,7 @@ ls -l /usr/local/bin/ay-gateway /var/lib/ay-gateway/plugins/account-scope.so
 
 ## 2. Start it as a service
 
-Put your address in the first line. The admin key, the master password, goes to a file only `root` can read.
+Put your address in the first line. The admin key goes to a file only `root` can read.
 
 ```sh
 NAME=ay.example.com
@@ -295,12 +297,12 @@ systemctl stop ay-gateway
 (umask 077; tar -czf /root/ay-backup.tgz -C /var/lib ay-gateway)
 systemctl start ay-gateway
 
-# update: paste the block of step 1 again, then
-systemctl restart ay-gateway
 
 # what it says
 journalctl -u ay-gateway -f
 ```
+
+New version? [Update it](/docs/updates/#a-gateway-on-a-server).
 
 <ForAgent>
 A restart stops answers that are on their way, so ask before a backup or an update. Send the lines with `run` from above, and check afterwards as after step 2. Leave out `-f` in `journalctl`, or it never ends: use `-n 50 --no-pager`. No answer from outside? Look at `systemctl status ay-gateway caddy` and `journalctl -u caddy`. If both run well, the firewall of the hosting company may block 80 and 443, which only the user can open.
@@ -318,7 +320,7 @@ GW_SEND='bash /tmp/gw-server' bash /tmp/gw accounts_list
 
 ## Or open the gateway on your Mac
 
-[Become the owner](/docs/people/#make-yourself-the-owner), run Caddy there, and add these lines to the same blocks of the config:
+[Sign in to the back office](/docs/back-office/#open-it-and-sign-in) first, run Caddy there, and add these lines to the same blocks of the config:
 
 ```yaml
 # ~/.config/ay-gateway/config.yaml
@@ -339,7 +341,7 @@ launchctl kickstart -k gui/$(id -u)/com.tanguc.ay-gateway
 
 ## What is open to the internet
 
-| | Who gets in |
+| What | Who gets in |
 |---|---|
 | Models, for apps and Claude Code | Only with a key |
 | Back office | User name and password. 5 wrong ones: 30 minutes wait |
@@ -353,4 +355,4 @@ curl https://ay.example.com/v1/models       # {"error":"Missing API key"}
 curl -m 5 http://ay.example.com:8317        # no connection
 ```
 
-Next: [more computers](/docs/another-computer/), [more people](/docs/people/#invite-ada). All rules: [admin-people.md](https://github.com/tanguc/ay-gateway/blob/main/docs/admin-people.md#when-it-opens-on-other-devices).
+All rules: [admin-people.md](https://github.com/tanguc/ay-gateway/blob/main/docs/admin-people.md#when-it-opens-on-other-devices).

@@ -1,6 +1,8 @@
 ---
 title: Fix a problem
 description: Find the message on your screen, and the command that fixes it.
+prev: false
+next: { link: '/docs/who-answers/', label: 'See who answers' }
 ---
 
 import Office from '../../components/Office.astro';
@@ -51,7 +53,7 @@ FAIL gateway main http://127.0.0.1:8317: ... connection refused
 | `note` | Good to know. Mostly nothing to repair |
 | `FAIL` | This is broken. Often the line ends with the fix |
 
-An account that is full or signed out can still be `ok` here. <Office to="/accounts">Accounts</Office> shows its real state.
+All `ok`, but requests are refused? An account can be at its limit or signed out. [See who answers](/docs/who-answers/), or look in <Office to="/logs">Logs</Office>.
 
 Then press Cmd-F and search this page for the words on your screen.
 
@@ -115,10 +117,7 @@ Installing again keeps your accounts and settings.
 | `You've hit your session limit`, `5-hour limit` or `weekly limit`, `The usage limit has been reached`, `are cooling down` | Wait until the time it shows, start another account, or [let a second one take over](/docs/two-accounts/) |
 | `OAuth authentication is currently not allowed for this organization` | The Claude plan ended, or a payment is due. Fix it in [Claude's billing settings](https://claude.ai/settings/billing), then wait up to 30 minutes. No new sign-in needed |
 | `no auth available` | Mostly the account is signed out: `ay login claude-work` |
-| `Missing API key`, `Invalid API key` or `this client key was revoked` | The app sends no key, or one that doesn't work. Check it, or [make a new key](/docs/keys/) |
-| `this client key is paused` | `ay key resume recipe-app`. `ay key list` shows the names |
-| `this client key has expired` | `ay key limits recipe-app --expires 2027-06-30` |
-| `this client key has used its ... tokens for today` | Wait until midnight, or allow more: `ay key limits recipe-app --per-day 10M` |
+| `Missing API key`, `Invalid API key`, or a message with `this client key` | Your key is paused, ended, at its limit or wrong. [What each message means](/docs/apps/#when-it-says-no) |
 
 ## Models
 

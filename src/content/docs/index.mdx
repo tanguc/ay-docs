@@ -1,13 +1,14 @@
 ---
-title: AyStack in one picture
-description: All your AI accounts behind one gateway, and one command to start each.
+title: What AyStack does
+description: All your AI accounts behind one gateway, and a command to start each.
+prev: false
+next: { link: '/docs/install/', label: 'Install AyStack' }
 ---
 
-import { Card, CardGrid } from '@astrojs/starlight/components';
+import { LinkButton } from '@astrojs/starlight/components';
 import Flow from '../../components/Flow.astro';
-import Office from '../../components/Office.astro';
 
-Use Claude Code with all your AI accounts. When one is at its limit, another can go on.
+AyStack is a set of small programs for your Mac. With it, Claude Code can use all your AI accounts: when one is at its limit, another can go on.
 
 <Flow
   title="One key, three accounts"
@@ -24,75 +25,45 @@ Use Claude Code with all your AI accounts. When one is at its limit, another can
   ]}
 />
 
-You choose which accounts a key can use. A key with one account stops at its limit.
+<LinkButton href="/docs/install/">Install AyStack</LinkButton>
 
-## Three words to know
+## Four words to know
 
 | Word | What it is |
 | --- | --- |
-| **Gateway** | A program in the background. It holds your sign-ins and passes messages on. |
-| **Account** | One AI plan you signed in to, with a short name such as `work`. |
-| **Key** | A password for the gateway. It decides which accounts can answer. |
+| **Gateway** | A program in the background. It holds your sign-ins and passes requests on. |
+| **Account** | An AI plan you signed in to, or a key you bought, with a short name such as `work`. |
+| **Key** | What a command or an app shows to the gateway. It decides which accounts can answer. |
+| **Command** | What you type to start Claude Code. Each command uses one key. |
 
-`ay` makes a key for each account you add. You never type it.
+`ay` makes a key and a command for each account you add. A command for two accounts you make [once](/docs/two-accounts/).
 
 ## What you type
 
-Each account has a command that starts Claude Code. Here both accounts are called `work`. The default is the first one you added.
+Here a Claude and a ChatGPT account are both called `work`. The default is the first account you added.
 
 ```sh
-ay-claude-work   # your Claude plan
-ay-codex-work    # your ChatGPT plan
-ay               # the default account
-ay login         # add an account
+ay-claude-work     # your Claude account
+ay-codex-work      # your ChatGPT account, in commands it is called codex
+ay-claude-hybrid   # two Claude accounts: at the limit of one, the other goes on
+ay                 # the default account
+ay login           # add an account
 ```
 
 ## The parts
 
 | Part | What it does |
 | --- | --- |
-| [ay](/docs/commands/) | The command. Signs accounts in and starts Claude Code |
+| [ay](/docs/commands/) | Signs accounts in and starts Claude Code |
 | [Gateway](/docs/gateway-settings/) | Runs in the background, on your Mac or [on a server](/docs/remote/) |
-| <Office to="/">Back office</Office> | The [web page of the gateway](/docs/back-office/): keys, accounts, limits, people |
+| [Back office](/docs/back-office/) | The web page of the gateway: keys, accounts, limits, people |
 | [ay-bar](/docs/ay-bar/) | Shows in the menu bar what is left of each limit |
+| [ay-bulkhead](/docs/gateway-settings/#plugins) | Keeps each key to its accounts. Comes with the gateway |
 | [ay-logbook](/docs/logbook/) | Optional. Keeps every request and answer |
 
-## What do you want to do?
+## Start here
 
-<CardGrid>
-<Card title="Start">
-
-- [Install and sign in](/docs/install/)
-- [Go on when an account is full](/docs/two-accounts/)
-- [Add ChatGPT, Copilot, Gemini or a bought key](/docs/providers/)
-- [Choose your models](/docs/models/)
-
-</Card>
-<Card title="Every day">
-
-- [See who answers](/docs/who-answers/)
-- [See usage, limits and prices](/docs/usage/)
-- [Change the line at the bottom](/docs/status-line/)
-- [Ask AI to change the gateway](/docs/ask-ai/)
-- [Let your agent do it, with MCP](/docs/mcp/)
-
-</Card>
-<Card title="Share it">
-
-- [Give out a key](/docs/keys/)
-- [Use it in your own app](/docs/apps/)
-- [Connect another computer](/docs/another-computer/)
-- [Run the gateway on a server](/docs/remote/)
-- [Invite people](/docs/people/)
-
-</Card>
-<Card title="Look it up">
-
-- [All commands](/docs/commands/)
-- [Settings of ay](/docs/settings/)
-- [Settings of the gateway](/docs/gateway-settings/)
-- [Update or remove](/docs/updates/)
+- [Install AyStack](/docs/install/)
+- [Let a second account take over](/docs/two-accounts/), when the first is at its limit
+- [Add ChatGPT, Copilot and others](/docs/providers/)
 - [Fix a problem](/docs/troubleshooting/)
-
-</Card>
-</CardGrid>

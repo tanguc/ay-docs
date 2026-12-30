@@ -1,6 +1,8 @@
 ---
 title: Keep every conversation
-description: An archive of all requests and answers, on your own disk.
+description: ay-logbook keeps all requests and answers, on your own disk.
+prev: false
+next: { link: '/docs/usage/', label: 'See usage, limits and prices' }
 ---
 
 import { Aside, Steps } from '@astrojs/starlight/components';
@@ -25,31 +27,6 @@ ay-logbook keeps a copy of every request and answer that goes through your gatew
     { say: 'The archive is full? You still get your answer. Only the copy is missing.', do: [{ set: { disk: { tone: 'warn', note: 'full, no new copies' } } }, { type: ['cc', '❯ Fix it'] }, { go: ['cc>gw>work', '!cc>gw>disk'] }, { go: 'work>gw>cc' }, { type: ['cc', '✓ Fixed'] }] },
   ]}
 />
-
-## What it keeps
-
-| What | |
-|---|---|
-| Prompts, code, files Claude read, answers | Kept as they are |
-| Tokens of each request, by account and model | Kept in a file of its own |
-| The keys and cookies sent along with a request | Not kept |
-| What doesn't go through the gateway, such as plain `claude` | Not kept |
-
-<Aside type="caution">
-A password you paste into a chat is in the archive too, as readable text.
-</Aside>
-
-## How big it gets
-
-It grows fast: each request holds the whole conversation so far. Nothing is deleted for you.
-
-| Limit | |
-|---|---|
-| Archive | 25 GB at most, then it stops keeping copies |
-| Waiting copies, when its writer is down | 5 GB at most |
-| Free space it leaves on the disk | 20 GB |
-
-Other sizes, or another disk: [all settings](https://github.com/tanguc/ay-logbook/blob/main/docs/configuration.md#archiveyaml).
 
 <ForAgent>
 - Look first: `df -h ~` must show more than 20 GB free, or nothing is kept, without an error. Skip step 1 if `~/.config/llm-archive/archive.yaml` exists: it would be overwritten.
@@ -135,22 +112,22 @@ du -sh ~/.local/share/llm-archive
 find ~/.local/share/llm-archive/queue -name 'ready-*.archive' -mtime +30 -delete
 ```
 
-## Send it to another machine
+## Send it to another computer
 
-Skip the settings file and name the machine instead:
+Skip the settings file and name the computer instead:
 
 ```sh
 curl -fsSL https://ay.sergentanguc.com/download | bash -s -- \
   --components gateway,bulkhead,logbook --logbook-receiver ada@SERVER-IP
 ```
 
-| It needs | |
+| It needs | Good to know |
 |---|---|
 | A receiver there | Your own program. ay-logbook has only [its description](https://github.com/tanguc/ay-logbook/blob/main/docs/architecture.md#delivery) |
 | SSH | It has to work without a password |
 | A cable | On Wi-Fi the files wait |
 
-A file leaves your Mac only after the other machine confirms it.
+A file leaves your Mac only after the other computer confirms it.
 
 ## Turn it off, or leave something out
 
@@ -170,5 +147,30 @@ rm ~/.local/share/llm-archive/queue/*.archive
 ```
 
 </AskOrDo>
+
+## What it keeps
+
+| What | Kept? |
+|---|---|
+| Prompts, code, files Claude read, answers | Kept as they are |
+| Tokens of each request, by account and model | Kept in a file of its own |
+| The keys and cookies sent along with a request | Not kept |
+| What doesn't go through the gateway, such as plain `claude` | Not kept |
+
+<Aside type="caution">
+A password you paste into a chat is in the archive too, as readable text.
+</Aside>
+
+## How big it gets
+
+It grows fast: each request holds the whole conversation so far. Nothing is deleted for you.
+
+| Limit | Size |
+|---|---|
+| Archive | 25 GB at most, then it stops keeping copies |
+| Waiting copies, when its writer is down | 5 GB at most |
+| Free space it leaves on the disk | 20 GB |
+
+Other sizes, or another disk: [all settings](https://github.com/tanguc/ay-logbook/blob/main/docs/configuration.md#archiveyaml).
 
 [Remove AyStack](/docs/updates/) leaves the archive on your disk.

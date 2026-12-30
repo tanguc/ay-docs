@@ -1,12 +1,14 @@
 ---
-title: The line at the bottom
-description: What it shows and how to change it.
+title: Change the status line
+description: What the status line of Claude Code shows, and how to change it.
+prev: false
+next: { link: '/docs/mcp/', label: 'Connect your agent (MCP)' }
 ---
 
 import AskOrDo from '../../components/AskOrDo.astro';
 import ForAgent from '../../components/ForAgent.astro';
 
-In a session `ay` starts, the last line shows your account, the model and how full the conversation is.
+In a session `ay` starts, the status line at the bottom shows your account, the model and how full the conversation is.
 
 ```ansi
 ❯ Add a test for the login page
@@ -27,10 +29,10 @@ Begin with `ay statusline show`: it prints the items, a preview, and whether the
 </ForAgent>
 
 <AskOrDo page="status-line" asks={[
-  "Show the git branch in the line at the bottom of Claude Code, after the model.",
-  "Add what the session costs to the line at the bottom, and put a dash between the parts.",
-  "I have a status line of my own. Use that one in AyStack too.",
-  "Turn the line at the bottom off.",
+  "Show the git branch in the status line of Claude Code, after the model.",
+  "Add what the session costs to the status line of Claude Code, and put a dash between the parts.",
+  "I have a status line of my own in Claude Code. Use that one in AyStack too.",
+  "Turn the status line of AyStack off.",
 ]}>
 
 ## Choose what it shows
@@ -43,7 +45,7 @@ ay statusline set separator=" - "                       # what stands between th
 
 The order you write is the order you see. Open sessions change too.
 
-## You already have a line
+## You already have a status line
 
 `ay` asks once, and changes only its own sessions. Plain `claude` keeps your line. Change your answer at any time:
 
@@ -76,7 +78,7 @@ Start a new session after `on`, `off`, `replace` or `keep-mine`.
 | `directory` | `shop` | the current folder |
 | `branch` | `main` | the git branch |
 | `effort` | `effort high` | how long the model thinks |
-| `cost` | `~$1.25` | an estimate at API prices, not your bill |
+| `cost` | `~$1.25` | an estimate at list prices, not your bill |
 
 The first three are there from the start. In a narrow window, the last items are left out.
 
@@ -91,4 +93,4 @@ In `~/.config/ay/config.yaml`, under `statusline:`.
 | `separator` | `" \| "` | what stands between, up to 10 characters |
 | `replace` | `ay` asks | `true`: the line of `ay`. `false`: yours |
 
-The script example and the rare cases are in [statusline.md](https://github.com/tanguc/ay/blob/main/docs/statusline.md). What else your agent can change: [Let your agent do it](/docs/mcp/).
+The script example and the rare cases are in [statusline.md](https://github.com/tanguc/ay/blob/main/docs/statusline.md).

@@ -1,6 +1,8 @@
 ---
-title: Usage, limits and prices
+title: See usage, limits and prices
 description: See what is left of each plan, who used it, and what it would cost.
+prev: false
+next: { link: '/docs/two-accounts/', label: 'Let a second account take over' }
 ---
 
 import { Steps } from '@astrojs/starlight/components';
@@ -12,6 +14,15 @@ import AskOrDo from '../../components/AskOrDo.astro';
 import ForAgent from '../../components/ForAgent.astro';
 
 See what is left of each plan and who used it.
+
+| Look here | You see |
+|---|---|
+| <Office to="/">Overview</Office> | the accounts closest to a limit, and when each starts again |
+| <Office to="/accounts">Accounts</Office> | what is left of the 5 hours and the week, for each plan that reports it |
+| <Office to="/usage?tab=limits">Usage, Limits</Office> | how full each limit got, day by day, for 35 days |
+| [ay-bar](/docs/ay-bar/) | what is left, in the menu bar of your Mac |
+
+The [status line](/docs/status-line/) of Claude Code does not show your limits.
 
 <ForAgent>
 - **Left:** tool `accounts_list` (`limits`: `used_percent`, `resets_at`). Newer for Claude: `account_usage`. No `limits`: this account has not answered yet, or never says it.
@@ -27,17 +38,6 @@ See what is left of each plan and who used it.
   "Who sells DeepSeek for the least? Compare the sellers I have in AyStack.",
   "I pay 3 dollars for a million tokens in and 15 out for acme-large. Let AyStack count with that.",
 ]}>
-
-## What is left?
-
-| Look here | You see |
-|---|---|
-| <Office to="/">Overview</Office> | the accounts closest to a limit, and when each starts again |
-| <Office to="/accounts">Accounts</Office> | what is left of the 5 hours and the week, for every plan |
-| <Office to="/usage?tab=limits">Usage, Limits</Office> | how full each limit got, day by day, for 35 days |
-| [ay-bar](/docs/ay-bar/) | what is left, in the menu bar of your Mac |
-
-The [line at the bottom](/docs/status-line/) of Claude Code does not show your limits.
 
 ## Who used how much?
 
@@ -91,8 +91,8 @@ observability:
 An app can ask for its own usage with its key, here the last 7 days by model:
 
 ```sh
-curl "http://localhost:8317/v1/usage/stats?group_by=model" \
-  -H "Authorization: Bearer YOUR-KEY"
+curl "http://127.0.0.1:8317/v1/usage/stats?group_by=model" \
+  -H "Authorization: Bearer $AY_KEY"
 ```
 
 To let it see everybody's, open it in <Office to="/keys">Keys</Office> and click **Change** next to **Sees**. More: [usage for client keys](https://github.com/tanguc/ay-gateway/blob/main/docs/management-api-v8.md#usage-for-client-keys).
@@ -102,7 +102,7 @@ To let it see everybody's, open it in <Office to="/keys">Keys</Office> and click
 ## Where the numbers come from
 
 <Flow
-  title="Where the numbers come from"
+  title="The gateway counts each answer"
   columns={[
     [{ id: 'cc', logo: 'claude', term: 'Claude Code', lines: [] }],
     [{ id: 'gw', logo: 'server', name: 'Gateway', note: 'nothing counted yet' }, { id: 'web', logo: 'browser', name: 'Browser', note: 'not via the gateway' }],
@@ -139,5 +139,3 @@ No. **List price** is what the same tokens would cost without a plan, in US doll
 | your own price | always first |
 | the seller's price list | next, if you turned it on |
 | the list in the gateway | when there is no other |
-
-At a limit? See [Work is full, Personal goes on](/docs/two-accounts/).

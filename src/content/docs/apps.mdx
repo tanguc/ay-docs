@@ -1,6 +1,8 @@
 ---
-title: Use it in your own app
+title: Use a key in your own app
 description: Two lines of code for the OpenAI, Anthropic and Gemini libraries.
+prev: false
+next: { link: '/docs/who-answers/', label: 'See who answers' }
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
@@ -11,14 +13,8 @@ import ForAgent from '../../components/ForAgent.astro';
 
 Your code can use your accounts through the gateway. Change two things: the address and the key.
 
-| Your app uses | On this Mac | On a server |
-|---|---|---|
-| OpenAI format | `http://127.0.0.1:8317/v1` | `https://ay.example.com/v1` |
-| Anthropic format | `http://127.0.0.1:8317` | `https://ay.example.com` |
-| Gemini format | `http://127.0.0.1:8317` | `https://ay.example.com` |
-
 <Flow
-  title="The model name decides who answers"
+  title="One key, two accounts: the model picks one"
   columns={[
     [{ id: 'app', logo: 'app', term: 'Your app, OpenAI format', lines: [] }],
     [{ id: 'gw', logo: 'key', name: 'Gateway', note: 'one address, one key' }],
@@ -30,6 +26,12 @@ Your code can use your accounts through the gateway. Change two things: the addr
     { say: 'Same code, another model name. Now **Claude** answers, and the gateway translates.', do: [{ set: { gpt: { tone: '' } } }, { type: ['app', '❯ model="claude-opus-5-6"'] }, { go: 'app>gw' }, { set: { gw: { note: 'translates' } } }, { go: 'gw>claude' }, { set: { claude: { tone: 'on' } } }, { go: 'claude>gw>app' }, { type: ['app', '✓ Hello from Claude'] }] },
   ]}
 />
+
+| Your app uses | On this Mac | On a server |
+|---|---|---|
+| OpenAI format | `http://127.0.0.1:8317/v1` | `https://ay.example.com/v1` |
+| Anthropic format | `http://127.0.0.1:8317` | `https://ay.example.com` |
+| Gemini format | `http://127.0.0.1:8317` | `https://ay.example.com` |
 
 <ForAgent>
 Ask first: which account, a limit or none, where the app runs. `127.0.0.1` works only on the computer with the gateway.
@@ -295,9 +297,8 @@ Cursor sends requests through its own servers, so `127.0.0.1` can't work.
 | 403 | `this client key cannot use the requested model` | Allow the model on the key |
 | 429 | `this client key has used its 5000000 tokens for today` | Wait until 00:00, or raise the limit |
 | 429 | `this client key can make 60 requests per minute` | Wait as many seconds as the header `Retry-After` says |
-| 429 | `You've hit your 5-hour limit · resets in 2h 10m` | All accounts of the key are full. Add [another account](/docs/two-accounts/) |
+| 429 | `You've hit your 5-hour limit · resets in 2h 10m` | All accounts of the key are at their limit. Add [another account](/docs/two-accounts/) |
 | 429 | `All credentials for model ... are cooling down` | The same, in the OpenAI format |
-| 503 | `no auth available ...` | Look in <Office to="/accounts">Accounts</Office>: one is off or signed out |
+| 503 | `no auth available ...` | An account is off or signed out. [See who answers](/docs/who-answers/) |
 
-- [Give a key to an app or a person](/docs/keys/)
-- [All addresses of the gateway](https://github.com/tanguc/ay-gateway#apis-it-serves)
+[All addresses of the gateway](https://github.com/tanguc/ay-gateway#apis-it-serves)

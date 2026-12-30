@@ -1,6 +1,8 @@
 ---
-title: Let your agent do it (MCP)
+title: Connect your agent (MCP)
 description: Ask Claude or Codex to look after your accounts, your gateway and its keys, or to ask other models.
+prev: false
+next: { link: '/docs/ask-ai/', label: 'Ask AI in the back office' }
 ---
 
 import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
@@ -9,28 +11,30 @@ import Flow from '../../components/Flow.astro';
 import AskOrDo from '../../components/AskOrDo.astro';
 import ForAgent from '../../components/ForAgent.astro';
 
-Say what you want in Claude Code or Codex, and it's done. An agent gets its tools from an MCP server. There are three:
-
-| Server | What your agent can do | What it needs |
-|---|---|---|
-| <a href="#ay-accounts-on-this-computer"><code style="white-space:nowrap">ay</code></a> | Look after accounts, models and commands on this computer | Needs no key |
-| <a href="#ay-gateway-keys-limits-and-usage"><code style="white-space:nowrap">ay-gateway</code></a> | Run the whole gateway: keys, limits, accounts, usage | Needs the admin key |
-| <a href="#ay-models-ask-other-models"><code style="white-space:nowrap">ay-models</code></a> | Ask other models a question | Needs any key of the gateway |
+Connect your agent once, and from then on you just say what you want. The prompts in these docs work without it too.
 
 <Flow
   title="You ask, the gateway changes"
   columns={[
     [{ id: 'cc', logo: 'claude', term: 'Claude Code', lines: [] }],
     [{ id: 'gw', logo: 'tool', name: 'Gateway', note: 'runs the tools' }],
-    [{ id: 'app', logo: 'key', name: 'my-app', note: 'expired' }, { id: 'ben', logo: 'key', name: 'ben', note: 'no key yet', tone: 'off' }],
+    [{ id: 'app', logo: 'key', name: 'recipe-app', note: 'expired' }, { id: 'ben', logo: 'key', name: 'ben', note: 'no key yet', tone: 'off' }],
   ]}
   wires={['cc>gw', 'gw>app', 'gw>ben']}
   steps={[
-    { say: 'You ask. Claude calls a tool that only **reads**.', do: [{ type: ['cc', '❯ Why did my-app stop?'] }, { type: ['cc', '⏺ consumers_list'] }, { go: 'cc>gw>app' }, { set: { app: { tone: 'warn' } } }, { go: 'app>gw>cc' }, { type: ['cc', '✓ Its key expired on Monday'] }] },
-    { say: 'You say what you want. Another tool **changes** the key, and my-app works again.', do: [{ type: ['cc', '❯ Give it 90 more days'] }, { type: ['cc', '⏺ consumer_set_rules'] }, { go: 'cc>gw>app' }, { set: { app: { tone: 'on', note: '90 days left' } } }, { go: 'app>gw>cc' }, { type: ['cc', '✓ Done, it works again'] }] },
+    { say: 'You ask. Claude calls a tool that only **reads**.', do: [{ type: ['cc', '❯ Why did recipe-app stop?'] }, { type: ['cc', '⏺ consumers_list'] }, { go: 'cc>gw>app' }, { set: { app: { tone: 'warn' } } }, { go: 'app>gw>cc' }, { type: ['cc', '✓ Its key expired on Monday'] }] },
+    { say: 'You say what you want. Another tool **changes** the key, and recipe-app works again.', do: [{ type: ['cc', '❯ Give it 90 more days'] }, { type: ['cc', '⏺ consumer_set_rules'] }, { go: 'cc>gw>app' }, { set: { app: { tone: 'on', note: '90 days left' } } }, { go: 'app>gw>cc' }, { type: ['cc', '✓ Done, it works again'] }] },
     { say: 'One sentence makes a new key. You see it once, in the answer.', do: [{ type: ['cc', '❯ Give Ben a key for Codex,'] }, { type: ['cc', '3 million tokens a day'] }, { type: ['cc', '⏺ consumer_create'] }, { go: 'cc>gw>ben' }, { set: { ben: { tone: 'on', note: '3 million a day' } } }, { go: 'ben>gw>cc' }, { type: ['cc', '✓ Copy it now: ay_7Kq...'] }] },
   ]}
 />
+
+An agent gets its tools from an MCP server. There are three:
+
+| Server | What your agent can do | What it needs |
+|---|---|---|
+| <a href="#ay-accounts-on-this-computer"><code style="white-space:nowrap">ay</code></a> | Look after accounts, models and commands on this computer | Needs no key |
+| <a href="#ay-gateway-keys-limits-and-usage"><code style="white-space:nowrap">ay-gateway</code></a> | Run the whole gateway: keys, limits, accounts, usage | Needs the admin key |
+| <a href="#ay-models-ask-other-models"><code style="white-space:nowrap">ay-models</code></a> | Ask other models a question | Needs any key of the gateway |
 
 <ForAgent>
 - To connect yourself, run `ay mcp install` and the command for your app under "Connect ay-gateway". Run it as it is: it fills in the key without showing it. GitHub Copilot: `copilot mcp add --transport http --header "Authorization: Bearer $(cat ~/.config/ay/main.management-key)" ay-gateway http://127.0.0.1:8317/mcp`.
@@ -61,7 +65,7 @@ ay mcp install
 
 ## Connect ay-gateway
 
-It needs the admin key, the master password of your gateway. The installer saved it in `~/.config/ay/main.management-key`. Connect your agent once, then start a new session:
+It needs the admin key, which can change everything in your gateway. The installer saved it in `~/.config/ay/main.management-key`. Connect your agent once, then start a new session:
 
 <Tabs syncKey="agent">
 <TabItem label="Claude Code">
@@ -133,12 +137,12 @@ claude mcp add --transport http --scope user \
 The tools work while the first command runs.
 
 ```sh
-ssh -N -L 8417:127.0.0.1:8317 ada@ay.example.com
+ssh -N -L 9000:127.0.0.1:8317 ada@ay.example.com
 ```
 
 ```sh
 claude mcp add --transport http --scope user \
-  ay-gateway http://127.0.0.1:8417/mcp \
+  ay-gateway http://127.0.0.1:9000/mcp \
   --header "Authorization: Bearer YOUR-ADMIN-KEY"
 ```
 
@@ -226,17 +230,17 @@ It can't sign in, install updates or change the gateway. [All its tools](https:/
 | Say | Tool | What happens |
 |---|---|---|
 | **Look** | | |
-| "Why did my-app stop?" | `consumers_list`, `request_tries` | Only reads |
-| "Which account answers my-app now?" | `consumer_who_answers` | Only reads |
+| "Why did recipe-app stop?" | `consumers_list`, `request_tries` | Only reads |
+| "Which account answers recipe-app now?" | `consumer_who_answers` | Only reads |
 | "How much of my Claude plan is left?" | `account_usage` | Only reads |
 | "What did each key use this week?" | `usage_stats` | Only reads |
 | "What changed in the gateway today?" | `admin_audit` | Only reads |
 | **Keys**, called `consumer` in the tools | | |
 | "Give Ben a key for Codex, 3 million tokens a day" | `consumer_create` | Makes a key |
-| "Pause my-app" | `consumer_set_rules` | Changes end date, limits, models or pause |
-| "Let my-app use Personal first, then Work" | `consumer_set_accounts` | Changes who answers |
-| "Renew the key of my-app" | `consumer_replace_key` | Ends the old key, at once or later |
-| "Take Ben's key away" | `consumer_revoke` | Ends the key for good |
+| "Pause recipe-app" | `consumer_set_rules` | Changes end date, limits, models or pause |
+| "Let recipe-app use Personal first, then Work" | `consumer_set_accounts` | Changes who answers |
+| "Renew the key of recipe-app" | `consumer_replace_key` | Ends the old key, at once or later |
+| "Revoke Ben's key" | `consumer_revoke` | Ends the key for good |
 | **Accounts**, called `credential`, and settings | | |
 | "Add my second Claude account" | `login_start` | Adds it, you sign in in the browser |
 | "Switch off Work for now" | `credential_set_status` | Changes the account |
@@ -247,7 +251,7 @@ It can't sign in, install updates or change the gateway. [All its tools](https:/
 
 ### Who may, and what it asks
 
-| | |
+| Question | Answer |
 |---|---|
 | Who | Everybody with the admin key, and they can do everything. A back office password doesn't work here. |
 | Before a tool runs | Claude Code asks you, if its permission prompts are on. The gateway doesn't ask. |
@@ -255,7 +259,7 @@ It can't sign in, install updates or change the gateway. [All its tools](https:/
 | Secrets | The agent sees them shortened: `sk-...abcd`. It can't read old keys or sign-ins. |
 | A new key | It is in the conversation once, so the AI provider sees it too. |
 | Afterwards | <Office to="/history">History</Office> lists each change. **Show** says **Through MCP**. |
-| Undo | "Undo the last change of accounts of my-app" works for 7 days. |
+| Undo | "Undo the last change of accounts of recipe-app" works for 7 days. |
 
 <Aside type="caution">
 After a new install, `ay` starts Claude Code without permission prompts, so it changes the gateway without asking. [Turn the prompts on](/docs/install/#turn-the-permission-prompts-on)

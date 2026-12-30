@@ -1,6 +1,8 @@
 ---
 title: All commands
 description: Every command you can type, sorted by what you want to do.
+prev: false
+next: { link: '/docs/settings/', label: 'Settings of ay' }
 ---
 
 import Office from '../../components/Office.astro';
@@ -12,10 +14,10 @@ ay                   # start your default account
 ay-claude-work       # start the Claude account "work"
 ay-claude-work -c    # go on with the last conversation
 ay login             # add an account
-ay list              # all your start commands
-ay default personal  # change what plain "ay" starts
-ay models work       # choose the models of an account
-ay key add my-app --accounts work  # a key for an app
+ay list              # all your commands
+ay default claude-personal   # change what plain "ay" starts
+ay models claude-work        # choose the models of an account
+ay key add recipe-app --accounts claude-work   # a key for an app
 ay upgrade           # update everything
 ay doctor            # find out what is wrong
 ```
@@ -30,10 +32,10 @@ ay doctor            # find out what is wrong
 | `ay-claude-work` | Starts one account: `ay-`, the provider, the name |
 | `ay work` | The same. Two accounts called work? Type `claude-work`, here and in every command |
 | `ay run claude-work` | The same, always with the full name |
-| `ay list` | Shows all start commands with model and account |
+| `ay list` | Shows all commands with model and account |
 | `ay default` | Shows what plain `ay` starts |
-| `ay default work` | Changes it |
-| `ay env work` | Shows what would start, with keys hidden, and starts nothing |
+| `ay default claude-work` | Changes it |
+| `ay env claude-work` | Shows what would start, with keys hidden, and starts nothing |
 
 What you write after the name goes to `claude`. Plain `ay` takes nothing extra.
 
@@ -45,14 +47,14 @@ ay-claude-work -p "Explain this folder"
 
 ### Command names in your shell
 
-Type `ay-` and press Tab to see your start commands. `ay` has no completion file of its own.
+Type `ay-` and press Tab to see your commands. `ay` has no completion file of its own.
 
 | Command | What it does |
 |---|---|
-| `ay links` | Makes missing start commands, removes old ones |
+| `ay links` | Makes missing commands, removes old ones |
 | `ay links --dry-run` | Only shows what it would do |
-| `ay links --remove` | Removes all start commands |
-| `ay links --strict` | Ends with 1 if another file has the name of a start command |
+| `ay links --remove` | Removes all commands |
+| `ay links --strict` | Ends with 1 if another file has the name of a command |
 | `ay shell-init zsh` | Prints shell functions, such as `cc-claude-work`. Also for `bash` |
 
 You need `ay shell-init` only if you prefer functions. Then put this in `~/.zshrc`:
@@ -65,9 +67,9 @@ eval "$(ay shell-init zsh)"
 
 | Command | What it does |
 |---|---|
-| `ay login` | Adds an account and makes its start command |
+| `ay login` | Adds an account and makes its command |
 | `ay login codex-work` | Signs in again to an account you have |
-| `ay logout work` | Removes its key and start command. The sign-in file stays |
+| `ay logout claude-work` | Removes its key and command. The sign-in file stays |
 | `ay fix-aliases` | Repairs the model names in the sign-in files. Rarely needed |
 
 Flags of `ay login`:
@@ -88,7 +90,7 @@ More: [install](/docs/install/), [other accounts](/docs/providers/).
 
 | Command | What it does |
 |---|---|
-| `ay models work` | Shows the models of an account and lets you choose. Without a name: the default account |
+| `ay models claude-work` | Shows the models of an account and lets you choose. Without a name: the default account |
 | `ay models copilot-work-gpt` | The same for one model family of an account |
 | `ay catalog` | Shows which extra instructions `ay` gives each model family |
 | `ay catalog zai/glm-5.2` | The same for one model, with the full text |
@@ -104,7 +106,7 @@ Flags of `ay models`:
 | `--name gpt` | Family only: another name for its command |
 
 ```sh
-ay models work --opus claude-opus-5-6 --main opus
+ay models claude-work --opus claude-opus-5-6 --main opus
 ```
 
 More: [choose your models](/docs/models/).
@@ -113,14 +115,14 @@ More: [choose your models](/docs/models/).
 
 | Command | What it does |
 |---|---|
-| `ay key add my-app --accounts work,personal` | Makes a key and shows it once |
+| `ay key add recipe-app --accounts claude-work,claude-personal` | Makes a key and shows it once |
 | `ay key list` | Shows all keys and their accounts |
-| `ay key limits my-app` | Shows its limits and what it used |
-| `ay key pause my-app` | Stops it for a while |
-| `ay key resume my-app` | Lets it work again |
-| `ay key renew my-app` | Makes a new key. The old one stops at once |
-| `ay key renew my-app --overlap 7d` | The old one works 7 more days |
-| `ay key remove my-app` | Removes it |
+| `ay key limits recipe-app` | Shows its limits and what it used |
+| `ay key pause recipe-app` | Stops it for a while |
+| `ay key resume recipe-app` | Lets it work again |
+| `ay key renew recipe-app` | Makes a new key. The old one stops at once |
+| `ay key renew recipe-app --overlap 7d` | The old one works 7 more days |
+| `ay key remove recipe-app` | Removes it |
 
 Flags of `ay key limits`:
 
@@ -135,26 +137,26 @@ Flags of `ay key limits`:
 
 ```text
 $ ay key list
-KEY     ACCOUNTS        SHA256                GATEWAY
-my-app  work, personal  a53c4b46...           main
-bot     work            7dd259c8... (paused)  main
+KEY         ACCOUNTS        SHA256                GATEWAY
+recipe-app  work, personal  a53c4b46...           main
+shop-bot    personal        7dd259c8... (paused)  main
 ```
 
-More: [give a key to an app or a person](/docs/keys/).
+More: [make a key](/docs/keys/).
 
 ## Other computers
 
 | Command | What it does |
 |---|---|
-| `ay connect https://ay.example.com` | Gets your keys from that gateway as start commands |
+| `ay connect https://ay.example.com` | Gets your keys from that gateway as commands |
 | `ay connect https://ay.example.com --again` | Connects anew. With `--no-browser` it opens nothing and shows the address |
 | `ay sync` | Looks for new keys and models now |
 | `ay sync --background on` | Also looks every 2 minutes. `off` ends it, without either it says which |
 | `ay disconnect https://ay.example.com` | Removes what that gateway gave this computer. `--yes` skips the question |
 
-More: [use it from another computer](/docs/another-computer/).
+More: [connect another computer](/docs/another-computer/).
 
-## The line at the bottom
+## The status line
 
 | Command | What it does |
 |---|---|
@@ -166,7 +168,7 @@ More: [use it from another computer](/docs/another-computer/).
 | `ay statusline import` | Takes over your ccstatusline items |
 | `ay statusline --segment` | Prints only the account, for your own script |
 
-More: [the line at the bottom](/docs/status-line/).
+More: [change the status line](/docs/status-line/).
 
 ## Tools for your agent
 
@@ -176,7 +178,7 @@ More: [the line at the bottom](/docs/status-line/).
 | `ay mcp uninstall` | Takes them away |
 | `ay mcp` | The server itself. Your agent starts it, not you |
 
-More: [let your agent do it](/docs/mcp/).
+More: [connect your agent](/docs/mcp/).
 
 ## Check and repair
 
@@ -203,7 +205,7 @@ More: [fix a problem](/docs/troubleshooting/).
 | `ay uninstall --purge` | Removes those too. Asks first, unless you add `--yes` |
 | `ay uninstall --dry-run` | Only lists what would go |
 
-More: [update and remove](/docs/updates/).
+More: [update or remove](/docs/updates/).
 
 ## The installer
 
@@ -259,7 +261,7 @@ The first three ask for your admin key. More: [settings of the gateway](/docs/ga
 
 ## Logbook
 
-Only if you installed [the archive](/docs/logbook/). These are for an archive on this Mac:
+Only if you installed [ay-logbook](/docs/logbook/). These are for an archive on this Mac:
 
 ```sh
 # how big is it?

@@ -1,6 +1,8 @@
 ---
-title: Add other accounts
+title: Add ChatGPT, Copilot and others
 description: ChatGPT, GitHub Copilot, Gemini, keys you bought and models on your own computer.
+prev: false
+next: { link: '/docs/models/', label: 'Choose your models' }
 ---
 
 import { Aside, Steps } from '@astrojs/starlight/components';
@@ -9,10 +11,10 @@ import AskOrDo from '../../components/AskOrDo.astro';
 import ForAgent from '../../components/ForAgent.astro';
 import Office from '../../components/Office.astro';
 
-Use Claude Code with ChatGPT, Copilot, Gemini and others. Each account gets its own command.
+Use Claude Code with ChatGPT, Copilot, Gemini and others. Each account gets its own command. There, ChatGPT is called `codex`.
 
 <Flow
-  title="The command decides who answers"
+  title="Each command has its own account"
   columns={[
     [{ id: 'cc', logo: 'claude', term: 'Claude Code', lines: [] }],
     [{ id: 'gw', logo: 'key', name: 'Gateway', note: 'a key for each command' }],
@@ -25,6 +27,20 @@ Use Claude Code with ChatGPT, Copilot, Gemini and others. Each account gets its 
     { say: 'A model on your own computer works the same way.', do: [{ set: { cop: { tone: '' } } }, { type: ['cc', '$ ay-ollama'] }, { type: ['cc', '❯ Write the readme'] }, { go: 'cc>gw>own' }, { set: { own: { tone: 'on' } } }, { go: 'own>gw>cc' }, { type: ['cc', '✓ Readme written'] }] },
   ]}
 />
+
+| You have | Add it with | Your command |
+| --- | --- | --- |
+| A second Claude plan | `ay login` | `ay-claude-personal` |
+| ChatGPT, free or paid | `ay login codex` | `ay-codex-work` |
+| GitHub Copilot | `ay login copilot` | `ay-copilot-work` |
+| Copilot on a company GitHub | `ay login --host acme.ghe.com` | `ay-copilot-acme` |
+| Gemini, with your own Google OAuth client | `ay login gemini` | `ay-gemini-work` |
+| A Kimi plan | <Office to="/accounts?add">Add an account</Office> | `ay-kimi-work` |
+| A key from Anthropic, OpenAI or Google | [the steps for a key](#a-key-you-bought) | `ay-openai` |
+| OpenRouter or another service | [the steps for a key](#a-key-you-bought) | `ay-openrouter` |
+| A model on your own Mac | [Ollama on your Mac](/docs/local-model/) | `ay-ollama` |
+
+You choose the name, here `work`, after the sign-in.
 
 <ForAgent>
 **A plan, new or signed out.** Start it in the background, with `claude-`, `codex-`, `copilot-` or `gemini-` and the name. For a company GitHub add `--host acme.ghe.com`.
@@ -60,7 +76,7 @@ For Anthropic (`provider` `claude`) and Google (`gemini`), `entry` is only `{"ap
 ay login
 ```
 
-Choose the account, sign in in the browser, and give it a name.
+Choose the account, sign in in the browser, and give it a name. `ay list` then shows its command.
 
 ## A key you bought
 
@@ -115,28 +131,11 @@ For a server you reach over SSH.
 
 </AskOrDo>
 
-## What you can add
+## Good to know
 
-| You have | Add it with | Your command |
-| --- | --- | --- |
-| ChatGPT, free or paid | `ay login codex` | `ay-codex-work` |
-| GitHub Copilot | `ay login copilot` | `ay-copilot-work` |
-| Copilot on a company GitHub | `ay login --host acme.ghe.com` | `ay-copilot-acme` |
-| Gemini, with your own Google OAuth client | `ay login gemini` | `ay-gemini-work` |
-| A Kimi plan | <Office to="/accounts?add">Add an account</Office> | `ay-kimi-work` |
-| A key from Anthropic, OpenAI or Google | [the back office](#a-key-you-bought) | `ay-openai` |
-| OpenRouter or another service | [the back office](#a-key-you-bought) | `ay-openrouter` |
-| A model on your own computer | [Ollama](/docs/local-model/) | `ay-ollama` |
-
-You choose the name, here `work`, after the sign-in.
-
-## What is special
-
-| Account | Good to know |
+| Account | What is special |
 | --- | --- |
 | Copilot | `ay login` can add a command for each maker, such as `ay-copilot-work-gpt`. |
 | Company GitHub | The address ends in `.ghe.com`. If your gateway runs on another computer, add it in the back office. |
 | Gemini | Needs [two settings from Google](https://github.com/tanguc/ay/blob/main/docs/accounts.md#gemini) first. A key you bought needs none. |
 | Grok, Devin, Meta plans | Sign in [on the computer of the gateway](https://github.com/tanguc/ay-gateway#providers), then make a [key](/docs/keys/). |
-
-Next: [choose the models](/docs/models/), or let [two accounts take turns](/docs/two-accounts/).

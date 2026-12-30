@@ -1,6 +1,8 @@
 ---
 title: Use a model on your own Mac
 description: Run a model with Ollama and use it in Claude Code, free and also without internet.
+prev: false
+next: { link: '/docs/troubleshooting/', label: 'Fix a problem' }
 ---
 
 import { Aside, Steps } from '@astrojs/starlight/components';
@@ -108,24 +110,11 @@ ay links
 ay-ollama
 ```
 
-`--safe-mode` leaves out your plugins, MCP servers and `CLAUDE.md`. They can fill half of a small model before you type. It also hides the status line. With few plugins, delete that line.
-
-</AskOrDo>
-
-## What to expect
-
-| | On your Mac |
-| --- | --- |
-| Good at | Small fixes, tests, scripts, explaining code |
-| Weak at | Big changes over many files, long sessions |
-| Long conversations | Shortened at 31,000 tokens, or at 95,000 with a context of 128000 |
-| First answer | 3 to 5 minutes on an M3 Pro with 36 GB. After that, a step takes seconds |
-| Memory | Close other apps first. The Mac gets slow when memory runs out |
-| Without internet | Works. Web search doesn't. |
+`--safe-mode` leaves out your plugins, MCP servers and `CLAUDE.md`. They can fill half of a small model before you type. It also hides the status line. With few plugins, delete the line `claude_args`.
 
 ## Small jobs on your Mac, the rest on Claude
 
-A second command, in the same place of the file. Your Mac gets the **Fast** model, which does background work:
+A second command, also below `profiles:` in `~/.config/ay/config.yaml`. Your Mac gets the **Fast** model, which does background work:
 
 ```yaml
   mixed:
@@ -140,12 +129,23 @@ A second command, in the same place of the file. Your Mac gets the **Fast** mode
 
 Run `ay links`, then `ay-mixed`.
 
+</AskOrDo>
+
+## What to expect
+
+| What | On your Mac |
+| --- | --- |
+| Good at | Small fixes, tests, scripts, explaining code |
+| Weak at | Big changes over many files, long sessions |
+| Long conversations | Shortened at 31,000 tokens, or at 95,000 with a context of 128000 |
+| First answer | 3 to 5 minutes on an M3 Pro with 36 GB. After that, a step takes seconds |
+| Memory | Close other apps first. The Mac gets slow when memory runs out |
+| Without internet | Works. Web search doesn't. |
+
 ## More you can do
 
 | You want | Do this |
 | --- | --- |
-| Go on when Claude is full | Make a key with both accounts and [pick the model of your Mac](/docs/models/#the-account-is-full-use-another-model). Start a new conversation then: a long one doesn't fit. |
+| Go on when Claude is at its limit | Make a key with both accounts and [pick the model of your Mac](/docs/models/#at-the-limit-use-another-model). Start a new conversation then: a long one doesn't fit. |
 | Use it on another computer | Give yourself a key for it and [connect](/docs/another-computer/). Start it with `CLAUDE_CODE_MAX_CONTEXT_TOKENS=64000 ay-ollama --safe-mode`. |
 | Another tool | [oMLX](https://github.com/jundot/omlx) has more settings and is often faster. Address: `http://localhost:8000/v1`. |
-
-Next: [choose your models](/docs/models/), or [add other accounts](/docs/providers/).

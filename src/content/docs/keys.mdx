@@ -1,6 +1,8 @@
 ---
-title: Give a key to an app or a person
-description: Make a key, limit it, pause it, renew it and take it back.
+title: Make a key for an app or a person
+description: Make a key, limit it, pause it, renew it or revoke it.
+prev: false
+next: { link: '/docs/apps/', label: 'Use a key in your own app' }
 ---
 
 import { Steps, Tabs, TabItem, Aside } from '@astrojs/starlight/components';
@@ -9,7 +11,7 @@ import Flow from '../../components/Flow.astro';
 import AskOrDo from '../../components/AskOrDo.astro';
 import ForAgent from '../../components/ForAgent.astro';
 
-A key is the password an app shows to your gateway, the program that passes requests on to your accounts. With its own key, you can limit or stop one app alone.
+Each app shows a key to your gateway, and the key decides which accounts can answer. With a key of its own, you can limit or stop one app alone.
 
 <Flow
   title="Three apps, three keys"
@@ -21,7 +23,7 @@ A key is the password an app shows to your gateway, the program that passes requ
   wires={['recipe>gw', 'bot>gw', 'ben>gw', 'gw>work', 'gw>home', 'gw>gpt']}
   steps={[
     { say: 'Each app shows its own key, and reaches **only the accounts** of that key.', do: [{ go: 'recipe>gw>work' }, { set: { recipe: { tone: 'on' }, work: { tone: 'on' } } }, { go: 'bot>gw>home' }, { set: { bot: { tone: 'on', left: 0 }, home: { tone: 'on' } } }, { go: 'ben>gw>gpt' }, { set: { ben: { tone: 'on' }, gpt: { tone: 'on' } } }] },
-    { say: 'The shop bot has used its 5M tokens for today. The gateway refuses **this key**.', do: [{ go: '!bot>gw' }, { set: { bot: { tone: 'warn', note: 'full, again at 00:00' }, home: { tone: '' } } }] },
+    { say: 'The shop bot has used its 5M tokens for today. The gateway refuses **this key**.', do: [{ go: '!bot>gw' }, { set: { bot: { tone: 'warn', note: 'at its limit until 00:00' }, home: { tone: '' } } }] },
     { say: 'The others go on. At 00:00 the shop bot works again.', do: [{ go: ['recipe>gw>work', 'ben>gw>gpt'] }, { go: ['work>gw>recipe', 'gpt>gw>ben'] }] },
   ]}
 />
@@ -32,8 +34,8 @@ Ask what is open: account, limit, end date. Use the commands under "Terminal", w
 - `ay list` has the account names. `add` prints only the key, so send it on unseen, and say that it is in the clipboard:
 
   ```sh
-  ~/.local/bin/ay key add shop-bot --accounts claude-work | pbcopy
-  ~/.local/bin/ay key limits shop-bot --per-day 3M
+  ~/.local/bin/ay key add shop-bot --accounts claude-personal | pbcopy
+  ~/.local/bin/ay key limits shop-bot --per-day 5M
   ```
 
 - `renew` prints the new key too, so it also needs `| pbcopy`.
@@ -43,7 +45,7 @@ Ask what is open: account, limit, end date. Use the commands under "Terminal", w
 </ForAgent>
 
 <AskOrDo page="keys" asks={[
-  "Make an AyStack key for my shop bot: only my Work account, at most 3 million tokens a day.",
+  "Make an AyStack key for my shop bot: only my Personal account, at most 5 million tokens a day.",
   "Pause the key of my shop bot until I say otherwise.",
   "Give my recipe app a new key. The old one should work for 7 more days.",
   "How much did each of my AyStack keys use this month?",
@@ -67,10 +69,10 @@ Ask what is open: account, limit, end date. Use the commands under "Terminal", w
 On the Mac with the gateway:
 
 ```sh
-ay key add recipe-app --accounts claude-work,claude-personal
+ay key add recipe-app --accounts claude-work   # two accounts: claude-work,claude-personal
 ```
 
-The last line is the key. It has no limit and no end date. Its accounts answer [as the gateway does](/docs/two-accounts/#four-ways-to-take-turns).
+The last line is the key. It has no limit and no end date. Two accounts answer [as the gateway does](/docs/two-accounts/#how-they-take-turns).
 
 </TabItem>
 </Tabs>
@@ -84,7 +86,7 @@ Then [put it into your app](/docs/apps/).
 <Tabs syncKey="keys">
 <TabItem label="Back office">
 
-Open the key in <Office to="/keys">Keys</Office>. On the card **About**, click **Edit**.
+Open the key in <Office to="/keys">Keys</Office>. On the card **Limits**, click **Change**. [What the limits mean](#what-the-limits-mean).
 
 </TabItem>
 <TabItem label="Terminal">
@@ -98,7 +100,7 @@ ay key limits recipe-app --per-day none      # take a limit away
 </TabItem>
 </Tabs>
 
-## Pause, renew, delete
+## Pause, renew, revoke
 
 <Tabs syncKey="keys">
 <TabItem label="Back office">
@@ -109,7 +111,7 @@ Open the key in <Office to="/keys">Keys</Office>:
 |---|---|
 | Stop it for a while | **Pause**, later **Start again** |
 | Get a new key, same accounts and limits | **Renew key**. The old one works 7 more days, or stop it **Now** |
-| Take it away for good | **Revoke** |
+| End it for good | **Revoke** |
 
 A key made in the terminal also asks for its name.
 
@@ -120,7 +122,7 @@ A key made in the terminal also asks for its name.
 ay key pause recipe-app
 ay key resume recipe-app
 ay key renew recipe-app --overlap 7d    # the old key works 7 more days
-ay key remove recipe-app                # for good
+ay key remove recipe-app                # revoke it, for good
 ```
 
 Without `--overlap`, the old key stops at once.
@@ -142,7 +144,7 @@ Renew a key of `ay login` in the terminal, so that its command goes on working.
 
 ## See what it used
 
-Open the key in <Office to="/keys">Keys</Office>, or type:
+Open the key in <Office to="/keys">Keys</Office>, see [all keys at once](/docs/usage/#who-used-how-much), or type:
 
 ```sh
 ay key limits recipe-app
@@ -171,5 +173,4 @@ key recipe-app on gateway main: works
 
 A token is a small piece of text, sent or written. Reading from the cache doesn't count.
 
-- [Use it in your own app](/docs/apps/)
-- [Invite a person, with a sign-in of their own](/docs/people/)
+Is it for a person? [Invite them](/docs/people/), and the key comes to their computer by itself.

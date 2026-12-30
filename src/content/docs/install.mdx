@@ -1,6 +1,8 @@
 ---
-title: Install and add your first account
+title: Install AyStack
 description: One command, one sign-in, and Claude Code starts on your account.
+prev: false
+next: { link: '/docs/two-accounts/', label: 'Let a second account take over' }
 ---
 
 import { Aside, Steps } from '@astrojs/starlight/components';
@@ -9,9 +11,24 @@ import Flow from '../../components/Flow.astro';
 
 You need a Mac with macOS 13 or later, and a Claude plan, a ChatGPT plan or GitHub Copilot.
 
-<AskOrDo page="agent" asks={[
+<Flow
+  title="From the command to the first answer"
+  columns={[
+    [{ id: 'term', logo: 'computer', term: 'Terminal', lines: [] }],
+    [{ id: 'gw', logo: 'key', name: 'Gateway', note: 'not there yet', tone: 'off' }],
+    [{ id: 'web', logo: 'browser', name: 'Browser', note: 'you sign in here' }, { id: 'work', logo: 'anthropic', name: 'Work', note: 'no account yet', tone: 'off' }],
+  ]}
+  wires={['term>gw', 'gw>web', 'gw>work']}
+  steps={[
+    { say: 'The installer puts `ay`, the gateway and ay-bar on your Mac.', do: [{ type: ['term', '$ curl -fsSL … | bash'] }, { go: 'term>gw' }, { set: { gw: { tone: 'on', note: 'runs by itself' } } }, { type: ['term', '✓ gateway   installed'] }, { type: ['term', '✓ ay        installed'] }, { type: ['term', '✓ ay-bar    installed'] }] },
+    { say: 'You sign in once, in your browser. The gateway keeps the sign-in on your Mac.', do: [{ go: 'term>gw>web' }, { set: { web: { tone: 'on', note: 'signed in' } } }, { go: 'web>gw' }, { set: { gw: { note: 'keeps your sign-in' }, work: { tone: '', note: 'your Claude account' }, web: { tone: '' } } }, { type: ['term', '✓ Signed in'] }] },
+    { say: 'From now on, one command starts Claude Code on this account.', do: [{ type: ['term', '$ ay-claude-work'] }, { type: ['term', '❯ What does this project do?'] }, { go: 'term>gw>work' }, { set: { work: { tone: 'on' } } }, { go: 'work>gw>term' }, { type: ['term', '✓ It is a small web shop'] }] },
+  ]}
+/>
+
+<AskOrDo page="agent" note="It asks which account you want to use, installs, and shows a link. You sign in yourself, in your browser. No agent yet? Choose <b>By hand</b>." asks={[
   "Install AyStack for me.",
-]} note="It asks which account you want to use, installs, and shows a link. You sign in yourself, in your browser.">
+]}>
 
 Type this in the Terminal app:
 
@@ -41,24 +58,9 @@ Choose with Up, Down and Enter. Ctrl-C at the first question leaves, and nothing
 
 </AskOrDo>
 
-<Flow
-  title="From the command to the first answer"
-  columns={[
-    [{ id: 'term', logo: 'computer', term: 'Terminal', lines: [] }],
-    [{ id: 'gw', logo: 'key', name: 'Gateway', note: 'not there yet', tone: 'off' }],
-    [{ id: 'web', logo: 'browser', name: 'Browser', note: 'you sign in here' }, { id: 'work', logo: 'anthropic', name: 'Work', note: 'no account yet', tone: 'off' }],
-  ]}
-  wires={['term>gw', 'gw>web', 'gw>work']}
-  steps={[
-    { say: 'The installer puts `ay`, the gateway and ay-bar on your Mac.', do: [{ type: ['term', '$ curl -fsSL … | bash'] }, { go: 'term>gw' }, { set: { gw: { tone: 'on', note: 'runs by itself' } } }, { type: ['term', '✓ gateway   installed'] }, { type: ['term', '✓ ay        installed'] }, { type: ['term', '✓ ay-bar    installed'] }] },
-    { say: 'You sign in once, in your browser. The gateway keeps the sign-in on your Mac.', do: [{ go: 'term>gw>web' }, { set: { web: { tone: 'on', note: 'signed in' } } }, { go: 'web>gw' }, { set: { gw: { note: 'keeps your sign-in' }, work: { tone: '', note: 'your Claude account' }, web: { tone: '' } } }, { type: ['term', '✓ Signed in'] }] },
-    { say: 'From now on, one command starts Claude Code on this account.', do: [{ type: ['term', '$ ay-claude-work'] }, { type: ['term', '❯ What does this project do?'] }, { go: 'term>gw>work' }, { set: { work: { tone: 'on' } } }, { go: 'work>gw>term' }, { type: ['term', '✓ It is a small web shop'] }] },
-  ]}
-/>
-
 ## Start Claude Code
 
-The installer ends with the command to type. If it says so, open a new terminal first.
+The install ends with the command to type. Open a new terminal first.
 
 ```sh
 ay-claude-work     # a Claude account called work
@@ -112,5 +114,3 @@ With Homebrew, type `ay --ask-permissions` instead of the first `ay login`.
 | `--dry-run` | Shows what it would do and changes nothing |
 
 [All options](https://github.com/tanguc/ay-shipyard/blob/main/docs/options.md) are on GitHub. The installer is for the Mac only. On Linux you can run [the gateway on a server](/docs/remote/).
-
-Now add [a second account](/docs/two-accounts/), or [ChatGPT and Copilot](/docs/providers/).

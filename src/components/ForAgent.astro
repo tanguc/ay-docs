@@ -1,3 +1,7 @@
 ---
-// words for the agent only: they are in the plain version of the page, not on the website
+// words for the agent only: they are in the plain version of the page, not on the website.
+// the first code window of a page brings the style of all others, so that part has to stay
+const inside = await Astro.slots.render('default');
+const style = (inside?.match(/<link rel="stylesheet" href="[^"]*\/ec\.[^"]*"[^>]*>|<script type="module" src="[^"]*\/ec\.[^"]*"><\/script>/g) ?? []).join('');
 ---
+<Fragment set:html={style} />
