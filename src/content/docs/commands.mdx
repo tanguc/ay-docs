@@ -16,7 +16,7 @@ ay-claude-work -c    # go on with the last conversation
 ay login             # add an account
 ay list              # all your commands
 ay default claude-personal   # change what plain "ay" starts
-ay models claude-work        # choose the models of an account
+ay models claude-work        # choose what /model offers
 ay key add recipe-app --accounts claude-work   # a key for an app
 ay upgrade           # update everything
 ay doctor            # find out what is wrong
@@ -90,7 +90,7 @@ More: [install](/docs/install/), [add ChatGPT, Copilot and others](/docs/provide
 
 | Command | What it does |
 |---|---|
-| `ay models claude-work` | Shows the models of an account and lets you choose. Without a name: the default account |
+| `ay models claude-work` | Chooses what `/model` offers, and the start. Without a name: the default account |
 | `ay models copilot-work-gpt` | The same for one model family of an account |
 | `ay catalog` | Shows which extra instructions `ay` gives each model family |
 | `ay catalog zai/glm-5.2` | The same for one model, with the full text |
@@ -109,7 +109,7 @@ Flags of `ay models`:
 ay models claude-work --opus claude-opus-5-6 --main opus
 ```
 
-More: [choose your models](/docs/models/).
+More: [choose what /model offers](/docs/models/).
 
 ## Keys
 

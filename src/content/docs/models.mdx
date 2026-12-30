@@ -1,6 +1,6 @@
 ---
-title: Choose your models
-description: Which model answers, and a command for each family.
+title: Choose what /model offers
+description: Which models you can switch to in a session, and which one it starts on.
 prev: false
 next: { link: '/docs/back-office/', label: 'Use the back office' }
 ---
@@ -11,16 +11,16 @@ import Flow from '../../components/Flow.astro';
 import AskOrDo from '../../components/AskOrDo.astro';
 import ForAgent from '../../components/ForAgent.astro';
 
-Claude Code has four places for a model. You choose which model of your account sits in each one.
+In a session, you switch models with `/model` at any time. Here you choose which ones it offers, and which one a session starts on.
 
-| Place | What it is for | On a Claude account |
+| Row in `/model` | On a Claude account | Good for |
 | --- | --- | --- |
-| **Hardest** (`fable`) | optional | empty |
-| **Strong** (`opus`) | hard problems | Opus 5.6 |
-| **Everyday** (`sonnet`) | most work | Sonnet 5.6 |
-| **Fast** (`haiku`) | small tasks, background work | Haiku 5.5 |
+| **Hardest** (`fable`) | empty | optional |
+| **Strong** (`opus`) | Opus 5.6, the start | hard problems |
+| **Everyday** (`sonnet`) | Sonnet 5.6 | most work |
+| **Fast** (`haiku`) | Haiku 5.5 | small tasks |
 
-`/model` in a session shows these models. A default moves to new versions, a model you chose stays.
+You switch, not `ay`. Only **Fast** also works by itself, on small jobs in the background. A default moves to new versions, a model you chose stays.
 
 <ForAgent>
 `~/.local/bin/ay models claude-work` prints the models in use and all you can choose from. With the flags below it changes them.
@@ -32,13 +32,13 @@ Another model when the account is at its limit: ask which one, because the answe
 </ForAgent>
 
 <AskOrDo page="models" asks={[
-  "Use Opus 5.5 for hard problems on my Work account, and start on Sonnet.",
+  "I want Opus 5.5 in my /model list on my Work account, in place of 5.6. Start new sessions on Sonnet.",
   "When my Work account is at its limit, go on with GPT from my ChatGPT account.",
   "Rename the GPT command of my Copilot account to ay-gpt.",
   "Start my Copilot account when I type only ay.",
 ]}>
 
-## Change the models
+## Change the list
 
 ```sh
 ay models claude-work
@@ -59,7 +59,7 @@ Which models should ay-claude-work use?
 Move with Up and Down, and press Enter to change a row. Or without the questions:
 
 ```sh
-ay models claude-work --opus claude-opus-5-5   # another model for Strong
+ay models claude-work --opus claude-opus-5-5   # Opus 5.5 in place of 5.6
 ay models claude-work --opus default           # back to the default
 ay models claude-work --fable none             # leave Hardest empty
 ay models claude-work --main sonnet            # start on Everyday
