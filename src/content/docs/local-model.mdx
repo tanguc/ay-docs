@@ -10,7 +10,7 @@ import AskOrDo from '../../components/AskOrDo.astro';
 import ForAgent from '../../components/ForAgent.astro';
 import MacMemory from '../../components/MacMemory.astro';
 
-A model on your Mac answers in Claude Code. It costs nothing, and your code stays with you. You need 32 GB of memory or more.
+A model on your Mac answers in Claude Code. It costs nothing, and your code stays with you. You need 32 GB of memory or more, with little else open.
 
 <Flow
   title="Your Mac answers, with or without internet"
@@ -108,7 +108,7 @@ ay links
 ay-ollama
 ```
 
-`--safe-mode` leaves out your plugins, MCP servers and `CLAUDE.md`. They can fill half of a small model before you type.
+`--safe-mode` leaves out your plugins, MCP servers and `CLAUDE.md`. They can fill half of a small model before you type. It also hides the status line. With few plugins, delete that line.
 
 </AskOrDo>
 
