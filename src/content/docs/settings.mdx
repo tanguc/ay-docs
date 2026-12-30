@@ -142,14 +142,14 @@ gateways:
     auth_dirs: [~/.ay-gateway]
 
 accounts:                    # ay login writes these
-  work:
+  claude-work:
     provider: claude
     gateway: main
     email: ada@example.com
 
 profiles:                    # each one is a command
   claude-work:               # ay-claude-work, written by ay login
-    account: work
+    account: claude-work
     models: {opus: "{opus}", sonnet: "{sonnet}", haiku: "{haiku}", main: "{opus}"}
     key_sha256: a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2
   glm:                       # ay-glm, one you add yourself

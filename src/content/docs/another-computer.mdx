@@ -23,8 +23,8 @@ Your second Mac uses the accounts of your gateway. You don't sign in to them aga
   wires={['mac>gw', 'gw>work', 'gw>home']}
   steps={[
     { say: 'The second Mac shows a code. You say yes to it in the back office.', do: [{ type: ['mac', '$ ay connect'] }, { go: 'mac>gw>mac' }, { type: ['mac', 'KTPW-RHXM'] }] },
-    { say: 'The gateway sends your keys. Each one is a command.', do: [{ go: 'gw>mac' }, { set: { gw: { tone: 'on' } } }, { type: ['mac', '✓ new: ay-personal'] }, { type: ['mac', '✓ new: ay-work'] }] },
-    { say: 'The sign-in to **Work** stays on the gateway. The Mac only has a key.', do: [{ type: ['mac', '$ ay-work'] }, { type: ['mac', '❯ Add a test'] }, { go: 'mac>gw>work' }, { set: { work: { tone: 'on' } } }, { go: 'work>gw>mac' }, { type: ['mac', '✓ 3 tests added'] }] },
+    { say: 'The gateway sends your keys. Each one is a command.', do: [{ go: 'gw>mac' }, { set: { gw: { tone: 'on' } } }, { type: ['mac', '✓ new: ay-claude-personal'] }, { type: ['mac', '✓ new: ay-claude-work'] }] },
+    { say: 'The sign-in to **Work** stays on the gateway. The Mac only has a key.', do: [{ type: ['mac', '$ ay-claude-work'] }, { type: ['mac', '❯ Add a test'] }, { go: 'mac>gw>work' }, { set: { work: { tone: 'on' } } }, { go: 'work>gw>mac' }, { type: ['mac', '✓ 3 tests added'] }] },
   ]}
 />
 
@@ -113,13 +113,13 @@ ssh -f -N -o BatchMode=yes -o ExitOnForwardFailure=yes -L 8317:127.0.0.1:8317 ad
 
 3. `ay` shows a code such as `KTPW-RHXM` and opens the back office. Sign in, compare the code, type your password and click **Connect it**.
 
-4. The terminal lists your commands: `ay-` and the name of the key. `ay-claude-work` on the first Mac is `ay-work` here. Keys made in the back office keep their whole name.
+4. The terminal lists your commands: `ay-` and the name of the key, the same as on the first Mac.
 
    ```text
    Connected as Ada.
    gateway ay.example.com: connected as Ada
-     new      ay-personal
-     new      ay-work
+     new      ay-claude-personal
+     new      ay-claude-work
    ```
 
 </Steps>
@@ -147,7 +147,7 @@ ay sync --background on   # every 2 minutes, also with nothing open
    A gateway on your Mac: type this there, with the name of the key:
 
    ```sh
-   ay key renew work
+   ay key renew claude-work
    ```
 
 </Steps>
