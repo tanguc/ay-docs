@@ -51,7 +51,7 @@ The installer connects ay-bar to the gateway. You do nothing for that.
 |---|---|
 | Claude | Nothing. It shows every Claude account you added with `ay login` |
 | ChatGPT | The `codex` program, signed in on this Mac |
-| Copilot | Turn it on in **Settings**, **Providers**, then run `gh auth login` |
+| Copilot | Turn it on in **Settings**, **Providers**. Sign in to `gh`, GitHub's program: `gh auth login` |
 | [About 30 more](https://github.com/tanguc/ay-bar#providers) | Turn them on or off in **Providers** |
 
 ## Choose what the menu bar shows
@@ -71,7 +71,7 @@ macOS asks once if ay-bar may send notifications. Allow it.
 | In Settings | What you can do |
 |---|---|
 | **Notify** | Change the warnings at 25% and 10%, or add 5 of your own |
-| **Webhooks and iPhone** | Send the warnings to Slack, a web address or your iPhone |
+| **Webhooks and iPhone** | Send the warnings to Slack or a web address. Show your limits on your iPhone, with the app Notify! |
 | **Hooks** | See which Claude Code sessions work or wait for you |
 | **General** | **Refresh every** 1 to 15 minutes, **Hide account emails** |
 | **Appearance** | Theme, text size, colors |
@@ -84,7 +84,7 @@ First make the [connection to it](/docs/another-computer/). Then give ay-bar thr
 | What | Where |
 |---|---|
 | Address | **Providers**, **Claude**, the field **ay-gateway** |
-| A key that sees **All usage** | `~/.config/aybar/gateway.json`, as `{"api_key": "..."}` |
+| A key that [sees **All usage**](/docs/usage/#let-an-app-ask) | `~/.config/aybar/gateway.json`, as `{"api_key": "..."}` |
 | Admin key. Without a tunnel it needs `allow-remote: true` | **Gateway**, **Management key** |
 
 ## Remove it

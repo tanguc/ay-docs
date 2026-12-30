@@ -28,7 +28,7 @@ ay doctor            # find out what is wrong
 |---|---|
 | `ay` | Starts your default account |
 | `ay-claude-work` | Starts one account: `ay-`, the provider, the name |
-| `ay work` | The same, while only one account is called work |
+| `ay work` | The same. Two accounts called work? Type `claude-work`, here and in every command |
 | `ay run claude-work` | The same, always with the full name |
 | `ay list` | Shows all start commands with model and account |
 | `ay default` | Shows what plain `ay` starts |
@@ -52,7 +52,7 @@ Type `ay-` and press Tab to see your start commands. `ay` has no completion file
 | `ay links` | Makes missing start commands, removes old ones |
 | `ay links --dry-run` | Only shows what it would do |
 | `ay links --remove` | Removes all start commands |
-| `ay links --strict` | Ends with 1 if another file has the name |
+| `ay links --strict` | Ends with 1 if another file has the name of a start command |
 | `ay shell-init zsh` | Prints shell functions, such as `cc-claude-work`. Also for `bash` |
 
 You need `ay shell-init` only if you prefer functions. Then put this in `~/.zshrc`:
@@ -88,7 +88,7 @@ More: [install](/docs/install/), [other accounts](/docs/providers/).
 
 | Command | What it does |
 |---|---|
-| `ay models work` | Shows the models of an account and lets you choose |
+| `ay models work` | Shows the models of an account and lets you choose. Without a name: the default account |
 | `ay models copilot-work-gpt` | The same for one model family of an account |
 | `ay catalog` | Shows which extra instructions `ay` gives each model family |
 | `ay catalog zai/glm-5.2` | The same for one model, with the full text |
@@ -147,11 +147,10 @@ More: [give a key to an app or a person](/docs/keys/).
 | Command | What it does |
 |---|---|
 | `ay connect https://ay.example.com` | Gets your keys from that gateway as start commands |
-| `ay connect --again` | Connects anew |
-| `ay connect --no-browser` | Shows the address and opens nothing |
+| `ay connect https://ay.example.com --again` | Connects anew. With `--no-browser` it opens nothing and shows the address |
 | `ay sync` | Looks for new keys and models now |
-| `ay sync --background on` | Also looks every 2 minutes. `off` ends it |
-| `ay disconnect main` | Removes what that gateway gave this computer. `--yes` skips the question |
+| `ay sync --background on` | Also looks every 2 minutes. `off` ends it, without either it says which |
+| `ay disconnect https://ay.example.com` | Removes what that gateway gave this computer. `--yes` skips the question |
 
 More: [use it from another computer](/docs/another-computer/).
 
@@ -227,7 +226,7 @@ curl -fsSL https://ay.sergentanguc.com/download | bash -s -- --dry-run
 | `restore` | Brings that older setup back |
 | `status` | Lists what is installed |
 | `doctor` | Checks the installed files and the gateway |
-| `uninstall` | Removes everything, also when `ay` is broken |
+| `uninstall` | The same as `ay uninstall`, for when `ay` is broken. Also with `--purge` |
 
 More: [install](/docs/install/), [all options on GitHub](https://github.com/tanguc/ay-shipyard/blob/main/docs/options.md).
 

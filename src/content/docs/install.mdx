@@ -40,9 +40,9 @@ Choose with Up, Down and Enter. Ctrl-C at the first question leaves, and nothing
 
 | Question | What to do |
 | --- | --- |
-| Which account do you want to use? | Choose Claude, ChatGPT / Codex or GitHub Copilot |
+| Which account do you want to use? | Choose Claude, ChatGPT / Codex or GitHub Copilot. Copilot also asks where your GitHub is |
 | Claude Code is not on this Mac. Install it? | Press Enter for yes. You see this only when it is missing |
-| To sign in, open this link in your browser | Press Enter, sign in, come back to the terminal |
+| To sign in to Claude, open this link in your browser | Press Enter, sign in, come back. Copilot shows a code to type there |
 | Name this account | Type a short name, such as `work`. It becomes part of the command |
 | Which models should ay-claude-work use? | Press Enter. You can [change them later](/docs/models/) |
 | Add another account? | Press Enter for no. `ay login` adds one at any time |
@@ -97,7 +97,7 @@ With Homebrew, type `ay --ask-permissions` instead of the first `ay login`.
 | Option | What it does |
 | --- | --- |
 | `--ask-permissions` | Turns the permission prompts on from the start |
-| `--components gateway,bulkhead,ay` | Leaves out ay-bar, which needs macOS 15 |
+| `--components gateway,bulkhead,ay` | Leaves out ay-bar. Before macOS 15 that happens by itself |
 | `--port 8417` | Another port, when 8317 is taken |
 | `--no-login` | Installs without a sign-in |
 | `--dry-run` | Shows what it would do and changes nothing |

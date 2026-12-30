@@ -7,7 +7,7 @@ import { Steps } from '@astrojs/starlight/components';
 import Office from '../../components/Office.astro';
 import Flow from '../../components/Flow.astro';
 
-One key, two accounts: when the first is full, the second goes on.
+One key, two accounts: when the first is full, the second goes on. You make this command once, below.
 
 ```sh
 ay-claude-hybrid
@@ -54,7 +54,7 @@ ay-claude-hybrid
 
 ## Say yes when you sign in
 
-Run `ay login` and add your second Claude account. `ay` asks this once, with No selected. Choose Yes.
+Run `ay login` and add your second Claude account. `ay` asks this only then, with No selected. Choose Yes.
 
 ```text
 When Work is at its limit, go on with Personal?
@@ -62,17 +62,16 @@ When Work is at its limit, go on with Personal?
 > No   every command keeps to its own account
 ```
 
-
 ## Or in the back office
 
 <Steps>
 
 1. Open <Office to="/keys?new">New key</Office> and name it `both`.
 2. Under **Accounts**, tick both.
-3. Under **How they take turns**, choose **One after the other**.
+3. Under **How they take turns**, choose **One after the other**. The first in the list answers first.
 4. Under **Who uses it**, tick **Me** to get the command `ay-both`.
 5. Under **Expires**, choose **Never**, or the key ends after 90 days.
-6. Click **Make the key**.
+6. Click **Make the key**. Then run `ay sync` in a terminal to get the command.
 
 </Steps>
 
@@ -130,7 +129,7 @@ It goes on with the next account, which reads all of it once and uses more of it
 | **Stay on one account** is off, as in a new gateway | The next message follows the order again, so Work answers. |
 | **Stay on one account** is on | It stays with Personal until it was quiet for 1 hour (**For how long**), or Personal can't answer. |
 
-Turn it on with **In turn** and **By share**, or conversations jump between accounts.
+Turn it on, unless your keys use **One after the other**. Otherwise conversations jump between accounts.
 
 ## When all accounts are full
 

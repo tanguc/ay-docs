@@ -31,7 +31,7 @@ ay statusline set separator=" - "                       # what stands between th
 | `effort` | `effort high` | how long the model thinks |
 | `cost` | `~$1.25` | an estimate at API prices, not your bill |
 
-The first three are there from the start. The order you write is the order you see. In a narrow window, the last items go first.
+The first three are there from the start. The order you write is the order you see. In a narrow window, the last items are left out.
 
 ## Ask Claude to change it
 
@@ -59,7 +59,7 @@ Change your answer at any time:
 |---|---|
 | `ay statusline replace` | the line of `ay` |
 | `ay statusline keep-mine` | your own line |
-| `ay statusline import` | the items of ccstatusline, in the line of `ay` |
+| `ay statusline import` | the items of ccstatusline, for the line of `ay`. Your own line stays until `replace` |
 | `ay statusline --segment` | only the account, for a script of your own |
 
 ## Turn it off, or look at the settings

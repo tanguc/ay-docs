@@ -62,15 +62,15 @@ You need more than 20 GB free on the internal disk.
      --components gateway,bulkhead,logbook --adopt
    ```
 
-3. Look in <Office to="/settings">Settings</Office>, under **Plugins**. `archive` is on.
+3. Look in <Office to="/settings#plugins">Settings</Office>, under **Plugins**. `archive` is on. If not, look in [its log](/docs/commands/#logbook).
 
 </Steps>
 
-If the installer says it kept your `config.yaml`, add this to `~/.config/ay-gateway/config.yaml` yourself, with your own folder:
+If the installer says it kept your `config.yaml`, add the last three lines to `~/.config/ay-gateway/config.yaml` yourself, with your own folder:
 
 ```yaml
-plugins:
-  configs:
+plugins:         # there already
+  configs:       # there already
     archive:
       enabled: true
       settings_file: "/Users/ada/.config/llm-archive/archive.yaml"
@@ -90,7 +90,7 @@ jq -r --arg find 'login page' 'select(.event_type=="request")
 
 # the answer Claude gave to one of them
 jq -rj --arg id 'NUMBER' 'select(.capture_id==$id and .event_type=="response")
-  | .payload_b64 // "" | @base64d' *.archive |
+  | .payload_b64 // "" | @base64d' $(ls -tr *.archive) |
   sed -n 's/^data: //p' | jq -rj '.delta.text? // empty'
 ```
 

@@ -28,7 +28,7 @@ Accounts and settings stay. With Homebrew it is the same command.
   steps={[
     { say: 'You work. In the background, `ay` finds a new version and waits until nobody uses the gateway.', do: [{ type: ['term', '$ ay-claude-work'] }, { go: 'term>up' }, { set: { up: { tone: 'on', note: 'found a new version' } } }] },
     { say: 'The new gateway starts. It has 20 seconds to answer.', do: [{ go: 'up>new' }, { set: { old: { tone: 'off', note: 'kept as a copy' }, new: { tone: 'warn', note: 'no answer' } } }] },
-    { say: 'It did not answer, so the old one is back. The next start tells you.', do: [{ go: 'up>old' }, { set: { old: { tone: 'on', note: 'runs again' }, new: { tone: 'off', note: 'not tried again' }, up: { tone: '', note: 'put it back' } } }, { type: ['term', '$ ay-claude-work'] }, { type: ['term', '! The update was undone'] }] },
+    { say: 'It did not answer, so the old one is back. The next start tells you.', do: [{ go: 'up>old' }, { set: { old: { tone: 'on', note: 'runs again' }, new: { tone: 'off', note: 'not tried again' }, up: { tone: '', note: 'put it back' } } }, { type: ['term', '$ ay-claude-work'] }, { type: ['term', '! … did not work and was undone'] }] },
   ]}
 />
 

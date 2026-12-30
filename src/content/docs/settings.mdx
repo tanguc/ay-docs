@@ -12,7 +12,7 @@ open -e ~/.config/ay/config.yaml   # change it
 ay doctor                          # says if something in it is wrong
 ```
 
-A change counts at the next start of a session. `ay` refuses a file with a name it doesn't know.
+A change counts at the next start of a session. `ay` refuses a file with a setting it doesn't know.
 
 ## A complete example
 
@@ -56,7 +56,7 @@ After you add one by hand, run `ay links` to get `ay-glm`.
 
 | Name | Default | What it does |
 |---|---|---|
-| `default` | your first account | What plain `ay` starts. Same as `ay default <name>` |
+| `default` | your first Claude account | What plain `ay` starts. Same as `ay default <name>` |
 | `links_dir` | the folder of `ay` | Where the `ay-` commands go |
 | `min_claude_version` | `2.1.354` | The oldest Claude Code that `ay` starts |
 | `shell_prefix` | `cc-` | Only for `ay shell-init`. Leave it |
@@ -204,7 +204,7 @@ profiles:
 
 | Name | Default | What it does |
 |---|---|---|
-| `statusline` | on | [The line at the bottom](/docs/status-line/) |
+| `enabled`, under `statusline` | `true` | `false`: no [line at the bottom](/docs/status-line/) |
 | `mcp` | `true` | `false`: sessions don't get the [tools of ay](/docs/mcp/) |
 
 Rare settings are in the [full reference](https://github.com/tanguc/ay/blob/main/DESIGN.md#config). The gateway has [its own file](/docs/gateway-settings/).

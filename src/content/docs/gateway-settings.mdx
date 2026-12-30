@@ -12,7 +12,7 @@ Change what you can in the back office, on <Office to="/settings">Settings</Offi
 open -e ~/.config/ay-gateway/config.yaml
 ```
 
-A change works a moment after you save. Only four need a restart: `server.host`, `server.port`, `server.tls` and `server.trusted-proxies`. Click <Office to="/settings?restart">Restart</Office>, or type:
+A change works a moment after you save. These need a restart: `server.host`, `server.port`, `server.tls` and `server.trusted-proxies`. Click <Office to="/settings?restart">Restart</Office>, or type:
 
 ```sh
 launchctl kickstart -k gui/$(id -u)/com.tanguc.ay-gateway
@@ -35,7 +35,7 @@ routing:
     request-retry: 2           # try again twice
     max-retry-interval: 30     # wait at most 30 seconds for that
 requests:
-  proxy-url: "socks5://127.0.0.1:1080"
+  proxy-url: "socks5://127.0.0.1:1080"   # only if you have a proxy
 observability:
   logs:
     error-request-logs: true   # keep failed requests, with their text
@@ -82,8 +82,13 @@ Every other name, with its explanation, is in [config.example.yaml](https://gith
 
 <Steps>
 
-1. Set `server.port`, for example to `8400`.
-2. In `~/.config/ay/config.yaml`, change `url` of the gateway to `http://127.0.0.1:8400`.
+1. Tell the installer, or its next update fails:
+
+   ```sh
+   curl -fsSL https://ay.sergentanguc.com/download | bash -s -- --port 8400
+   ```
+
+2. Change 8317 where it still stands: `server.port` in this file, `url` in `~/.config/ay/config.yaml`, and the address in [ay-bar](/docs/ay-bar/).
 3. Restart the gateway with the command above.
 4. Set `http://localhost:8400` in the menu **Back office** at the top of this page.
 
@@ -109,7 +114,7 @@ plugins:
 ```
 
 <Aside type="caution" title="Leave ay-bulkhead on">
-Without it, every key can use every account. That is why **Settings** has no switch for it.
+After `ay login`, the gateway answers nobody without it. That is why **Settings** has no switch for it.
 </Aside>
 
 ## Go back to earlier settings
@@ -131,7 +136,7 @@ ay-gateway config put-back
 | `~/.config/ay-gateway/config.yaml.history/` | The last 10 settings |
 | `~/.config/ay-gateway/config.yaml.new` | New settings of the installer, when you changed the file yourself |
 | `~/.ay-gateway/` | Sign-ins, people, usage and history. Keep it private |
+| `~/.ay-gateway/logs/` | Failed requests and log files, once you turn them on |
 | `~/Library/Logs/ay-gateway/gateway.out.log` | The log |
-| `~/Library/Logs/ay-gateway/logs/` | Failed requests and log files, once you turn them on |
 
 For new versions, see [Update and remove](/docs/updates/). The settings of the commands are in [Settings of ay](/docs/settings/).

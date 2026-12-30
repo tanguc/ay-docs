@@ -53,7 +53,7 @@ It can't sign in, install updates or change the gateway. [All its tools](https:/
 
 ## ay-gateway: keys, limits and usage
 
-It is on after the install. Connect your agent once, then start a new session:
+It needs the admin key, the master password of your gateway. The installer saved it in `~/.config/ay/main.management-key`. Connect your agent once, then start a new session:
 
 <Tabs syncKey="agent">
 <TabItem label="Claude Code">
@@ -119,7 +119,7 @@ Header   Authorization: Bearer YOUR-ADMIN-KEY
 | "Add my second Claude account" | `login_start` | Adds it, you sign in in the browser |
 | "Switch off Work for now" | `credential_set_status` | Changes the account |
 | "Keep a conversation on one account" | `config_set` | Changes any setting |
-| "Put yesterday's settings back" | `config_version_restore` | Changes settings back, keys stay |
+| "Take my last change of settings back" | `config_version_restore` | One of the last 10 versions, keys stay |
 
 [All its tools](https://github.com/tanguc/ay-gateway/blob/main/docs/mcp-server.md#tools)
 
@@ -129,10 +129,10 @@ Header   Authorization: Bearer YOUR-ADMIN-KEY
 |---|---|
 | Who | Everybody with the admin key, and they can do everything. A back office password doesn't work here. |
 | Before a tool runs | Claude Code asks you, if its permission prompts are on. The gateway doesn't ask. |
-| Keys that `ay` commands run on | The gateway refuses first. The tool tells the agent to ask you. |
+| Keys made with `ay` | The gateway refuses first. The tool tells the agent to ask you. |
 | Secrets | The agent sees them shortened: `sk-...abcd`. It can't read old keys or sign-ins. |
 | A new key | It is in the conversation once, so the AI provider sees it too. |
-| Afterwards | <Office to="/history">History</Office> lists each change, with **Through MCP**. |
+| Afterwards | <Office to="/history">History</Office> lists each change. **Show** says **Through MCP**. |
 | Undo | "Undo the last change of accounts of my-app" works for 7 days. |
 
 <Aside type="caution">
@@ -177,7 +177,7 @@ claude mcp add --transport http --scope user \
 
 ## ay-models: ask other models
 
-Get a second opinion from another model. Make a <Office to="/keys?new">New key</Office> and choose **As a tool**. You can copy this there, with the key in it:
+Get a second opinion from another model. Make a <Office to="/keys?new">New key</Office> and pick your agent under **Which app is it for?** Then **As a tool** shows this, with the key in it:
 
 <Tabs syncKey="agent">
 <TabItem label="Claude Code">
