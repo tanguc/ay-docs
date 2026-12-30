@@ -13,6 +13,9 @@ for (const s of steps) for (const a of s.do ?? []) for (const id of 'set' in a ?
 // throws on a path without a cable, and gives the finished picture for a page without scripts
 let last = empty(Object.fromEntries(nodes.map(({ id, tone, name, note, left }) => [id, { tone, name, note, left }])), Object.fromEntries(nodes.filter(n => n.term !== undefined).map(n => [n.id, n.lines ?? []])));
 const first = last;
+// the terminal column fits 31 characters, so no line breaks on a wide screen
+const typed = steps.flatMap(s => (s.do ?? []).flatMap(a => ('type' in a ? [a.type[1]] : [])));
+for (const line of [...Object.values(first.lines).flat(), ...typed]) if (line.length > 31) throw new Error(`"${title}": terminal line over 31 characters: ${line}`);
 steps.forEach((s, i) => { last = finished(last, plan(s, wires, i === steps.length - 1)); });
 const meters = new Set(nodes.filter(n => n.left !== undefined).map(n => n.id));
 const bold = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '<code>$1</code>');
@@ -20,7 +23,7 @@ const bold = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').repla
 <ay-flow class="flow not-content" data-story={JSON.stringify({ start: first, steps, wires })}>
   <figure>
     <div class="flow-title">{title}</div>
-    <div class="flow-stage" style={`--cols:${columns.map(c => (c.some(n => n.term !== undefined) ? 'minmax(0,1.7fr)' : 'minmax(0,1fr)')).join(' ')}`} aria-hidden="true">
+    <div class="flow-stage" style={`--cols:${columns.map(c => (c.some(n => n.term !== undefined) ? 'minmax(0,17.6rem)' : 'minmax(0,1fr)')).join(' ')}`} aria-hidden="true">
       <svg class="flow-wires"></svg>
       {columns.map(col => (
         <div class="flow-col">
