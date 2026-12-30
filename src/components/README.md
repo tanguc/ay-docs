@@ -29,3 +29,26 @@
 - **logos**: `claude` (the Claude Code mark), `anthropic`, `openai`, `copilot`, `person`, `key`, `computer`, `server`, `browser`, `app`, `lock`, `chat`, `disk`, `tool`.
 - **steps**: 2 to 4. `say` is one or two short sentences, `**bold**` and `` `code` `` work. What a step changed stays for the next one; lit cables go out.
 - **actions**, one after the other: `{ go: 'a>b>c' }` a light along the cables, both ways, `!` in front for a refused one, a list for several at once. `{ set: { id: { tone, name, note, left } } }` with tone `on` (orange), `warn` (yellow), `off` (grey) or `''`. `{ type: ['id', 'line'] }`: `$ ` and `❯ ` are typed, `✓ ` is green, `! ` is yellow. `{ clear: 'id' }`. `{ wait: 500 }`.
+
+# Two ways: ask your agent, or by hand
+
+`AskOrDo.astro` stands on every page where the reader does something. The first tab has sentences to copy into their own agent, the second one the steps. The choice is remembered for all pages.
+
+```mdx
+<AskOrDo page="keys" asks={[
+  "Give my app its own AyStack key: only my Work account, at most 3 million tokens a day.",
+  "Pause the key of the shop bot.",
+]}>
+
+The steps by hand, as markdown, with headings, tables, Steps and other Tabs.
+
+</AskOrDo>
+
+<ForAgent>
+Only the agent sees this: the exact tool of the gateway (`consumer_create`) and what to ask first.
+</ForAgent>
+```
+
+The agent gets `/docs/<page>.md`, made from the same file by `src/lib/plain.ts`, with `src/pages/_agent-intro.md` on top. Empty lines around the slot are needed.
+
+`MacMemory.astro` asks for the memory of the Mac and puts the fitting model and context into every command of the page. The browser's own answer is only a suggestion.

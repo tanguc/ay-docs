@@ -1,0 +1,14 @@
+---
+// "how much memory has your Mac?": puts the fitting model into all commands of the page.
+// chromium says 16 or 32 at most and other browsers say nothing, so it only suggests
+interface Row { gb: string; model?: string; context?: string; size?: string; left?: string; no?: string }
+interface Props { rows: Row[]; first: string }
+const { rows, first } = Astro.props;
+---
+<ay-memory class="mem not-content" data-rows={JSON.stringify(rows)} data-first={first}>
+  <p class="mem-ask">How much memory does your Mac have?</p>
+  <div class="mem-pick" role="group" aria-label="Memory of your Mac">{rows.map(r => <button type="button" data-gb={r.gb} aria-pressed={String(r.gb === first)}>{r.gb} GB</button>)}</div>
+  <p class="mem-say" aria-live="polite"></p>
+  <p class="mem-from">Not sure? Apple menu, <b>About This Mac</b>.</p>
+</ay-memory>
+<script>import '../scripts/memory';</script>

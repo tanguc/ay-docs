@@ -173,3 +173,30 @@ a.office::after { content: '\2197'; margin-left: 0.15em; font-size: 0.85em; text
 }
 starlight-tabs [role='tab'] { white-space: nowrap }
 @media (max-width: 600px) { .sl-markdown-content table:not(.x) td:empty { display: none } }
+/* ask your agent, or by hand: src/components/AskOrDo.astro */
+.ask-or-do > starlight-tabs > .tablist-wrapper { border: 0; margin-bottom: 1.2rem; overflow: visible }
+.ask-or-do > starlight-tabs > .tablist-wrapper > ul { display: inline-flex; gap: 6px; padding: 6px; border: 0; background: #211815; border-radius: 14px }
+.ask-or-do > starlight-tabs > .tablist-wrapper .tab { margin: 0; border: 0 }
+.ask-or-do > starlight-tabs > .tablist-wrapper .tab > [role='tab'] { min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; box-shadow: none; color: #c7b8b1; font-weight: 700; line-height: 44px }
+.ask-or-do > starlight-tabs > .tablist-wrapper .tab > [role='tab']:hover { color: #f7efeb }
+.ask-or-do > starlight-tabs > .tablist-wrapper .tab > [role='tab'][aria-selected='true'] { background: #ff6a45; color: #17120f }
+.ask { position: relative; padding: 18px 20px; margin-top: 14px; background: #120d0b; border: 2px solid #ff6a45; border-radius: 14px }
+.ask p { margin: 0 96px 0 0; color: #f7efeb; font-size: 1.12rem; line-height: 1.45; font-weight: 600; text-wrap: pretty }
+.ask small { display: block; margin-top: 10px; color: #a3928a; font-size: .84rem; line-height: 1.55; overflow-wrap: anywhere }
+.ask code { font-family: 'JetBrains Mono', Menlo, monospace; font-size: .95em; color: #c7b8b1 }
+.ask button { position: absolute; top: 14px; right: 14px; min-width: 84px; min-height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: #ff6a45; color: #17120f; font: 700 .95rem/1 Archivo, Arial, sans-serif; cursor: pointer }
+.ask button:hover { background: #ff8262 }
+.ask button:focus-visible, .mem button:focus-visible { outline: 3px solid #ffc2b0; outline-offset: 2px }
+/* memory of the mac: src/components/MacMemory.astro */
+.mem { display: block; margin-block: 1.4rem !important; padding: 20px; background: #211815; border-radius: 18px; box-shadow: 0 8px 0 #0b0706 }
+.mem p { margin: 0 }
+.mem-ask { font-size: 1.3rem; font-weight: 800; letter-spacing: -.02em; color: #f7efeb }
+.mem-pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 16px }
+.mem button { min-height: 44px; padding: 0 18px; border: 2px solid #4d3e37; border-radius: 10px; background: #120d0b; color: #f7efeb; font: 700 1rem/1 Archivo, Arial, sans-serif; cursor: pointer }
+.mem button:hover { border-color: #a5523b }
+.mem button[aria-pressed='true'] { background: #ff6a45; border-color: #ff6a45; color: #17120f }
+.mem-say { min-height: 4.2em }
+.mem-say b { display: block; font: 600 1.05rem/1.4 'JetBrains Mono', Menlo, monospace; color: #ff8a6b; overflow-wrap: anywhere }
+.mem-say span { display: block; color: #e6d3c9 }
+.mem-from { color: #a3928a; font-size: .92rem }
+@media (max-width: 600px) { .ask p { margin: 0 } .ask button { position: static; margin-top: 14px; width: 100% } }

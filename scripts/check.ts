@@ -28,8 +28,16 @@ for (const [page, text] of html) {
 const most = 350;
 for (const [page, text] of html) {
   const from = text.indexOf('sl-markdown-content'), body = from < 0 ? '' : text.slice(text.indexOf('>', from) + 1, text.indexOf('</main>'));
-  const prose = body.replace(/<span class="sr-only"[\s\S]*?<\/span>/g, ' ').replace(/<(script|style|ay-flow|figure|table|pre|svg|footer|ol class="sr-only")[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ').split(/\s+/).filter(w => /[a-z0-9]/i.test(w)).length;
+  const prose = body.replace(/<div class="ask not-content"[\s\S]*?<\/div>/g, ' ').replace(/<span class="sr-only"[\s\S]*?<\/span>/g, ' ').replace(/<(script|style|ay-flow|figure|table|pre|svg|footer|ol class="sr-only")[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ').split(/\s+/).filter(w => /[a-z0-9]/i.test(w)).length;
   if (prose > most) problems.push(`${page}: ${prose} words of text, at most ${most}`);
+}
+// the plain pages for agents
+for (const page of new Glob('*.md').scanSync(root)) {
+  const text = await Bun.file(`${root}/${page}`).text(), hit = text.match(banned), code = text.replace(/```[\s\S]*?```|`[^`\n]*`/g, '');
+  if (hit) problems.push(`${page}: "${hit[0]}"`);
+  const left = code.match(/<\/?[A-Z][A-Za-z]+/);
+  if (left) problems.push(`${page}: ${left[0]} is still in it`);
+  for (const [, name] of text.matchAll(/sergentanguc\.com\/docs\/([a-z-]+)\.md/g)) if (!existsSync(`${root}/${name}.md`)) problems.push(`${page}: dead link ${name}.md`);
 }
 for (const one of new Set(problems)) console.error(one);
 console.log(`${pages.length} pages, ${new Set(problems).size} problems`);

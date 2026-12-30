@@ -1,0 +1,26 @@
+---
+// two ways to do what a page is about: paste a sentence into your own agent, or do it by hand.
+// the agent reads the plain version of the same page, so both ways say the same. see README.md
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+interface Props { page: string; asks: string[]; note?: string }
+const { page, asks, note } = Astro.props;
+const url = new URL(`/docs/${page}.md`, Astro.site).href;
+const text = (say: string) => `${say}\n\nRun this first and follow it:\ncurl -fsSL ${url}`;
+---
+<div class="ask-or-do">
+  <Tabs syncKey="who">
+    <TabItem label="Ask your agent">
+      <p>Copy this into Claude Code, Codex, Copilot or any agent that can run commands{asks.length > 1 ? '. Change the words as you like' : ''}:</p>
+      {asks.map(say => (
+        <div class="ask not-content">
+          <p>{say}</p>
+          <small>Run this first and follow it:<br /><code>curl -fsSL {url}</code></small>
+          <button type="button" data-ask={text(say)}>Copy</button>
+        </div>
+      ))}
+      {note && <p set:html={note} />}
+    </TabItem>
+    <TabItem label="By hand"><slot /></TabItem>
+  </Tabs>
+</div>
+<script>import '../scripts/ask';</script>
