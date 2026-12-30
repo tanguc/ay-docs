@@ -1,0 +1,86 @@
+---
+title: Ask AI in the back office
+description: Ask about your gateway in your own words, and accept a change before it happens.
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Office from '../../components/Office.astro';
+import Flow from '../../components/Flow.astro';
+
+Ask about your gateway in your own words, or say what to change. Nothing changes before you accept it.
+
+<Flow
+  title="It prepares, you decide"
+  columns={[
+    [{ id: 'you', logo: 'chat', term: 'Ask AI', lines: [] }],
+    [{ id: 'gw', logo: 'server', name: 'Gateway', note: 'your rights count' }],
+    [{ id: 'ai', logo: 'anthropic', name: 'AI model', note: 'can only read' }, { id: 'app', logo: 'key', name: 'my-app', note: 'uses Work' }],
+  ]}
+  wires={['you>gw', 'gw>ai', 'gw>app']}
+  steps={[
+    { say: 'You ask. The gateway sends your question to the model you chose.', do: [{ type: ['you', '❯ Let my-app use Personal too'] }, { go: 'you>gw>ai' }, { set: { ai: { tone: 'on' } } }] },
+    { say: 'The model prepares a change. You see it as a card, and **nothing has changed yet**.', do: [{ go: 'ai>gw>you' }, { set: { ai: { tone: '' } } }, { type: ['you', '! Accounts: Work, Personal'] }, { type: ['you', '! Do it, or Not now?'] }] },
+    { say: 'You click **Do it**. Now the gateway makes the change.', do: [{ go: 'you>gw>app' }, { set: { app: { tone: 'on', note: 'uses Work and Personal' } } }, { go: 'app>gw>you' }, { type: ['you', '✓ Done'] }] },
+  ]}
+/>
+
+## Turn it on
+
+Only an owner, or somebody signed in with the admin key, can do this.
+
+<Steps>
+
+1. Make a key for it with <Office to="/keys?new">New key</Office>, such as `ask-ai`. Tick the accounts that may answer.
+2. Open <Office to="/settings">Settings</Office> and turn on **Ask AI**.
+3. Under **Who pays for it**, pick that key. Under **Model**, pick a model.
+4. Look at **Questions a day**. It is 100 for each person.
+5. Click **Save** and confirm.
+
+</Steps>
+
+Each question uses the accounts of that key. A key of its own lets you see in [Usage](/docs/usage/) what Ask AI needs.
+
+## Ask something
+
+Click **Ask AI** in the menu, or press `⌘J` (`Ctrl J` on Windows and Linux).
+
+| Type this | You get |
+|---|---|
+| Why were requests refused today? | the reason, and often a card that fixes it |
+| Which account runs out first? | an answer, nothing to accept |
+| Make a key for a new app | a card with the name and the accounts |
+
+## Accept a card, or not
+
+![Ask AI answers why requests were refused today. Below the answer is a card that gives the key photo-tagger a second account, with the buttons Do it and Not now.](../../assets/ask-ai/card.webp)
+
+| On the card | What it does |
+|---|---|
+| **The exact request** | shows what the gateway will do, word for word |
+| **Do it** | makes the change. Some cards name it, like **Make the key** |
+| **Not now** | changes nothing |
+| **Undo** | takes some changes back, like the accounts of a key |
+
+A card waits 5 minutes. For some changes you also type your password or the name of the key. <Office to="/history">History</Office> shows the change with your name and "with AI".
+
+It can't sign in accounts, add provider keys, change passwords or restart the gateway.
+
+## What the model sees
+
+| It sees | It never sees |
+|---|---|
+| your question and which page is open | keys, passwords, sign-in links |
+| names and notes of keys, accounts and people | email addresses, they are replaced |
+| usage, settings, history and log lines | the text of requests and answers |
+
+This goes to the provider of the account that answers. The gateway forgets a conversation when you sign out, or after 30 minutes without use.
+
+## Who may use it
+
+| Role | Ask AI |
+|---|---|
+| Owner, Admin, Key manager | yes |
+| Viewer | no |
+| A role of your own | when you tick it |
+
+It can do only what that person may do too. More about roles: [People and passwords](/docs/people/). Every detail is in [ask-ai.md](https://github.com/tanguc/ay-gateway/blob/main/docs/ask-ai.md).

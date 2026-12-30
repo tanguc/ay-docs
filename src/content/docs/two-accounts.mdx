@@ -1,59 +1,60 @@
 ---
-title: Two accounts and their limits
-description: Let a second account go on when the first one is full.
+title: Work is full, Personal goes on
+description: Let a second account go on when the first one is at its limit.
 ---
 
-import { Steps, LinkCard } from '@astrojs/starlight/components';
+import { Steps } from '@astrojs/starlight/components';
 import Office from '../../components/Office.astro';
+import Flow from '../../components/Flow.astro';
 
-After this page, your work goes on with a second Claude account when the first one is at its limit. You type one command and don't switch by hand.
+One key, two accounts: when the first is full, the second goes on.
 
-The gateway is the program that passes your requests on to your accounts. An app or command shows it a **key**, and the key says which accounts may answer. One key can use several accounts. Here you make a key for two.
+```sh
+ay-claude-hybrid
+```
 
-<figure class="ay-fig">
-<svg viewBox="0 0 400 534" style="max-width:520px;margin-inline:auto" role="img" aria-labelledby="turns-title turns-desc" font-family="Archivo, Helvetica Neue, Arial, sans-serif">
-<title id="turns-title">A key with two accounts, one after the other</title>
-<desc id="turns-desc">On a normal day work answers and personal waits. When work is at its limit, personal answers. After the reset of work, work answers again.</desc>
-<text x="4" y="24" fill="#f7efeb" font-size="20" font-weight="700">1. A normal day</text>
-<path d="M136 100C172 100 152 132 186 132" fill="none" stroke="#4d3e37" stroke-width="8" stroke-linecap="round" />
-<path d="M136 100C172 100 152 68 186 68" fill="none" stroke="#ff6a45" stroke-width="8" stroke-linecap="round" />
-<rect x="2" y="72" width="134" height="56" rx="14" fill="#120d0b" stroke="#4d3e37" stroke-width="2" />
-<text x="69" y="107" fill="#f7efeb" font-size="17" font-weight="700" text-anchor="middle">claude-hybrid</text>
-<rect x="188" y="42" width="210" height="52" rx="14" fill="#120d0b" stroke="#ff6a45" stroke-width="2" />
-<text x="203" y="75" fill="#f7efeb" font-size="19" font-weight="700">work</text>
-<text x="385" y="74" fill="#ff6a45" font-size="17" text-anchor="end">answers</text>
-<rect x="188" y="106" width="210" height="52" rx="14" fill="#120d0b" stroke="#4d3e37" stroke-width="2" />
-<text x="203" y="139" fill="#f7efeb" font-size="19" font-weight="700">personal</text>
-<text x="385" y="138" fill="#c7b8b1" font-size="17" text-anchor="end">waits</text>
-<text x="4" y="204" fill="#f7efeb" font-size="20" font-weight="700">2. work is at its limit</text>
-<path d="M136 280C172 280 152 248 186 248" fill="none" stroke="#f3bb62" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 15" />
-<path d="M136 280C172 280 152 312 186 312" fill="none" stroke="#ff6a45" stroke-width="8" stroke-linecap="round" />
-<rect x="2" y="252" width="134" height="56" rx="14" fill="#120d0b" stroke="#4d3e37" stroke-width="2" />
-<text x="69" y="287" fill="#f7efeb" font-size="17" font-weight="700" text-anchor="middle">claude-hybrid</text>
-<rect x="188" y="222" width="210" height="52" rx="14" fill="#120d0b" stroke="#f3bb62" stroke-width="2" />
-<text x="203" y="255" fill="#f7efeb" font-size="19" font-weight="700">work</text>
-<text x="385" y="254" fill="#f3bb62" font-size="17" text-anchor="end">at its limit</text>
-<rect x="188" y="286" width="210" height="52" rx="14" fill="#120d0b" stroke="#ff6a45" stroke-width="2" />
-<text x="203" y="319" fill="#f7efeb" font-size="19" font-weight="700">personal</text>
-<text x="385" y="318" fill="#ff6a45" font-size="17" text-anchor="end">answers</text>
-<text x="4" y="384" fill="#f7efeb" font-size="20" font-weight="700">3. The limit of work has reset</text>
-<path d="M136 460C172 460 152 492 186 492" fill="none" stroke="#4d3e37" stroke-width="8" stroke-linecap="round" />
-<path d="M136 460C172 460 152 428 186 428" fill="none" stroke="#ff6a45" stroke-width="8" stroke-linecap="round" />
-<rect x="2" y="432" width="134" height="56" rx="14" fill="#120d0b" stroke="#4d3e37" stroke-width="2" />
-<text x="69" y="467" fill="#f7efeb" font-size="17" font-weight="700" text-anchor="middle">claude-hybrid</text>
-<rect x="188" y="402" width="210" height="52" rx="14" fill="#120d0b" stroke="#ff6a45" stroke-width="2" />
-<text x="203" y="435" fill="#f7efeb" font-size="19" font-weight="700">work</text>
-<text x="385" y="434" fill="#ff6a45" font-size="17" text-anchor="end">answers</text>
-<rect x="188" y="466" width="210" height="52" rx="14" fill="#120d0b" stroke="#4d3e37" stroke-width="2" />
-<text x="203" y="499" fill="#f7efeb" font-size="19" font-weight="700">personal</text>
-<text x="385" y="498" fill="#c7b8b1" font-size="17" text-anchor="end">waits</text>
-</svg>
-<figcaption>The first account in the list goes first. The next one answers only while the first can't.</figcaption>
-</figure>
+<Flow
+  title="Work is full, Personal goes on"
+  columns={[
+    [{ id: 'cc', logo: 'claude', term: 'Claude Code', lines: [] }],
+    [{ id: 'gw', logo: 'key', name: 'Gateway', note: 'one key, two accounts' }],
+    [{ id: 'work', logo: 'anthropic', name: 'Work', note: '4% left', left: 4 }, { id: 'home', logo: 'anthropic', name: 'Personal', note: '88% left', left: 88 }],
+  ]}
+  wires={['cc>gw', 'gw>work', 'gw>home']}
+  steps={[
+    { say: 'One command, two accounts. **Work** goes first, and this answer uses up its limit.', do: [
+      { type: ['cc', '$ ay-claude-hybrid'] },
+      { type: ['cc', '❯ Add a test for the login page'] },
+      { go: 'cc>gw>work' },
+      { set: { work: { tone: 'on' } } },
+      { go: 'work>gw>cc' },
+      { type: ['cc', '✓ 3 tests added'] },
+      { set: { work: { tone: 'warn', left: 0, note: 'at its limit' } } },
+    ] },
+    { say: 'Work refuses the next message. The gateway sends the same message to **Personal**.', do: [
+      { type: ['cc', '❯ Now the signup page'] },
+      { go: '!cc>gw>work' },
+      { go: 'gw>home' },
+      { set: { home: { tone: 'on' } } },
+      { go: 'home>gw>cc' },
+      { type: ['cc', '✓ 2 tests added'] },
+      { set: { home: { left: 84, note: '84% left' } } },
+    ] },
+    { say: 'The limit of Work starts again, so **Work** answers again.', do: [
+      { set: { work: { tone: '', left: 100, note: '100% left' }, home: { tone: '' } } },
+      { type: ['cc', '❯ And the password reset'] },
+      { go: 'cc>gw>work' },
+      { set: { work: { tone: 'on' } } },
+      { go: 'work>gw>cc' },
+      { type: ['cc', '✓ 4 tests added'] },
+      { set: { work: { left: 96, note: '96% left' } } },
+    ] },
+  ]}
+/>
 
 ## Say yes when you sign in
 
-Run `ay login` and sign in to your second Claude account. Then `ay` asks:
+Run `ay login` and add your second Claude account. `ay` asks this once, with No selected. Choose Yes.
 
 ```text
 When Work is at its limit, go on with Personal?
@@ -61,72 +62,84 @@ When Work is at its limit, go on with Personal?
 > No   every command keeps to its own account
 ```
 
-No is selected, so choose Yes, then press Enter. You get a new key, `claude-hybrid`, and its command:
 
-```sh
-ay-claude-hybrid
-```
-
-The account you had before goes first. `ay-claude-work` and `ay-claude-personal` stay as they are: each still stops at the limit of its own account.
-
-`ay` asks only when you add the second Claude account, not at a third. If you said no, make the key in the back office.
-
-## Or do it in the back office
-
-<Office to="/">The back office</Office> is the web page of your gateway.
+## Or in the back office
 
 <Steps>
 
-1. Open <Office to="/keys?new">New key</Office>, which is a button on the page **Keys**. Give the key a name, such as `both`.
-2. Under **Accounts**, tick both accounts.
-3. Under **How they take turns**, choose **One after the other**. The first account in the list answers. Use the arrows to change the order.
-4. Under **Who uses it**, tick **Me** if it is there. A Mac that is [connected to the gateway](/docs/another-computer/) then gets the command `ay-both`.
-5. Look at **Expires**. It is set to 90 days. Choose **Never** if the key should stay.
-6. Click **Make the key**. You see the key once, so copy it now if an app needs it.
+1. Open <Office to="/keys?new">New key</Office> and name it `both`.
+2. Under **Accounts**, tick both.
+3. Under **How they take turns**, choose **One after the other**.
+4. Under **Who uses it**, tick **Me** to get the command `ay-both`.
+5. Under **Expires**, choose **Never**, or the key ends after 90 days.
+6. Click **Make the key**.
 
 </Steps>
 
-To change a key you have, open it in <Office to="/keys">Keys</Office>. On the card **Who answers**, click **Change**, then **Save**. It works at once. **Undo** on the same card takes the last change back for 7 days.
+To change it later, open it in <Office to="/keys">Keys</Office> and click **Change**.
 
 ## Four ways to take turns
 
-| In the back office | What happens |
+<Flow
+  title="The same 4 requests, three ways"
+  columns={[
+    [{ id: 'key', logo: 'key', name: 'One after the other', note: 'Work is first' }],
+    [{ id: 'work', logo: 'anthropic', name: 'Work', note: '100% left', left: 100 }, { id: 'home', logo: 'anthropic', name: 'Personal', note: '100% left', left: 100 }],
+  ]}
+  wires={['key>work', 'key>home']}
+  steps={[
+    { say: '**One after the other**: Work answers everything until it is full. Personal waits.', do: [
+      { set: { work: { tone: 'on' } } },
+      { go: 'key>work>key' }, { set: { work: { left: 90, note: '1 request, 90% left' } } },
+      { go: 'key>work>key' }, { set: { work: { left: 80, note: '2 requests, 80% left' } } },
+      { go: 'key>work>key' }, { set: { work: { left: 70, note: '3 requests, 70% left' } } },
+      { go: 'key>work>key' }, { set: { work: { left: 60, note: '4 requests, 60% left' } } },
+    ] },
+    { say: '**In turn**: one for Work, one for Personal. Both last longer.', do: [
+      { set: { key: { name: 'In turn', note: 'one each' }, work: { tone: 'on', left: 100, note: '100% left' }, home: { tone: 'on', left: 100, note: '100% left' } } },
+      { go: 'key>work>key' }, { set: { work: { left: 90, note: '1 request, 90% left' } } },
+      { go: 'key>home>key' }, { set: { home: { left: 90, note: '1 request, 90% left' } } },
+      { go: 'key>work>key' }, { set: { work: { left: 80, note: '2 requests, 80% left' } } },
+      { go: 'key>home>key' }, { set: { home: { left: 80, note: '2 requests, 80% left' } } },
+    ] },
+    { say: '**By share**: you say how much each one gets. Here Work gets 3 of 4.', do: [
+      { set: { key: { name: 'By share', note: 'Work 75%, Personal 25%' }, work: { left: 100, note: '100% left' }, home: { left: 100, note: '100% left' } } },
+      { go: 'key>work>key' }, { set: { work: { left: 90, note: '1 request, 90% left' } } },
+      { go: 'key>work>key' }, { set: { work: { left: 80, note: '2 requests, 80% left' } } },
+      { go: 'key>home>key' }, { set: { home: { left: 90, note: '1 request, 90% left' } } },
+      { go: 'key>work>key' }, { set: { work: { left: 70, note: '3 requests, 70% left' } } },
+    ] },
+  ]}
+/>
+
+| In the back office | Choose it when |
 |---|---|
-| **As the gateway does** | The rule of the page **Routing**, the same for every key. A new key starts with this one. |
-| **One after the other** | The first account answers until it is at its limit, then the next. |
-| **In turn** | Every account answers in turn, so all of them last. |
-| **By share** | You choose how much each account gets, in percent. Together it has to be 100%. |
+| **One after the other** | One account should be used up first. |
+| **In turn** | All accounts should last. |
+| **By share** | One plan is bigger. An account with 0% never answers. |
+| **As the gateway does** | All keys should follow the rule in <Office to="/routing">Routing</Office>. In a new gateway that is **In turn**. |
 
-In all four, another account of the key goes on when one is at its limit. With **By share**, an account with 0% never answers.
+In all four, a full account is skipped.
 
-## What happens to a running conversation
+## A running conversation
 
-At the limit, the gateway sends the same request to the next account. Your conversation goes on. The new account has to read the whole conversation once at full price, because the saved copy (the cache) belongs to the old account.
+It goes on with the next account, which reads all of it once and uses more of its limit. A switch in <Office to="/routing">Routing</Office> decides when it moves back:
 
-When it goes back depends on one switch: <Office to="/routing">Routing</Office>, **When a request does not work**, **Stay on one account**.
+| The switch | After the reset |
+|---|---|
+| **Stay on one account** is off, as in a new gateway | The next message follows the order again, so Work answers. |
+| **Stay on one account** is on | It stays with Personal until it was quiet for 1 hour (**For how long**), or Personal can't answer. |
 
-- **Off**, as in a new gateway: each request follows the order again. After the reset, the next request goes back to the first account.
-- **On**: the conversation stays on the account it moved to, also after the first one has reset. It follows the order again when it sent no request for the time in **For how long**, or when its account can't answer. That time is 1 hour unless you change it, and it starts again with each request.
+Turn it on with **In turn** and **By share**, or conversations jump between accounts.
 
-New conversations always follow the order. With the switch on, two things also make a running one choose again: another model, and a restart of the gateway.
+## When all accounts are full
 
-Turn the switch on if you use **In turn** or **By share**. Otherwise one conversation can jump between accounts, and each jump costs you the cache.
-
-## When all accounts are at their limit
-
-The request is refused, and Claude Code tells you about the limit. The message of the gateway looks like this:
+The request is refused, with the limit that ends first:
 
 ```text
 You've hit your 5-hour limit · resets in 2h 10m
 ```
 
-It names the limit that ends first among the accounts of your key, with the time that is left. After that time, send your message again.
+Wait, or click **Change** on the key and turn on **Go on with another model**.
 
-You can also let the key use another model then: **Change** on the card **Who answers**, then **Go on with another model**. It is off until you turn it on, and it doesn't work with **As the gateway does**.
-
-## Next
-
-<LinkCard title="See who answers, and why" href="/docs/who-answers/" description="Check which account your key uses right now." />
-<LinkCard title="Give a key to an app or a person" href="/docs/keys/" description="Make a key, limit it, and take it back." />
-
-Every detail of `ay login` is in [accounts.md](https://github.com/tanguc/ay/blob/main/docs/accounts.md#a-key-for-two-claude-accounts).
+Next: [see who answers right now](/docs/who-answers/), or [all details on GitHub](https://github.com/tanguc/ay/blob/main/docs/accounts.md#a-key-for-two-claude-accounts).

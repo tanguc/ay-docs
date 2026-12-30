@@ -5,122 +5,73 @@ description: Reach one gateway from every machine you own.
 
 import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
 import Office from '../../components/Office.astro';
+import Flow from '../../components/Flow.astro';
 
-After this page, a second computer uses the accounts of your gateway. You don't sign in to them again.
+Your second Mac uses the accounts of your gateway. You don't sign in to them again.
 
-<figure class="ay-fig">
-<svg viewBox="0 0 640 570" role="img" aria-labelledby="two-title two-desc" style="max-width:36rem;margin-inline:auto" font-size="28" text-anchor="middle" fill="#f7efeb">
-<title id="two-title">Two computers, one gateway</title>
-<desc id="two-desc">A laptop and a desktop each have ay and a key. Both reach the same gateway. The gateway holds the sign-ins of two accounts, work and personal.</desc>
-<g fill="none" stroke="#ff6a45" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
-<path d="M158 134C158 182 230 172 230 222" />
-<path d="M482 134C482 182 410 172 410 222" />
-<path d="M230 348C230 398 158 388 158 436" />
-<path d="M410 348C410 398 482 388 482 436" />
-</g>
-<g fill="#120d0b" stroke="#4d3e37" stroke-width="2">
-<rect x="8" y="8" width="300" height="122" rx="14" />
-<rect x="332" y="8" width="300" height="122" rx="14" />
-<rect x="100" y="226" width="440" height="122" rx="14" stroke="#ff6a45" />
-<rect x="8" y="440" width="300" height="122" rx="14" />
-<rect x="332" y="440" width="300" height="122" rx="14" />
-</g>
-<text x="158" y="60" font-size="32" font-weight="700">Laptop</text>
-<text x="158" y="102" fill="#c7b8b1">ay and a key</text>
-<text x="482" y="60" font-size="32" font-weight="700">Desktop</text>
-<text x="482" y="102" fill="#c7b8b1">ay and a key</text>
-<text x="320" y="278" font-size="32" font-weight="700">gateway</text>
-<text x="320" y="320" fill="#c7b8b1">holds the sign-ins</text>
-<text x="158" y="492" font-size="32" font-weight="700">work</text>
-<text x="158" y="534" fill="#c7b8b1">account</text>
-<text x="482" y="492" font-size="32" font-weight="700">personal</text>
-<text x="482" y="534" fill="#c7b8b1">account</text>
-</svg>
-<figcaption>Both computers use the same two accounts. The sign-ins stay on the gateway.</figcaption>
-</figure>
+<Flow
+  title="A second Mac, the same accounts"
+  columns={[
+    [{ id: 'mac', logo: 'computer', term: 'Second Mac', lines: [] }],
+    [{ id: 'gw', logo: 'server', name: 'Gateway', note: 'keeps the sign-ins' }],
+    [{ id: 'work', logo: 'anthropic', name: 'Work' }, { id: 'home', logo: 'anthropic', name: 'Personal' }],
+  ]}
+  wires={['mac>gw', 'gw>work', 'gw>home']}
+  steps={[
+    { say: 'The second Mac shows a code. You say yes to it in the back office.', do: [{ type: ['mac', '$ ay connect'] }, { go: 'mac>gw>mac' }, { type: ['mac', 'KTPW-RHXM'] }] },
+    { say: 'The gateway sends your keys. Each one is a command.', do: [{ go: 'gw>mac' }, { set: { gw: { tone: 'on' } } }, { type: ['mac', '✓ new: ay-work'] }, { type: ['mac', '✓ new: ay-personal'] }] },
+    { say: 'The sign-in to **Work** stays on the gateway. The Mac only has a key.', do: [{ type: ['mac', '$ ay-work'] }, { type: ['mac', '❯ Add a test'] }, { go: 'mac>gw>work' }, { set: { work: { tone: 'on' } } }, { go: 'work>gw>mac' }, { type: ['mac', '✓ 3 tests added'] }] },
+  ]}
+/>
 
-## What stays where
+## Choose the way in
 
-- **The computer with the gateway** keeps the sign-ins to your accounts and the list of keys. It has to be on and awake.
-- **Each other computer** needs Claude Code, `ay` and a key. A key is the password that `ay` shows to the gateway. `ay` fetches your keys by itself.
+| Way | What it is | Where it works |
+|---|---|---|
+| **https address** | [Your gateway's own address](/docs/remote/), such as `https://ay.example.com` | On every Mac, also one with its own AyStack |
+| **SSH tunnel** | A private line to your Mac at home, while a window stays open | Only on a Mac without its own gateway |
 
-## Choose how to reach it
-
-| Your case | Choose |
-|---|---|
-| Your own computers, in a home network you trust | an SSH tunnel: a private line between two computers. You need no domain name |
-| You are often away from home, other people use the gateway, or it runs on a server | an https address. You need a domain name and a certificate |
-
-Not sure? Take the tunnel. A plain `http://` address in your network does not work: `ay connect` refuses it, because others could read your keys on the way.
-
-## Prepare the gateway
-
-Do this on the computer with the gateway.
+## On the computer with the gateway
 
 <Steps>
 
-1. Open <Office to="/">the back office</Office>, `http://localhost:8317/admin`. If it asks for a user name, sign in and go to step 3.
-
-2. If it says **Start your gateway**, copy the admin key and paste it there:
-
-   ```sh
-   pbcopy < ~/.config/ay/main.management-key
-   ```
-
-   Then choose a user name and a password of at least 12 characters.
-
-3. Open <Office to="/keys">Keys</Office> and choose a key. Under **Who uses it**, click **Add**, choose **Me** and confirm with your password. Do this for each key you want on the other computer.
-
-4. Open the way in:
-
-   <Tabs syncKey="way">
-   <TabItem label="Home network">
-
-   In System Settings, open General, then Sharing, and turn on **Remote Login**. Nothing changes on the gateway.
-
-   </TabItem>
-   <TabItem label="https address">
-
-   Put a proxy with a certificate on this computer. It takes requests for `https://ay.example.com` and passes them to `http://127.0.0.1:8317`. It has to send the headers `X-Forwarded-For` and `X-Forwarded-Proto: https`.
-
-   In `~/.config/ay-gateway/config.yaml`, add these lines to the blocks that are there:
-
-   ```yaml
-   server:
-     trusted-proxies: [127.0.0.1]
-   management:
-     admin-page: remote
-     people:
-       address: "https://ay.example.com"
-   ```
-
-   Then restart the gateway:
-
-   ```sh
-   launchctl kickstart -k gui/$(id -u)/com.tanguc.ay-gateway
-   ```
-
-   </TabItem>
-   </Tabs>
+1. [Make yourself the owner](/docs/people/#make-yourself-the-owner), if you aren't yet.
+2. Open a key in <Office to="/keys">Keys</Office>. Under **Who uses it**, click **Add** and tick **Me**. If your name is there, skip this key.
+3. Only for the tunnel: in System Settings, **General**, **Sharing**, turn on **Remote Login**.
 
 </Steps>
 
-## Connect the other computer
+## On the other Mac
 
 <Steps>
 
-1. Install `ay` without a gateway:
+1. Install `ay` alone. Skip this if AyStack is there already.
 
    ```sh
    curl -fsSL https://ay.sergentanguc.com/download | bash -s -- --components ay
    ```
 
-   At the end it tells you to type `ay login`. Don't do that here.
+   It tells you to run `ay login`. Don't do that here.
 
-2. Tell `ay` where the gateway is. In `~/.config/ay/config.yaml`, replace everything under `gateways:`, up to the empty line, with this:
+2. Open a new terminal and connect:
 
    <Tabs syncKey="way">
-   <TabItem label="Home network">
+   <TabItem label="https address">
+
+   ```sh
+   ay connect https://ay.example.com
+   ```
+
+   </TabItem>
+   <TabItem label="SSH tunnel">
+
+   Open the tunnel to the Mac at home, and leave this window open:
+
+   ```sh
+   ssh -N -L 8317:127.0.0.1:8317 ada@mac-mini.local
+   ```
+
+   In `~/.config/ay/config.yaml`, add the line `remote: true` below `url:`
 
    ```yaml
    gateways:
@@ -129,93 +80,72 @@ Do this on the computer with the gateway.
        remote: true
    ```
 
-   Then start the tunnel, with your user name on the computer with the gateway and its name. Leave this window open:
-
-   ```sh
-   ssh -N -L 8317:127.0.0.1:8317 ada@mac-mini.local
-   ```
-
-   This works only if no gateway runs on this computer: both would need port 8317.
-
-   </TabItem>
-   <TabItem label="https address">
-
-   ```yaml
-   gateways:
-     main:
-       url: https://ay.example.com
-       remote: true
-   ```
-
-   </TabItem>
-   </Tabs>
-
-3. Open a new terminal and connect:
+   In a second window:
 
    ```sh
    ay connect
    ```
 
-   It shows a code and opens the back office:
+   </TabItem>
+   </Tabs>
 
-   ```text
-   To connect this computer to gateway main, sign in to its back office and say yes to this code:
+3. `ay` shows a code such as `KTPW-RHXM` and opens the back office. Sign in, compare the code, type your password and click **Connect it**.
 
-       KTPW-3H7M
-   ```
-
-4. Sign in with your user name and password. Check that the page shows the same code, type your password and click **Connect it**.
-
-5. Go back to the terminal. It lists your new commands:
+4. The terminal lists your commands, `ay-` and the name of each key:
 
    ```text
    Connected as Ada.
-   gateway main: connected as Ada
+   gateway ay.example.com: connected as Ada
      new      ay-work
-     new      ay-claude-hybrid
+     new      ay-personal
    ```
-
-   It can also ask whether to look for new keys every 2 minutes in the background. Yes and no both work.
 
 </Steps>
 
-Type one of these commands to start Claude Code. Each is `ay-` and the name of the key, so it can differ from the command on the first computer: `ay-claude-work` there can be `ay-work` here.
+A new install turns the permission prompts of Claude Code off. [Turn them on](/docs/install/#turn-the-permission-prompts-on).
 
-`ay` looks for new keys at every start. To look now, type `ay sync`.
+## Get new keys
 
-## Sign in to an account from here
+`ay` looks for them at every start. To look at other times:
 
-You don't have to go to the computer with the gateway. Use its back office: `http://localhost:8317/admin` through the tunnel, or `https://ay.example.com/admin`. For the second one, set the address once under **Back office** at the top of this page. Then the links here open it.
+```sh
+ay sync                   # now
+ay sync --background on   # every 2 minutes, also with nothing open
+```
+
+## A computer is lost
 
 <Steps>
 
-1. Open <Office to="/accounts?add">Add account</Office>, which is a button on the page **Accounts**. For an account that is signed out, open it in <Office to="/accounts">Accounts</Office> and click **Sign in again**.
+1. Open <Office to="/access/me">your name</Office>. Under **Computers**, click **Take away**.
+2. On the Mac with the gateway, renew each key it had. Your other computers get the new one:
 
-2. Follow the steps on the page. For Claude and ChatGPT, the last page does not load. That is normal: copy its whole address and paste it into the back office.
-
-3. For a new account, type a name and leave **Make a key for it** on. Its command comes to your computers by itself.
+   ```sh
+   ay key renew work
+   ```
 
 </Steps>
 
-The sign-in is saved on the gateway. `ay login` can do this from here too, but it needs the admin key: see [Signing in on a remote gateway](https://github.com/tanguc/ay/blob/main/docs/accounts.md#signing-in-on-a-remote-gateway).
+<Aside type="caution" title="Do both">
+The keys on it work until you renew them.
+</Aside>
+
+## Disconnect this computer
+
+This removes the keys and commands of that gateway. For the tunnel, type `main` in place of the address.
+
+```sh
+ay disconnect https://ay.example.com
+```
 
 ## When the gateway can't be reached
 
-Your commands and keys stay. `ay` waits 2 seconds at most for news about your keys, then starts Claude Code. But nothing answers until the gateway is back, and no other account takes over.
+| What you see | What to do |
+|---|---|
+| Nothing answers | Is the computer with the gateway awake? Is the `ssh` window open? |
+| `nobody said yes in time` | A code works for 10 minutes. Type `ay connect` again, as before. |
+| `does not know this computer any more` | Connect again. It was taken away, unused for 90 days, or you set a new password with a link. |
+| `would send your keys where others can read them` | You typed an `http://` address. Use https or the tunnel. |
+| `FAIL gateway main` in `ay doctor`, after connecting by https | Normal on a Mac without a gateway of its own. |
 
-Check these in order:
-
-1. Is the computer with the gateway on and awake?
-2. Is the window with the `ssh` command still open? If not, start the tunnel again.
-3. What does `ay doctor` say? A line with `FAIL gateway main` has the reason.
-
-If you see `gateway main does not know this computer any more`, connect it again with `ay connect main`. This happens after 90 days without use, or when somebody took the computer away in the back office.
-
-<Aside type="caution" title="Is a computer lost?">
-In the back office, open your name, find it under **Computers** and click **Take away**. Then renew the keys it had: they work until you do.
-</Aside>
-
-## Next
-
-- [Give a key to an app or a person](/docs/keys/)
-- [Fix common problems](/docs/troubleshooting/)
+Next: [people and passwords](/docs/people/), or [fix another problem](/docs/troubleshooting/).

@@ -1,0 +1,84 @@
+---
+title: The line at the bottom
+description: What it shows and how to change it.
+---
+
+In a session `ay` starts, the last line shows your account, the model and how full the conversation is.
+
+```ansi
+❯ Add a test for the login page
+
+[1;35mClaude work[0m[2m | [0mOpus 5.6[2m | [0m18% context
+```
+
+With `ay-copilot-work-gpt` it reads `Copilot work GPT`. From 80% on, the context turns yellow.
+
+## Choose what it shows
+
+```sh
+ay statusline preview items=account,model,branch,cost   # look, save nothing
+ay statusline set items=account,model,branch,cost       # save it
+ay statusline set separator=" - "                       # what stands between them
+```
+
+| Item | Looks like | Shows |
+|---|---|---|
+| `account` | `Claude work` | provider and account |
+| `model` | `Opus 5.6` | the model in use, also after `/model` |
+| `context` | `18% context` | how full the conversation is |
+| `directory` | `shop` | the current folder |
+| `branch` | `main` | the git branch |
+| `effort` | `effort high` | how long the model thinks |
+| `cost` | `~$1.25` | an estimate at API prices, not your bill |
+
+The first three are there from the start. The order you write is the order you see. In a narrow window, the last items go first.
+
+## Ask Claude to change it
+
+In a session `ay` started, type what you want:
+
+```text
+Show the git branch in my status line.
+```
+
+What else you can ask for: [Let your agent do it](/docs/mcp/).
+
+## You already have a line
+
+`ay` asks once, and changes only its own sessions. Plain `claude` keeps your line.
+
+```text
+You already have a status line (ccstatusline). Use AyStack's in ay sessions?
+> Yes  account, model and context; plain claude keeps yours
+  No   keep mine
+```
+
+Change your answer at any time:
+
+| Command | What you get |
+|---|---|
+| `ay statusline replace` | the line of `ay` |
+| `ay statusline keep-mine` | your own line |
+| `ay statusline import` | the items of ccstatusline, in the line of `ay` |
+| `ay statusline --segment` | only the account, for a script of your own |
+
+## Turn it off, or look at the settings
+
+```sh
+ay statusline off
+ay statusline on
+ay statusline show
+```
+
+Start a new session after `on`, `off`, `replace` or `keep-mine`. Items and separator also change in open sessions.
+
+The settings are in `~/.config/ay/config.yaml`, under `statusline:`.
+
+| Setting | Without it | Does |
+|---|---|---|
+| `enabled` | `true` | `false` turns the line off |
+| `items` | `[account, model, context]` | what it shows, in this order |
+| `separator` | `" \| "` | what stands between, up to 10 characters |
+| `replace` | `ay` asks | `true`: the line of `ay`. `false`: yours |
+
+The script example and the rare cases are in [statusline.md](https://github.com/tanguc/ay/blob/main/docs/statusline.md).

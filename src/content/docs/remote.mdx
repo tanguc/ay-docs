@@ -1,0 +1,274 @@
+---
+title: A gateway on a server
+description: Your own address, with https and sign-in.
+---
+
+import { Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+import Office from '../../components/Office.astro';
+import Flow from '../../components/Flow.astro';
+
+Your gateway at your own address. You reach it from everywhere. Nobody else gets in without a key or a password.
+
+<Flow
+  title="Your laptop gets in, a stranger does not"
+  columns={[
+    [{ id: 'mac', logo: 'computer', term: 'Your laptop', lines: [] }, { id: 'x', logo: 'person', name: 'Stranger', note: 'has no key' }],
+    [{ id: 'gw', logo: 'server', name: 'Your server', note: 'https, gateway' }],
+    [{ id: 'work', logo: 'anthropic', name: 'Work' }, { id: 'home', logo: 'anthropic', name: 'Personal' }],
+  ]}
+  wires={['mac>gw', 'x>gw', 'gw>work', 'gw>home']}
+  steps={[
+    { say: 'Your laptop asks to connect, and shows a code.', do: [{ type: ['mac', '$ ay connect ay.example.com'] }, { go: 'mac>gw>mac' }, { type: ['mac', 'KTPW-RHXM'] }] },
+    { say: 'In the back office you sign in and say yes to this code. The laptop gets your key.', do: [{ set: { gw: { tone: 'on', note: 'you said yes' } } }, { go: 'gw>mac' }, { type: ['mac', '✓ new: ay-claude-work'] }] },
+    { say: 'One command, and the server asks your account.', do: [{ set: { gw: { tone: '', note: 'https, gateway' } } }, { type: ['mac', '$ ay-claude-work'] }, { type: ['mac', '❯ Add a test'] }, { go: 'mac>gw>work' }, { set: { work: { tone: 'on' } } }, { go: 'work>gw>mac' }, { type: ['mac', '✓ 3 tests added'] }] },
+    { say: 'A stranger finds the address too. Without a key, the gateway refuses.', do: [{ go: '!x>gw' }, { set: { x: { tone: 'warn', note: 'refused: no key' } } }] },
+  ]}
+/>
+
+| You need | |
+|---|---|
+| A server | Debian 12, Ubuntu 24.04 or newer, with SSH and 1 GB of free disk |
+| A name | `ay.example.com` on this page. Its DNS record points to the server |
+
+## 1. Install the gateway
+
+On the server, type `sudo -i`, then paste this. At the end it lists two files.
+
+```sh
+apt-get update && apt-get install -y curl ca-certificates gcc libc6-dev openssl
+mkdir -p /opt/ay-build && cd /opt/ay-build
+GH=https://github.com/tanguc
+ARCH=$(uname -m | sed 's/x86_64/amd64/')
+
+# the plugin that keeps each key to its accounts, and the gateway it fits
+PLUGIN=$(basename "$(curl -fsSLo /dev/null -w '%{url_effective}' $GH/ay-bulkhead/releases/latest)")
+GATEWAY=$(curl -fsSL $GH/ay-bulkhead/releases/download/$PLUGIN/compat.txt | sed -n 's/^gateway=//p')
+
+# download the gateway, check it, install it
+FILE=ay-gateway_${GATEWAY}_linux_$ARCH.tar.gz
+curl -fsSLO $GH/ay-gateway/releases/download/v$GATEWAY/$FILE
+curl -fsSL $GH/ay-gateway/releases/download/v$GATEWAY/checksums.txt | grep " $FILE$" | sha256sum -c - &&
+  tar -xzf $FILE ay-gateway && install -m 755 ay-gateway /usr/local/bin/
+
+# build the plugin, there is no download of it for Linux
+curl -fsSL https://go.dev/dl/go1.26.10.linux-${ARCH/aarch64/arm64}.tar.gz | tar -xz
+curl -fsSL $GH/ay-bulkhead/archive/refs/tags/$PLUGIN.tar.gz | tar -xz
+cd ay-bulkhead-${PLUGIN#v}
+CGO_ENABLED=1 ../go/bin/go build -trimpath -buildmode=c-shared -o account-scope.so .
+install -D -m 644 account-scope.so /var/lib/ay-gateway/plugins/account-scope.so
+ls -l /usr/local/bin/ay-gateway /var/lib/ay-gateway/plugins/account-scope.so
+```
+
+## 2. Start it as a service
+
+Put your address in the first line. Keep the admin key it prints, the master password: you see it only once.
+
+```sh
+NAME=ay.example.com
+
+useradd --system --home-dir /var/lib/ay-gateway --shell /usr/sbin/nologin ay-gateway
+ADMIN_KEY=$(openssl rand -hex 32)
+cat > /var/lib/ay-gateway/config.yaml <<EOF
+config-version: 8
+server:
+  host: "127.0.0.1"             # only the server itself, https comes in front
+  port: 8317
+  trusted-proxies: [127.0.0.1]  # believe the https proxy who is asking
+management:
+  secret-key: "$ADMIN_KEY"
+  allow-remote: false           # the admin key works only on the server
+  admin-page: remote            # the back office opens on other devices
+  people:
+    address: "https://$NAME"
+access:
+  api-keys: ["$(openssl rand -hex 24)"]
+oauth:
+  auth-dir: "/var/lib/ay-gateway/accounts"
+plugins:
+  enabled: true
+  dir: "/var/lib/ay-gateway/plugins"
+  configs:
+    account-scope:
+      enabled: false            # your first key turns it on
+      priority: 1
+      default_scope: personal
+EOF
+cat > /etc/systemd/system/ay-gateway.service <<'EOF'
+[Unit]
+Description=ay gateway
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=ay-gateway
+WorkingDirectory=/var/lib/ay-gateway
+ExecStart=/usr/local/bin/ay-gateway -config /var/lib/ay-gateway/config.yaml
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
+EOF
+chown -R ay-gateway:ay-gateway /var/lib/ay-gateway
+chmod -R go= /var/lib/ay-gateway
+systemctl enable --now ay-gateway
+echo "Admin key: $ADMIN_KEY"
+```
+
+## 3. Put https in front
+
+Caddy is shorter. Both get the certificate.
+
+<Tabs syncKey="proxy">
+<TabItem label="Caddy">
+
+```sh
+apt-get install -y caddy
+cat > /etc/caddy/Caddyfile <<'EOF'
+ay.example.com {
+	reverse_proxy 127.0.0.1:8317
+}
+EOF
+systemctl restart caddy
+```
+
+</TabItem>
+<TabItem label="nginx">
+
+```sh
+apt-get install -y nginx certbot python3-certbot-nginx
+cat > /etc/nginx/conf.d/ay.conf <<'EOF'
+map $http_upgrade $ay_connection {
+    default upgrade;
+    ''      close;
+}
+server {
+    listen 80;
+    listen [::]:80;
+    server_name ay.example.com;
+    client_max_body_size 0;      # long conversations are large
+
+    location / {
+        proxy_pass http://127.0.0.1:8317;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $ay_connection;
+        proxy_buffering off;     # pass every word on at once
+        proxy_read_timeout 1h;   # a model can think for minutes
+        proxy_send_timeout 1h;
+    }
+}
+EOF
+systemctl restart nginx
+certbot --nginx --redirect -d ay.example.com
+```
+
+</TabItem>
+</Tabs>
+
+Close the other ports:
+
+```sh
+apt-get install -y ufw
+ufw allow OpenSSH        # SSH on another port? Allow that one instead
+ufw allow 80,443/tcp
+ufw enable
+```
+
+## 4. Make yourself the owner
+
+The first sign-in works only on the server itself. SSH takes you there.
+
+<Steps>
+
+1. On your laptop, open a tunnel. Keep the window open:
+
+   ```sh
+   ssh -N -L 9000:127.0.0.1:8317 ada@ay.example.com   # ada: your user name on the server
+   ```
+
+2. Open `http://localhost:9000/admin`, paste the admin key and click **Next**.
+3. Choose a user name and a password. Click **Save and start** and paste the key again.
+4. From now on, use `https://ay.example.com/admin`. For the links on this page, set it in the menu **Back office** above.
+
+</Steps>
+
+## 5. Add your accounts
+
+<Steps>
+
+1. Open <Office to="/accounts?add">Add account</Office>, choose Claude, type your password and click **Next**.
+2. Click **Open the sign-in page** and sign in. The last page does not load, as it should.
+3. Paste the whole address of that page into the back office.
+4. Name it `work`, leave **Make a key for it** on, and click **Add it**.
+
+</Steps>
+
+## 6. Connect your laptop
+
+```sh
+curl -fsSL https://ay.sergentanguc.com/download | bash -s -- --components ay   # skip this if ay is there
+ay connect https://ay.example.com
+```
+
+Compare the code and click **Connect it**. Then start Claude Code:
+
+```sh
+ay-claude-work
+```
+
+## What is open to the internet
+
+| | Who gets in |
+|---|---|
+| Models, for apps and Claude Code | Only with a key |
+| Back office | User name and password. 5 wrong ones: 30 minutes wait |
+| `ay connect` | Anybody can ask for a code. It gives nothing without your yes |
+| Admin key | Refused from outside, also the right one |
+| Port 8317 | Closed. Only the server itself reaches it |
+
+
+```sh
+# check it from your laptop
+curl https://ay.example.com/v1/models       # {"error":"Missing API key"}
+curl -m 5 http://ay.example.com:8317        # no connection
+```
+
+## Backup, update, logs
+
+```sh
+# backup, as root. It holds your sign-ins and keys: keep it private
+systemctl stop ay-gateway
+(umask 077; tar -czf /root/ay-backup.tgz -C /var/lib ay-gateway)
+systemctl start ay-gateway
+
+# update: paste the block of step 1 again, then
+systemctl restart ay-gateway
+
+# what it says
+journalctl -u ay-gateway -f
+```
+
+## Or open the gateway on your Mac
+
+[Become the owner](/docs/people/#make-yourself-the-owner), run Caddy there, and add these lines to the same blocks of the config:
+
+```yaml
+# ~/.config/ay-gateway/config.yaml
+server:
+  trusted-proxies: [127.0.0.1]
+management:
+  admin-page: remote
+  people:
+    address: "https://ay.example.com"
+```
+
+```sh
+# then restart it
+launchctl kickstart -k gui/$(id -u)/com.tanguc.ay-gateway
+```
+
+Next: [more computers](/docs/another-computer/), [more people](/docs/people/#invite-ada). All rules: [admin-people.md](https://github.com/tanguc/ay-gateway/blob/main/docs/admin-people.md#when-it-opens-on-other-devices).

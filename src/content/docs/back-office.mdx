@@ -1,132 +1,79 @@
 ---
 title: The back office
-description: A tour of the gateway's own web page.
+description: The web page of your gateway, and what each part is for.
 ---
 
-import { Steps, Aside, LinkCard } from '@astrojs/starlight/components';
+import { Steps } from '@astrojs/starlight/components';
 import Office from '../../components/Office.astro';
 
-After this page, you can open the back office and know which of its pages to use for what.
+The back office is the web page of your gateway, the program that passes your messages on to your accounts. You add accounts, give out keys and see what is used.
 
-The back office is the web page of your gateway, the program that passes requests on to your accounts. You add accounts there, give out keys, and see what is used. A key is the password an app shows to the gateway.
+![The page Overview with the menu on the left. The card "3 things need you" lists an account that is signed out, an account that runs out in 2 hours and a key that expires soon, each with a button.](../../assets/back-office/overview.webp)
+
+**Overview** comes first. It says what needs you, with a button for each.
 
 ## Open it and sign in
 
 <Steps>
 
-1. On the Mac with the gateway, open <Office to="/">the back office</Office>. Its address is `http://localhost:8317/admin`.
+1. On the computer with the gateway, open <Office to="/">the back office</Office>: `http://localhost:8317/admin`.
 
-2. The first time, it says **Start your gateway** and asks for the admin key. The installer saved this key in a file. Copy it from there, paste it and click **Next**:
+2. The first time, it asks for the admin key. The installer saved it in a file. Copy it, paste it and click **Next**.
 
    ```sh
    pbcopy < ~/.config/ay/main.management-key
    ```
 
-3. Choose a user name and a password of at least 12 characters, then click **Save and start**. It asks for the admin key once more.
+3. Choose a user name and a password of at least 12 characters. Click **Save and start**, then enter the admin key once more.
 
 </Steps>
 
-You are now the owner and may do everything. Next time, sign in with your user name and password. You are signed out after 7 days without use, and after 30 days in any case. Each new tab asks for the password again.
+From then on you use your name and password. Each new tab asks for the password, and so does a device you did not use for 7 days.
 
-Some steps ask for your password once more, such as renewing or revoking a key.
+## Every page
 
-At first it opens only on this Mac. For your other devices, see [Use it from another computer](/docs/another-computer/).
+Each name opens that page of your own back office.
 
-<Aside title="Links into your own back office">
-Links such as <Office to="/keys">Keys</Office> open that page of your back office in a new tab. Does your gateway have another address? Set it once in the menu **Back office** at the top of this page.
-</Aside>
+| Page | What you do there |
+|---|---|
+| <Office to="/">Overview</Office> | See what needs you, and what runs right now |
+| <Office to="/usage">Usage</Office> | See [who used how much](/docs/usage/), <Office to="/usage?tab=live">live</Office> or over 90 days |
+| <Office to="/keys">Keys</Office> | [Make a key](/docs/keys/), limit it, pause it, take it back |
+| <Office to="/access">Access</Office> | [Invite people](/docs/people/), and see which key reaches which account |
+| <Office to="/accounts">Accounts</Office> | [Add an account](/docs/providers/), sign in again, see what is left |
+| <Office to="/models">Models</Office> | See the [models](/docs/models/) each key can use |
+| <Office to="/prices">Prices</Office> | Compare what a session costs, by model and seller |
+| <Office to="/routing">Routing</Office> | Choose which account goes first, and check [who answers](/docs/who-answers/) |
+| <Office to="/logs">Logs</Office> | Find out why a request failed |
+| <Office to="/history">History</Office> | See who changed what. Nobody can edit it |
+| <Office to="/settings">Settings</Office> | Change the password, open it to other devices, go back, restart |
+| <Office to="/access/me">Your name</Office> | See your devices and connected computers |
 
-## Overview
-
-<Office to="/">Overview</Office>: look here first. The top card lists what needs you, each with a button that takes you to the right place. Below it you see the last 5 minutes, today, and the accounts closest to a limit.
-
-![The page Overview with the menu on the left. The card "3 things need you" lists an account that is signed out, an account that runs out in 2 hours and a key that expires soon. Below it are the numbers of the last 5 minutes.](../../assets/back-office/overview.webp)
-
-## Usage
-
-<Office to="/usage">Usage</Office>: how much did I use, and who used it? Choose a time, then a key, an account, a model or an app. <Office to="/usage?tab=live">Live</Office> shows the requests of this moment. Two more tabs show your **Working time**, and in <Office to="/usage?tab=limits">Limits</Office> how full each limit got on the last 35 days.
-
-![The page Usage. A chart shows the tokens of the last 30 days, with a colour for each key. Above it are the numbers of tokens, requests, failed and refused requests.](../../assets/back-office/usage.webp)
-
-A token is a small piece of text. Prices here are list prices of the makers, not your bill.
-
-## Keys
-
-<Office to="/keys">Keys</Office>: give each app or person a key here, with <Office to="/keys?new">New key</Office>. The list shows the accounts of each key, what it used today and how much of its limit is left.
-
-![The page Keys. Each row is a key with its app, the accounts it can use, the tokens of today, the limit that is left and its status.](../../assets/back-office/keys.webp)
-
-Click a key to change it, pause it, renew it or take it away. The card **Who answers** shows its accounts and how they take turns.
+## Two pages to know
 
 ![The page of the key recipe-app. The card "Who answers" shows a line from the key to two accounts, claude-personal with 97% of its week left and codex-personal with 31%. Buttons for Renew key, Pause and Revoke are at the top.](../../assets/back-office/one-key.webp)
 
-[Give a key to an app or a person](/docs/keys/) has the steps.
+Click a key in **Keys** to see its accounts and what is left of them.
 
-## Access
+![The page Usage. A chart shows the tokens of the last 30 days, with a colour for each key. Above it are the numbers of tokens, requests, failed and refused requests.](../../assets/back-office/usage.webp)
 
-<Office to="/access">Access</Office> has two halves:
+**Usage** shows who used how much. Choose a time, a key, an account, a model or an app.
 
-- **People**: who may open the back office, and what they may do. <Office to="/access?invite">Invite a person</Office> makes a link that you send. The person then chooses their own password.
-- <Office to="/access?tab=keys">Keys</Office>: a table of which key reaches which account.
+## Find it, or take it back
 
-<Office to="/access/me">Your own name</Office>, at the bottom of the menu, opens your password, your devices and your connected computers.
+| You want to | Do this |
+|---|---|
+| Find a key, an account or a task | **Search**, or ⌘K |
+| Ask, or let it prepare a change | [Ask AI](/docs/ask-ai/), or ⌘J, once it is on |
+| Take back what you just saved | **Undo** in the message, where it has one, for 10 seconds |
+| Take back who answers for a key | Open the key: **Undo** on **Who answers**, for 7 days |
+| Go back to older settings | <Office to="/settings">Settings</Office>, **Earlier settings**: the last 10 versions, without keys and people |
+| Get in without your password | On the gateway's computer, sign in with **Admin key** |
 
-## Accounts
+A revoked key and a removed account don't come back. The back office asks for your password before both.
 
-<Office to="/accounts">Accounts</Office>: click <Office to="/accounts?add">Add account</Office>, or sign in again when one says **Signed out**. You see how much is left of the 5 hours and of the week. A key that you bought from a provider and pay by use is in this list too.
+## On a phone
 
-![The page Accounts. Each row is an account with its state, what is left of its 5 hours and its week, and the number of keys that use it. One account is signed out and one runs out in 2 hours.](../../assets/back-office/accounts.webp)
+It opens only on the gateway's own computer until you [give it an address with https](/docs/remote/). On a phone, **Overview**, **Usage**, **Keys** and **Accounts** are at the bottom. The rest is behind **More**.
 
-Click an account to test it, turn it off or see the keys that use it.
-
-## Models
-
-<Office to="/models">Models</Office>: which models can I use? At the top, choose a key to see only its models. An app has to use a name from this list.
-
-## Prices
-
-<Office to="/prices">Prices</Office>: what does a session cost with each model, and who sells it for the least? Search a model and choose how big your session is. Daily price lists are off at first. You turn them on in <Office to="/settings">Settings</Office>, under **Logs and privacy**.
-
-## Routing
-
-<Office to="/routing">Routing</Office> has the rules for all keys: which account goes first, and what happens when a request does not work. A key can have an order of its own, and then that one counts.
-
-On the right, **Who answers?** tells you which account a key would use now. Choose a key and a model. Nothing is sent.
-
-![The page Routing. On the left are three rules, and "In turn" is chosen. On the right, "Who answers?" is set to the key laptop and the model Opus 5.6. The answer is claude-work, and codex-work is listed with the reason: does not offer Opus 5.6.](../../assets/back-office/routing.webp)
-
-[See who answers, and why](/docs/who-answers/) explains the answers.
-
-## Logs
-
-<Office to="/logs">Logs</Office>: something went wrong? The tab **Requests** lists requests where something failed or was refused, with the reason. **What the gateway says** has its warnings and errors.
-
-## History
-
-<Office to="/history">History</Office>: who changed what, and when? Nobody can edit this list. **Save as a file** gives you a copy.
-
-## Settings
-
-<Office to="/settings">Settings</Office> is the page for the gateway itself. You come here to:
-
-- change your password, or replace the admin key
-- open the back office to other devices
-- go back to **Earlier settings** after a change you regret. Keys and people don't go back
-- see the version, or <Office to="/settings?restart">restart the gateway</Office>
-
-## Search and Ask AI
-
-**Search**, or ⌘K, finds a key, an account or something you want to do.
-
-**Ask AI** answers questions about your gateway and prepares changes for you to accept. It is off until you choose a key and a model for it in <Office to="/settings">Settings</Office>. Its questions use the accounts of that key.
-
-<Aside type="tip" title="Forgot your password?">
-On the Mac with the gateway, choose **Admin key** on the sign-in page. Then open your name in <Office to="/access">Access</Office> and make a link for a new password.
-</Aside>
-
-## Next
-
-<LinkCard title="Give a key to an app or a person" href="/docs/keys/" description="Make a key, limit it, and take it back." />
-<LinkCard title="See who answers, and why" href="/docs/who-answers/" description="Check which account your key uses right now." />
-
-Every detail is in [admin-page.md](https://github.com/tanguc/ay-gateway/blob/main/docs/admin-page.md).
+To see your limits without a browser, use [ay-bar](/docs/ay-bar/).

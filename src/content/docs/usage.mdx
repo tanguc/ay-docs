@@ -1,0 +1,118 @@
+---
+title: Usage, limits and prices
+description: See what is left of each plan, who used it, and what it would cost.
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Office from '../../components/Office.astro';
+import Flow from '../../components/Flow.astro';
+
+See what is left of each plan and who used it.
+
+## What is left?
+
+| Look here | You see |
+|---|---|
+| <Office to="/">Overview</Office> | the accounts closest to a limit, and when each starts again |
+| <Office to="/accounts">Accounts</Office> | what is left of the 5 hours and the week, for every account |
+| <Office to="/usage?tab=limits">Usage, Limits</Office> | how full each limit got, day by day, for 35 days |
+| [ay-bar](/docs/ay-bar/) | what is left, in the menu bar of your Mac |
+
+![The tab Limits. A row of 35 bars for each account shows how full its week got, day by day. claude-client was full on 17 days, codex-personal was never close.](../../assets/usage/limits.webp)
+
+The [line at the bottom](/docs/status-line/) of Claude Code does not show your limits.
+
+<Flow
+  title="Where the numbers come from"
+  columns={[
+    [{ id: 'cc', logo: 'claude', term: 'Claude Code', lines: [] }],
+    [{ id: 'gw', logo: 'server', name: 'Gateway', note: 'nothing counted yet' }, { id: 'web', logo: 'browser', name: 'Browser', note: 'not via the gateway' }],
+    [{ id: 'work', logo: 'anthropic', name: 'Work', note: 'limit not known yet', left: 100 }],
+  ]}
+  wires={['cc>gw', 'gw>work', 'web>work']}
+  steps={[
+    { say: 'Each answer brings two numbers: the tokens it took, and what is left of the plan.', do: [{ type: ['cc', '❯ Add a login page'] }, { go: 'cc>gw>work' }, { set: { work: { tone: 'on', left: 80, note: '80% left' } } }, { go: 'work>gw>cc' }, { set: { gw: { tone: 'on', note: '12k tokens counted' } } }, { type: ['cc', '✓ Login page added'] }] },
+    { say: 'You also use Work in the browser. Its limit goes down, but the gateway does not count these tokens.', do: [{ set: { gw: { tone: '' } } }, { go: 'web>work' }, { set: { web: { tone: 'warn' }, work: { left: 60, note: '60% left' } } }] },
+    { say: 'With the next answer, the gateway learns what is really left.', do: [{ set: { web: { tone: '' } } }, { type: ['cc', '❯ Now test it'] }, { go: 'cc>gw>work' }, { set: { work: { left: 58, note: '58% left' } } }, { go: 'work>gw>cc' }, { set: { gw: { tone: 'on', note: '20k tokens counted' } } }, { type: ['cc', '✓ 3 tests pass'] }] },
+  ]}
+/>
+
+A new account shows no limit until its first answer. Copilot and keys you bought send none.
+
+## Who used how much?
+
+Open <Office to="/usage">Usage</Office>, choose the days, then split the table:
+
+| Split by | Answers |
+|---|---|
+| **Key** | which app or person used it |
+| **Account** | which plan paid for it |
+| **Model** | which model did the work |
+| **Provider**, **App** | which company, which program |
+
+Click a name to look closer, or one of the last 8 days to see its hours.
+
+| Number | Means |
+|---|---|
+| **Tokens** | text sent, written and saved to the cache |
+| **Cache reads** | text the model has seen before, counted apart |
+| **Failed** | an account was asked, and it did not work |
+| **Refused** | no account could take the request |
+| **Working time** | about how many hours a key or account was in use |
+
+In the terminal, for one key:
+
+```sh
+ay key limits recipe-app
+```
+
+## Watch it live
+
+<Office to="/usage?tab=live">Live</Office> shows the requests of the last 5 minutes. **Lanes** has a row for each key, **Flow** draws which key uses which account.
+
+## Is this what I pay?
+
+No. **List price** is what the same tokens would cost without a plan, in US dollars.
+
+| Price from | Counts |
+|---|---|
+| your own price | always first |
+| the seller's price list | next, if you turned it on |
+| the list in the gateway | when there is no other |
+
+## Set your own price
+
+Add this to `~/.config/ay-gateway/config.yaml`. Prices are dollars for a million tokens, `*` stands for any text. It counts from the next request, without a restart.
+
+```yaml
+observability:
+  usage:
+    usage-prices:
+      - model: "acme-large-*"
+        input: "3"
+        output: "15"
+        cache-read: "0.3"
+```
+
+## Who sells it for less?
+
+<Steps>
+
+1. In <Office to="/settings">Settings</Office>, under **Logs and privacy**, turn on **Read price lists every day**. It knows OpenRouter, NanoGPT, Venice and OpenUncensored.
+2. Open <Office to="/prices">Prices</Office> and search for a model.
+3. Click **Session** and choose how much you work. The cheapest comes first.
+
+</Steps>
+
+## Let an app ask
+
+An app can ask for its own usage with its key, here the last 7 days by model:
+
+```sh
+curl "http://localhost:8317/v1/usage/stats?group_by=model" \
+  -H "Authorization: Bearer YOUR-KEY"
+```
+
+To let it see everybody's, open it in <Office to="/keys">Keys</Office> and click **Change** next to **Sees**. More: [usage for client keys](https://github.com/tanguc/ay-gateway/blob/main/docs/management-api-v8.md#usage-for-client-keys).
+
+At a limit? See [Work is full, Personal goes on](/docs/two-accounts/).

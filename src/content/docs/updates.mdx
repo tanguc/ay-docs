@@ -1,0 +1,110 @@
+---
+title: Update and remove
+description: Keep AyStack up to date, or take it off.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Office from '../../components/Office.astro';
+import Flow from '../../components/Flow.astro';
+
+On your Mac, AyStack updates itself. To do it now:
+
+```sh
+ay upgrade             # update all parts
+ay upgrade --check     # show your versions and the newest ones
+ay upgrade --dry-run   # show what it would do, change nothing
+```
+
+Accounts and settings stay. With Homebrew it is the same command.
+
+<Flow
+  title="A new version that doesn't start"
+  columns={[
+    [{ id: 'term', logo: 'claude', term: 'Terminal', lines: [] }],
+    [{ id: 'up', logo: 'tool', name: 'Update', note: 'looks once an hour' }],
+    [{ id: 'old', logo: 'key', name: 'Your gateway', note: 'runs', tone: 'on' }, { id: 'new', logo: 'key', name: 'New gateway', note: 'not there yet', tone: 'off' }],
+  ]}
+  wires={['term>up', 'up>old', 'up>new']}
+  steps={[
+    { say: 'You work. In the background, `ay` finds a new version and waits until nobody uses the gateway.', do: [{ type: ['term', '$ ay-claude-work'] }, { go: 'term>up' }, { set: { up: { tone: 'on', note: 'found a new version' } } }] },
+    { say: 'The new gateway starts. It has 20 seconds to answer.', do: [{ go: 'up>new' }, { set: { old: { tone: 'off', note: 'kept as a copy' }, new: { tone: 'warn', note: 'no answer' } } }] },
+    { say: 'It did not answer, so the old one is back. The next start tells you.', do: [{ go: 'up>old' }, { set: { old: { tone: 'on', note: 'runs again' }, new: { tone: 'off', note: 'not tried again' }, up: { tone: '', note: 'put it back' } } }, { type: ['term', '$ ay-claude-work'] }, { type: ['term', '! The update was undone'] }] },
+  ]}
+/>
+
+## Automatic updates
+
+```sh
+ay upgrade --auto off      # turn them off
+ay upgrade --auto on       # and on again
+ay upgrade --auto status   # the last check and what it did
+```
+
+| What is updated | When | What you notice |
+|---|---|---|
+| `ay` | At any time | Open windows keep the old version until you close them |
+| Gateway and plugins | After 10 minutes without a request | Nothing |
+| ay-bar | With its window closed | It closes and opens again |
+
+The next start of `ay` says once what was updated. If it says `Update ready, run ay upgrade`, the update needs you, for example for a password.
+
+`ay upgrade` doesn't wait: it restarts the gateway at once. Run it when no answer is running. It goes back to the old gateway in the same way, and `ay logs` shows what went wrong.
+
+## A gateway on a server
+
+It doesn't update itself. On the server, as root:
+
+```sh
+# a copy of the gateway and its plugin, to go back to
+cp /usr/local/bin/ay-gateway /root/ay-gateway.old
+cp /var/lib/ay-gateway/plugins/account-scope.so /root/account-scope.so.old
+
+# now paste the block of step 1 again, then:
+systemctl restart ay-gateway
+```
+
+Step 1 is on [A gateway on a server](/docs/remote/#1-install-the-gateway). To go back, copy both files to their old places and restart. <Office to="/settings">Settings</Office> shows the version that runs.
+
+## Remove everything
+
+```sh
+ay uninstall --dry-run   # list what would go
+ay uninstall             # remove the programs, keep settings and sign-ins
+ay uninstall --purge     # delete those too
+```
+
+<Aside type="caution">
+`ay uninstall` starts without a question. Only `--purge` asks first.
+</Aside>
+
+| What | Where | After `ay uninstall` |
+|---|---|---|
+| `ay`, `ay-*`, the gateway | `~/.local/bin` | gone |
+| Plugins | `~/.local/share/ay-gateway/plugins` | gone |
+| ay-bar | `/Applications/ay-bar.app` | gone |
+| Background service | `~/Library/LaunchAgents/com.tanguc.ay-gateway.plist` | gone |
+| Settings of `ay`, admin key | `~/.config/ay` | stays, `--purge` deletes it |
+| Settings of the gateway, keys | `~/.config/ay-gateway` | stays, `--purge` deletes it |
+| Sign-ins, usage counts | `~/.ay-gateway` | stays, `--purge` deletes it |
+| [Kept conversations](/docs/logbook/) | `~/.local/share/llm-archive` | stays |
+| Claude Code | where it was | stays, also with `--purge` |
+
+`--purge` deletes kept conversations only if the installer made that folder. After a plain uninstall, this deletes the rest:
+
+```sh
+curl -fsSL https://ay.sergentanguc.com/download | bash -s -- uninstall --purge
+```
+
+With Homebrew, type `brew uninstall ay` after `ay uninstall`, not before.
+
+## Remove one part
+
+There is no command for one part. Remove everything, then install what you want, here all but ay-bar. Accounts and settings stay.
+
+```sh
+ay uninstall
+curl -fsSL https://ay.sergentanguc.com/download | bash -s -- \
+  --components gateway,bulkhead,ay
+```
+
+Later updates leave out the same parts. Something else is wrong? [Fix a problem](/docs/troubleshooting/).

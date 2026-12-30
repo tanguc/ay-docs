@@ -1,175 +1,146 @@
 ---
 title: Give a key to an app or a person
-description: Make a key, limit it, and take it back.
+description: Make a key, limit it, pause it, renew it and take it back.
 ---
 
-import { Steps, Tabs, TabItem, Aside, LinkCard } from '@astrojs/starlight/components';
+import { Steps, Tabs, TabItem, Aside } from '@astrojs/starlight/components';
 import Office from '../../components/Office.astro';
+import Flow from '../../components/Flow.astro';
 
-After this page, an app can use your accounts with a key of its own. You decide how much it may use.
+A key is the password an app shows to your gateway, the program that passes requests on to your accounts. With its own key, you can limit or stop one app alone.
 
-A key is the password an app shows to your gateway. The gateway is the program that passes requests on to your accounts. One key can use several accounts. Give each app and person their own key: then you see what each one uses and can stop it alone.
+<Flow
+  title="Three apps, three keys"
+  columns={[
+    [{ id: 'recipe', logo: 'app', name: 'Recipe app', note: 'only Work' }, { id: 'bot', logo: 'chat', name: 'Shop bot', note: 'only Personal, 5M a day', left: 20 }, { id: 'ben', logo: 'person', name: 'Ben', note: 'only ChatGPT' }],
+    [{ id: 'gw', logo: 'key', name: 'Gateway', note: 'knows each key' }],
+    [{ id: 'work', logo: 'anthropic', name: 'Work', note: 'Claude' }, { id: 'home', logo: 'anthropic', name: 'Personal', note: 'Claude' }, { id: 'gpt', logo: 'openai', name: 'Work', note: 'ChatGPT' }],
+  ]}
+  wires={['recipe>gw', 'bot>gw', 'ben>gw', 'gw>work', 'gw>home', 'gw>gpt']}
+  steps={[
+    { say: 'Each app shows its own key, and reaches **only the accounts** of that key.', do: [{ go: 'recipe>gw>work' }, { set: { recipe: { tone: 'on' }, work: { tone: 'on' } } }, { go: 'bot>gw>home' }, { set: { bot: { tone: 'on', left: 0 }, home: { tone: 'on' } } }, { go: 'ben>gw>gpt' }, { set: { ben: { tone: 'on' }, gpt: { tone: 'on' } } }] },
+    { say: 'The shop bot has used its 5M tokens for today. The gateway refuses **this key**.', do: [{ go: '!bot>gw' }, { set: { bot: { tone: 'warn', note: 'full, again at 00:00' }, home: { tone: '' } } }] },
+    { say: 'The others go on. At 00:00 the shop bot works again.', do: [{ go: ['recipe>gw>work', 'ben>gw>gpt'] }, { go: ['work>gw>recipe', 'gpt>gw>ben'] }] },
+  ]}
+/>
 
-The example is a recipe app that Ada writes. Its key is `recipe-app`.
-
-## Make the key
+## Make one
 
 <Tabs syncKey="keys">
 <TabItem label="Back office">
-
-<Office to="/">The back office</Office> is the web page of your gateway. The first time, [sign in like this](/docs/back-office/#open-it-and-sign-in).
-
 <Steps>
 
-1. Open <Office to="/keys?new">New key</Office>, a button on the page **Keys**.
-2. Type a **Name**: `recipe-app`.
-3. Under **Which app is it for?**, choose **My own app** and type what it is called. **Person** is a note for you, for example `Ada`.
-4. Under **Accounts**, tick the accounts this key may use. With two or more, also choose [how they take turns](/docs/two-accounts/#four-ways-to-take-turns).
-5. Look at **Expires**. It is set to **90 days**. Choose **Never** if the key should stay.
-6. Click **Make the key**.
-7. Copy the key, then click **I saved the key**.
+1. Open <Office to="/keys?new">New key</Office> and type a **Name**, such as `recipe-app`.
+2. Under **Accounts**, tick what it may use. With two or more, choose [how they take turns](/docs/two-accounts/).
+3. Look at **Expires**. It is set to **90 days**.
+4. Click **Make the key**, copy it, then click **I saved the key**.
 
 </Steps>
-
-The last window also has a text for a coding agent, which then connects the app for you.
-
 </TabItem>
 <TabItem label="Terminal">
 
-Do this on the Mac where you installed the gateway:
+On the Mac with the gateway:
 
 ```sh
 ay key add recipe-app --accounts work,personal
 ```
 
-You see this, with the key in the last line:
-
-```text
-key recipe-app added on gateway main (http://127.0.0.1:8317), key sha256 a53c4b46...
-it reaches work, personal and no other account
-This is the only time ay shows the key:
-<the key>
-```
-
-To copy the key without showing it, add `| pbcopy` to the command. A key made this way has no limits and no end date.
+The last line is the key. It has no limit and no end date.
 
 </TabItem>
 </Tabs>
 
-<Aside type="caution" title="You see the key once">
-Neither `ay` nor the back office shows it again. If you lose it, [renew the key](#renew-it) to get a new one.
-</Aside>
+<Aside type="caution">You see the key once. Lost it? Renew it.</Aside>
 
-## Put it into the app
-
-An app needs two things: the address of the gateway and the key.
-
-| The app uses | Address | How it sends the key |
-|---|---|---|
-| the Claude (Anthropic) format | `http://127.0.0.1:8317` | `x-api-key: <the key>` |
-| the OpenAI format | `http://127.0.0.1:8317/v1` | `Authorization: Bearer <the key>` |
-
-In the app, look for settings called "base URL" and "API key".
-
-The address `127.0.0.1` works only on the Mac with the gateway. An app on another computer needs the address of your gateway, such as `https://ay.example.com`. See [Use it from another computer](/docs/another-computer/).
-
-To test the key, ask for the models it may use. Replace `<the key>`:
-
-```sh
-curl -s http://127.0.0.1:8317/v1/models -H "Authorization: Bearer <the key>"
-```
-
-You get a list of models. Use a name from this list in the app.
+Then [put it into your app](/docs/apps/).
 
 ## Limit it
 
 <Tabs syncKey="keys">
 <TabItem label="Back office">
 
-Open the key in <Office to="/keys">Keys</Office>. On the card **About**, click **Edit**. You can set:
-
-- **Models**: click **Pick models** and tick the ones it may use.
-- **Tokens a day** and **Tokens a month**: type a number like `5M`.
-- **Requests a minute**.
-- **Expires**: the end date.
-
-Click **Save**. It works at once.
+Open the key in <Office to="/keys">Keys</Office>. On the card **About**, click **Edit**.
 
 </TabItem>
 <TabItem label="Terminal">
 
 ```sh
-ay key limits recipe-app --per-day 5M --per-minute 60 --models "claude-*" --expires 2027-01-31
+ay key limits recipe-app --per-day 5M --per-month 80M --per-minute 60
+ay key limits recipe-app --models "claude-*" --expires 2027-01-31
+ay key limits recipe-app --per-day none      # take a limit away
 ```
-
-`ay` asks first when the app would lose something it can use now. Then it shows the limits:
-
-```text
-key recipe-app on gateway main: works
-  tokens per day       5,000,000  used today 0
-  tokens per month     no limit   used 0
-  requests per minute  60         in the last minute 0
-  models               claude-*
-  expires              2027-01-31 23:59
-```
-
-There is also `--per-month`. To take a limit away, write `none`, as in `--per-day none`.
 
 </TabItem>
 </Tabs>
 
-A token is a small piece of text. Text sent, text written and text saved to the cache count, reading from the cache doesn't. The day starts again at 00:00, the month on the 1st.
+| Limit | What it does |
+|---|---|
+| **Tokens a day** | Starts again at 00:00, on the clock of the gateway |
+| **Tokens a month** | Starts again on the 1st |
+| **Requests a minute** | Refuses more than this |
+| **Models** | Refuses all others and hides them. `claude-*` is every name that starts so |
+| **Expires** | The key stops after this date |
 
-At a limit, the gateway refuses the request, and the message says why.
+A token is a small piece of text, sent or written. Reading from the cache doesn't count.
 
-## Pause it
+## Pause, renew, delete
 
-A pause stops the app for a while. Accounts and limits stay.
+<Tabs syncKey="keys">
+<TabItem label="Back office">
 
-- Back office: open the key in <Office to="/keys">Keys</Office> and click **Pause**. **Start again** ends the pause.
-- Terminal: `ay key pause recipe-app`, later `ay key resume recipe-app`.
+Open the key in <Office to="/keys">Keys</Office>:
 
-## Renew it
+| You want to | Click |
+|---|---|
+| Stop it for a while | **Pause**, later **Start again** |
+| Get a new key, same accounts and limits | **Renew key**. The old one works 7 more days, or stop it **Now** |
+| Take it away for good | **Revoke** |
 
-Renewing gives the same key a new text. The accounts and limits stay. The old text can go on working for some days, so you have time to change it in the app.
+A key made in the terminal also asks for its name.
 
-<figure class="ay-fig">
-<svg viewBox="0 0 400 210" style="max-width:560px;margin-inline:auto" role="img" aria-labelledby="renew-title renew-desc" font-family="Archivo, Helvetica Neue, Arial, sans-serif">
-<title id="renew-title">Renewing a key with 7 days of overlap</title>
-<desc id="renew-desc">The new key works from the moment you renew. The old key works for 7 more days and then stops. In between, both work.</desc>
-<path d="M132 14V164M280 14V164" stroke="#4d3e37" stroke-width="2" fill="none" />
-<text x="6" y="34" fill="#c7b8b1" font-size="19" font-weight="700">old key</text>
-<path d="M8 56H276" stroke="#c7b8b1" stroke-width="8" stroke-linecap="round" fill="none" />
-<path d="M280 42V70" stroke="#f3bb62" stroke-width="8" stroke-linecap="round" fill="none" />
-<text x="296" y="62" fill="#f3bb62" font-size="17">stops</text>
-<text x="206" y="98" fill="#f7efeb" font-size="17" text-anchor="middle">both work</text>
-<text x="394" y="112" fill="#ff6a45" font-size="19" font-weight="700" text-anchor="end">new key</text>
-<path d="M136 136H392" stroke="#ff6a45" stroke-width="8" stroke-linecap="round" fill="none" />
-<text x="132" y="190" fill="#c7b8b1" font-size="17" text-anchor="middle">you renew</text>
-<text x="280" y="190" fill="#c7b8b1" font-size="17" text-anchor="middle">7 days later</text>
-</svg>
-<figcaption>Change the key in the app while both work.</figcaption>
-</figure>
+</TabItem>
+<TabItem label="Terminal">
 
-- Back office: open the key in <Office to="/keys">Keys</Office> and click **Renew key**. **Old key keeps working for** is set to **7 days**. Check **New key expires**, type your password and click **Make the new key**.
-- Terminal: `ay key renew recipe-app --overlap 7d`. Without `--overlap`, the old key stops at once.
+```sh
+ay key pause recipe-app
+ay key resume recipe-app
+ay key renew recipe-app --overlap 7d    # the old key works 7 more days
+ay key remove recipe-app                # for good
+```
 
-Did somebody see the key who should not have it? Then choose **Now**, or leave `--overlap` out.
+Without `--overlap`, the old key stops at once.
 
-## Remove it
+</TabItem>
+</Tabs>
 
-The app is refused from then on, and you can't undo it.
+While both keys work, change the app. If somebody stole the key, let the old one stop at once.
 
-- Back office: open the key in <Office to="/keys">Keys</Office> and click **Revoke**. Type the name of the key and your password, then click **Revoke key**.
-- Terminal: `ay key remove recipe-app`, then answer `y`.
+Renew a key of `ay login` in the terminal, so that its command goes on working.
 
-## A key for a person
+## The same rules for several keys
 
-Make it the same way, for example `ben`, and write `Ben` under **Person**. If Ben can sign in to <Office to="/">your back office</Office>, also choose him under **Who uses it**. A computer that he [connects to the gateway](/docs/another-computer/) then gets the command `ay-ben` by itself, and you don't have to send him the key.
+| You want | Do this |
+|---|---|
+| The same limits | Tick the keys in <Office to="/keys">Keys</Office>, then **Set a limit**. Each key gets it for itself |
+| The same accounts | In **New key**: **Use the same accounts as another key**. It follows later changes |
+| Accounts, models and limits in one place | [A template](https://github.com/tanguc/ay-gateway/blob/main/docs/management-api-v8.md#key-templates), which [your agent](/docs/mcp/) can make |
 
-## Next
+## See what it used
 
-<LinkCard title="The back office" href="/docs/back-office/" description="See what each key uses, and what else you can do there." />
-<LinkCard title="Use it from another computer" href="/docs/another-computer/" description="Let a second computer use your gateway." />
+Open the key in <Office to="/keys">Keys</Office>, or type:
 
-All options of `ay key` are in [commands.md](https://github.com/tanguc/ay/blob/main/docs/commands.md#client-keys).
+```sh
+ay key limits recipe-app
+```
+
+```text
+key recipe-app on gateway main: works
+  tokens per day       5,000,000   used today 1,234,567
+  tokens per month     80,000,000  used 9,876,543
+  requests per minute  60          in the last minute 3
+  models               claude-*
+  expires              2027-01-31 23:59
+```
+
+- [Use it in your own app](/docs/apps/)
+- [Invite a person, with a sign-in of their own](/docs/people/)

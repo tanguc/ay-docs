@@ -1,0 +1,246 @@
+---
+title: Let your agent do it (MCP)
+description: Ask Claude or Codex to look after your accounts, your gateway and its keys, or to ask other models.
+---
+
+import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
+import Office from '../../components/Office.astro';
+import Flow from '../../components/Flow.astro';
+
+Say what you want in Claude Code or Codex, and it's done. An agent gets its tools from an MCP server. There are three:
+
+| Server | What your agent can do | What it needs |
+|---|---|---|
+| <a href="#ay-accounts-on-this-computer"><code style="white-space:nowrap">ay</code></a> | Look after accounts, models and commands on this computer | Needs no key |
+| <a href="#ay-gateway-keys-limits-and-usage"><code style="white-space:nowrap">ay-gateway</code></a> | Run the whole gateway: keys, limits, accounts, usage | Needs the admin key |
+| <a href="#ay-models-ask-other-models"><code style="white-space:nowrap">ay-models</code></a> | Ask other models a question | Needs any key of the gateway |
+
+<Flow
+  title="You ask, the gateway changes"
+  columns={[
+    [{ id: 'cc', logo: 'claude', term: 'Claude Code', lines: [] }],
+    [{ id: 'gw', logo: 'tool', name: 'Gateway', note: 'runs the tools' }],
+    [{ id: 'app', logo: 'key', name: 'my-app', note: 'expired' }, { id: 'ben', logo: 'key', name: 'ben', note: 'no key yet', tone: 'off' }],
+  ]}
+  wires={['cc>gw', 'gw>app', 'gw>ben']}
+  steps={[
+    { say: 'You ask. Claude calls a tool that only **reads**.', do: [{ type: ['cc', '❯ Why did my-app stop?'] }, { type: ['cc', '⏺ consumers_list'] }, { go: 'cc>gw>app' }, { set: { app: { tone: 'warn' } } }, { go: 'app>gw>cc' }, { type: ['cc', '✓ Its key expired on Monday'] }] },
+    { say: 'You say what you want. Another tool **changes** the key, and my-app works again.', do: [{ type: ['cc', '❯ Give it 90 more days'] }, { type: ['cc', '⏺ consumer_set_rules'] }, { go: 'cc>gw>app' }, { set: { app: { tone: 'on', note: '90 days left' } } }, { go: 'app>gw>cc' }, { type: ['cc', '✓ Done, it works again'] }] },
+    { say: 'One sentence makes a new key. You see it once, in the answer.', do: [{ type: ['cc', '❯ Give Ben a key for Codex,'] }, { type: ['cc', '3 million tokens a day'] }, { type: ['cc', '⏺ consumer_create'] }, { go: 'cc>gw>ben' }, { set: { ben: { tone: 'on', note: '3 million a day' } } }, { go: 'ben>gw>cc' }, { type: ['cc', '✓ Copy it now: ay_7Kq...'] }] },
+  ]}
+/>
+
+## ay: accounts on this computer
+
+Sessions you start with `ay` have it already. For all others, and for Codex:
+
+```sh
+ay mcp install
+```
+
+| Say | Tool | What happens |
+|---|---|---|
+| "Which account is this?" | `status` | Only reads |
+| "Which accounts and commands do I have?" | `accounts_list` | Only reads |
+| "Why does ay not work?" | `doctor` | Only reads |
+| "Is there a new version?" | `updates_check` | Only reads |
+| "Use Opus 5.6 on my work account" | `models_set` | Changes the models, from the next start |
+| "Rename ay-copilot-work-gpt to ay-gpt" | `command_rename` | Changes the command |
+| "Start Personal when I type ay" | `default_set` | Changes what `ay` starts |
+| "Show the branch in my status line" | `statusline_set` | Changes the [status line](/docs/status-line/) |
+
+It can't sign in, install updates or change the gateway. [All its tools](https://github.com/tanguc/ay/blob/main/docs/mcp.md)
+
+## ay-gateway: keys, limits and usage
+
+It is on after the install. Connect your agent once, then start a new session:
+
+<Tabs syncKey="agent">
+<TabItem label="Claude Code">
+
+```sh
+claude mcp add --transport http --scope user \
+  ay-gateway http://127.0.0.1:8317/mcp \
+  --header "Authorization: Bearer $(cat ~/.config/ay/main.management-key)"
+```
+
+</TabItem>
+<TabItem label="Codex">
+
+```sh
+echo 'export AY_ADMIN_KEY=$(cat ~/.config/ay/main.management-key)' >> ~/.zshrc
+source ~/.zshrc
+codex mcp add ay-gateway \
+  --url http://127.0.0.1:8317/mcp \
+  --bearer-token-env-var AY_ADMIN_KEY
+```
+
+</TabItem>
+<TabItem label="Cursor">
+
+```json title="~/.cursor/mcp.json"
+{
+  "mcpServers": {
+    "ay-gateway": {
+      "url": "http://127.0.0.1:8317/mcp",
+      "headers": { "Authorization": "Bearer YOUR-ADMIN-KEY" }
+    }
+  }
+}
+```
+
+</TabItem>
+<TabItem label="Others">
+
+```text
+Type     HTTP (streamable)
+Address  http://127.0.0.1:8317/mcp
+Header   Authorization: Bearer YOUR-ADMIN-KEY
+```
+
+</TabItem>
+</Tabs>
+
+| Say | Tool | What happens |
+|---|---|---|
+| **Look** | | |
+| "Why did my-app stop?" | `consumers_list`, `request_tries` | Only reads |
+| "Which account answers my-app now?" | `consumer_who_answers` | Only reads |
+| "How much of my Claude plan is left?" | `account_usage` | Only reads |
+| "What did each key use this week?" | `usage_stats` | Only reads |
+| "What changed in the gateway today?" | `admin_audit` | Only reads |
+| **Keys**, called `consumer` in the tools | | |
+| "Give Ben a key for Codex, 3 million tokens a day" | `consumer_create` | Makes a key |
+| "Pause my-app" | `consumer_set_rules` | Changes end date, limits, models or pause |
+| "Let my-app use Personal first, then Work" | `consumer_set_accounts` | Changes who answers |
+| "Renew the key of my-app" | `consumer_replace_key` | Ends the old key, at once or later |
+| "Take Ben's key away" | `consumer_revoke` | Ends the key for good |
+| **Accounts**, called `credential`, and settings | | |
+| "Add my second Claude account" | `login_start` | Adds it, you sign in in the browser |
+| "Switch off Work for now" | `credential_set_status` | Changes the account |
+| "Keep a conversation on one account" | `config_set` | Changes any setting |
+| "Put yesterday's settings back" | `config_version_restore` | Changes settings back, keys stay |
+
+[All its tools](https://github.com/tanguc/ay-gateway/blob/main/docs/mcp-server.md#tools)
+
+### Who may, and what it asks
+
+| | |
+|---|---|
+| Who | Everybody with the admin key, and they can do everything. A back office password doesn't work here. |
+| Before a tool runs | Claude Code asks you, if its permission prompts are on. The gateway doesn't ask. |
+| Keys that `ay` commands run on | The gateway refuses first. The tool tells the agent to ask you. |
+| Secrets | The agent sees them shortened: `sk-...abcd`. It can't read old keys or sign-ins. |
+| A new key | It is in the conversation once, so the AI provider sees it too. |
+| Afterwards | <Office to="/history">History</Office> lists each change, with **Through MCP**. |
+| Undo | "Undo the last change of accounts of my-app" works for 7 days. |
+
+<Aside type="caution">
+After a new install, `ay` starts Claude Code without permission prompts, so it changes the gateway without asking. [Turn the prompts on](/docs/install/#turn-the-permission-prompts-on)
+</Aside>
+
+### Your gateway is on a server
+
+<Tabs>
+<TabItem label="With https">
+
+After [the setup of the server](/docs/remote/), change this line in the gateway's `config.yaml`. Your admin key then works from other computers:
+
+```yaml title="On the server: config.yaml"
+management:
+  allow-remote: true
+```
+
+```sh title="On your Mac"
+claude mcp add --transport http --scope user \
+  ay-gateway https://ay.example.com/mcp \
+  --header "Authorization: Bearer YOUR-ADMIN-KEY"
+```
+
+</TabItem>
+<TabItem label="With an SSH tunnel">
+
+The tools work while the first command runs.
+
+```sh
+ssh -N -L 8417:127.0.0.1:8317 ada@ay.example.com
+```
+
+```sh
+claude mcp add --transport http --scope user \
+  ay-gateway http://127.0.0.1:8417/mcp \
+  --header "Authorization: Bearer YOUR-ADMIN-KEY"
+```
+
+</TabItem>
+</Tabs>
+
+## ay-models: ask other models
+
+Get a second opinion from another model. Make a <Office to="/keys?new">New key</Office> and choose **As a tool**. You can copy this there, with the key in it:
+
+<Tabs syncKey="agent">
+<TabItem label="Claude Code">
+
+```sh
+claude mcp add --transport http --scope user \
+  ay-models http://127.0.0.1:8317/mcp/models \
+  --header "Authorization: Bearer YOUR-KEY"
+```
+
+</TabItem>
+<TabItem label="Codex">
+
+```toml title="~/.codex/config.toml"
+# in ~/.zshrc: export AY_KEY=YOUR-KEY
+[mcp_servers.ay-models]
+url = "http://127.0.0.1:8317/mcp/models"
+bearer_token_env_var = "AY_KEY"
+tool_timeout_sec = 900
+```
+
+</TabItem>
+<TabItem label="Cursor">
+
+```json title="~/.cursor/mcp.json"
+{
+  "mcpServers": {
+    "ay-models": {
+      "url": "http://127.0.0.1:8317/mcp/models",
+      "headers": { "Authorization": "Bearer YOUR-KEY" }
+    }
+  }
+}
+```
+
+</TabItem>
+<TabItem label="Others">
+
+```text
+Type     HTTP (streamable)
+Address  http://127.0.0.1:8317/mcp/models
+         https://ay.example.com/mcp/models   (on a server)
+Header   Authorization: Bearer YOUR-KEY
+```
+
+</TabItem>
+</Tabs>
+
+| Say | Tool | What happens |
+|---|---|---|
+| "Which models can I ask, and what do they cost?" | `list_models` | Shows the models of this key |
+| "Ask Gemini to review this plan" | `ask_model` | Uses tokens of the key, within its limits |
+| "Tell Gemini why we do it this way" | `ask_model` | Goes on, up to an hour after the last question |
+| "Who sells DeepSeek for the least?" | `compare_prices` | Compares the models of this key |
+
+It can't change the gateway. The other model sees only what your agent sends it.
+
+## Take it out again
+
+| Server | Type |
+|---|---|
+| `ay` | `ay mcp uninstall` |
+| <code style="white-space:nowrap">ay-gateway</code> | `claude mcp remove --scope user ay-gateway` or `codex mcp remove ay-gateway` |
+| <code style="white-space:nowrap">ay-models</code> | `claude mcp remove --scope user ay-models` or `codex mcp remove ay-models` |
+
+Without an agent: [Ask AI in the back office](/docs/ask-ai/) or [Keys](/docs/keys/).

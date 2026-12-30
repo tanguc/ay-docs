@@ -1,0 +1,288 @@
+---
+title: All commands
+description: Every command you can type, sorted by what you want to do.
+---
+
+import Office from '../../components/Office.astro';
+
+The ten you need most:
+
+```sh
+ay                   # start your default account
+ay-claude-work       # start the Claude account "work"
+ay-claude-work -c    # go on with the last conversation
+ay login             # add an account
+ay list              # all your start commands
+ay default personal  # change what plain "ay" starts
+ay models work       # choose the models of an account
+ay key add my-app --accounts work  # a key for an app
+ay upgrade           # update everything
+ay doctor            # find out what is wrong
+```
+
+`ay help` prints the list in your terminal.
+
+## Start Claude Code
+
+| Command | What it does |
+|---|---|
+| `ay` | Starts your default account |
+| `ay-claude-work` | Starts one account: `ay-`, the provider, the name |
+| `ay work` | The same, while only one account is called work |
+| `ay run claude-work` | The same, always with the full name |
+| `ay list` | Shows all start commands with model and account |
+| `ay default` | Shows what plain `ay` starts |
+| `ay default work` | Changes it |
+| `ay env work` | Shows what would start, with keys hidden, and starts nothing |
+
+What you write after the name goes to `claude`. Plain `ay` takes nothing extra.
+
+```sh
+ay-claude-work -c
+ay-codex-work --resume
+ay-claude-work -p "Explain this folder"
+```
+
+### Command names in your shell
+
+Type `ay-` and press Tab to see your start commands. `ay` has no completion file of its own.
+
+| Command | What it does |
+|---|---|
+| `ay links` | Makes missing start commands, removes old ones |
+| `ay links --dry-run` | Only shows what it would do |
+| `ay links --remove` | Removes all start commands |
+| `ay links --strict` | Ends with 1 if another file has the name |
+| `ay shell-init zsh` | Prints shell functions, such as `cc-claude-work`. Also for `bash` |
+
+You need `ay shell-init` only if you prefer functions. Then put this in `~/.zshrc`:
+
+```sh
+eval "$(ay shell-init zsh)"
+```
+
+## Accounts
+
+| Command | What it does |
+|---|---|
+| `ay login` | Adds an account and makes its start command |
+| `ay login codex-work` | Signs in again to an account you have |
+| `ay logout work` | Removes its key and start command. The sign-in file stays |
+| `ay fix-aliases` | Repairs the model names in the sign-in files. Rarely needed |
+
+Flags of `ay login`:
+
+| Flag | What it does |
+|---|---|
+| `--provider claude` | Skips the first question. Also `codex`, `copilot`, or `gemini` with your own Google client |
+| `--name work` | Sets the account name |
+| `--host acme.ghe.com` | For Copilot on a company address |
+| `--no-browser` | Opens nothing here; you open the link yourself |
+| `--gateway main` | Which gateway, if you have several |
+| `--yes` | Asks nothing, takes the proposals |
+| `--verbose` | Shows each step |
+
+More: [install](/docs/install/), [other accounts](/docs/providers/).
+
+## Models
+
+| Command | What it does |
+|---|---|
+| `ay models work` | Shows the models of an account and lets you choose |
+| `ay models copilot-work-gpt` | The same for one model family of an account |
+| `ay catalog` | Shows which extra instructions `ay` gives each model family |
+| `ay catalog zai/glm-5.2` | The same for one model, with the full text |
+
+Flags of `ay models`:
+
+| Flag | What it does |
+|---|---|
+| `--fable`, `--opus`, `--sonnet`, `--haiku` | Model for Hardest, Strong, Everyday, Fast. `default` resets it (Claude accounts, families) |
+| `--fable none` | No Hardest model |
+| `--main opus` | Which of the four starts |
+| `--extra <model>` | Family only: one more row in `/model`, or `none` |
+| `--name gpt` | Family only: another name for its command |
+
+```sh
+ay models work --opus claude-opus-5-6 --main opus
+```
+
+More: [choose your models](/docs/models/).
+
+## Keys
+
+| Command | What it does |
+|---|---|
+| `ay key add my-app --accounts work,personal` | Makes a key and shows it once |
+| `ay key list` | Shows all keys and their accounts |
+| `ay key limits my-app` | Shows its limits and what it used |
+| `ay key pause my-app` | Stops it for a while |
+| `ay key resume my-app` | Lets it work again |
+| `ay key renew my-app` | Makes a new key. The old one stops at once |
+| `ay key renew my-app --overlap 7d` | The old one works 7 more days |
+| `ay key remove my-app` | Removes it |
+
+Flags of `ay key limits`:
+
+| Flag | What it does |
+|---|---|
+| `--per-day 5M`, `--per-month 100M` | Tokens |
+| `--per-minute 60` | Requests |
+| `--models "claude-*"` | Only these models |
+| `--expires 2027-01-31` | The last day it works |
+
+`none` takes a limit away. All `ay key` commands take `--gateway`. Those that ask first take `--yes`.
+
+```text
+$ ay key list
+KEY     ACCOUNTS        SHA256                GATEWAY
+my-app  work, personal  a53c4b46...           main
+bot     work            7dd259c8... (paused)  main
+```
+
+More: [give a key to an app or a person](/docs/keys/).
+
+## Other computers
+
+| Command | What it does |
+|---|---|
+| `ay connect https://ay.example.com` | Gets your keys from that gateway as start commands |
+| `ay connect --again` | Connects anew |
+| `ay connect --no-browser` | Shows the address and opens nothing |
+| `ay sync` | Looks for new keys and models now |
+| `ay sync --background on` | Also looks every 2 minutes. `off` ends it |
+| `ay disconnect main` | Removes what that gateway gave this computer. `--yes` skips the question |
+
+More: [use it from another computer](/docs/another-computer/).
+
+## The line at the bottom
+
+| Command | What it does |
+|---|---|
+| `ay statusline show` | Shows the settings |
+| `ay statusline set items=account,model,branch` | Chooses what you see. Also `separator=" - "` |
+| `ay statusline preview items=account,cost` | Shows a line, saves nothing |
+| `ay statusline on`, `off` | Turns it on or off |
+| `ay statusline replace`, `keep-mine` | This line, or the one you had |
+| `ay statusline import` | Takes over your ccstatusline items |
+| `ay statusline --segment` | Prints only the account, for your own script |
+
+More: [the line at the bottom](/docs/status-line/).
+
+## Tools for your agent
+
+| Command | What it does |
+|---|---|
+| `ay mcp install` | Gives Claude Code and Codex the tools in every session |
+| `ay mcp uninstall` | Takes them away |
+| `ay mcp` | The server itself. Your agent starts it, not you |
+
+More: [let your agent do it](/docs/mcp/).
+
+## Check and repair
+
+| Command | What it does |
+|---|---|
+| `ay doctor` | Checks settings, Claude Code, gateway and accounts |
+| `ay logs` | Prints versions, checks and errors of the last 24 hours |
+| `ay logs --all` | Goes back as far as the logs do |
+| `ay logs --copy` | Also copies it, to paste when you ask for help |
+| `ay version` | Shows the version |
+| `ay help` | Shows the list of commands |
+
+More: [fix a problem](/docs/troubleshooting/).
+
+## Update and remove
+
+| Command | What it does |
+|---|---|
+| `ay upgrade` | Updates all parts you have. `ay update` is the same |
+| `ay upgrade --check` | Only shows what is new |
+| `ay upgrade --dry-run` | Shows what it would do |
+| `ay upgrade --auto off` | Stops automatic updates. Also `on` and `status` |
+| `ay uninstall` | Removes the programs, keeps settings and sign-ins |
+| `ay uninstall --purge` | Removes those too. Asks first, unless you add `--yes` |
+| `ay uninstall --dry-run` | Only lists what would go |
+
+More: [update and remove](/docs/updates/).
+
+## The installer
+
+Put options after `bash -s --`:
+
+```sh
+curl -fsSL https://ay.sergentanguc.com/download | bash -s -- --dry-run
+```
+
+| Option | What it does |
+|---|---|
+| `--dry-run` | Shows every step, changes nothing |
+| `--ask-permissions` | New install: Claude Code asks before it acts |
+| `--components gateway,bulkhead,ay` | Installs only these parts. Also `ay-bar`, `logbook` |
+| `--port 8417` | Another port for the gateway |
+| `--no-login` | Doesn't ask you to sign in |
+| `--no-claude-code` | Leaves Claude Code alone |
+| `--no-modify-rc` | Leaves the startup files of your shell alone |
+| `--replace-old` | Moves an older setup to a backup and installs new |
+| `restore` | Brings that older setup back |
+| `status` | Lists what is installed |
+| `doctor` | Checks the installed files and the gateway |
+| `uninstall` | Removes everything, also when `ay` is broken |
+
+More: [install](/docs/install/), [all options on GitHub](https://github.com/tanguc/ay-shipyard/blob/main/docs/options.md).
+
+## The gateway
+
+It runs by itself in the background. You can also restart it in <Office to="/settings?restart">Settings</Office>.
+
+```sh
+# is it running?
+launchctl print gui/$(id -u)/com.tanguc.ay-gateway | grep -E 'state|pid'
+# restart
+launchctl kickstart -k gui/$(id -u)/com.tanguc.ay-gateway
+# stop, until you start it or log in to the Mac again
+launchctl bootout gui/$(id -u)/com.tanguc.ay-gateway
+# start after a stop
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.tanguc.ay-gateway.plist
+# watch the log, Ctrl-C ends it
+tail -f ~/Library/Logs/ay-gateway/gateway.out.log
+```
+
+| Command | What it does |
+|---|---|
+| `ay-gateway config check` | Finds the wrong line in its settings file |
+| `ay-gateway config put-back` | Replaces a broken file with the last good settings |
+| `ay-gateway accounts` | Lists accounts and bought keys, and who uses them |
+| `ay-gateway -version` | Shows the version |
+| `ay-gateway -h` | Lists all flags |
+
+The first three ask for your admin key. More: [settings of the gateway](/docs/gateway-settings/).
+
+## Logbook
+
+Only if you installed [the archive](/docs/logbook/). These are for an archive on this Mac:
+
+```sh
+# how big is it?
+du -sh ~/.local/share/llm-archive
+# is it loaded?
+grep plugin_id=archive ~/Library/Logs/ay-gateway/gateway.out.log | tail -1
+# restart the part that writes
+launchctl kickstart -k gui/$(id -u)/com.tanguc.ay-logbook-writer
+# watch its log
+tail -f ~/Library/Logs/ay-gateway/archive-writer.log
+```
+
+## Exit codes of ay
+
+For scripts. Once Claude Code runs, you get its own code.
+
+| Code | Meaning |
+|---|---|
+| 0 | Fine |
+| 1 | Something failed, or `ay doctor` found a problem |
+| 2 | Wrong command, name or settings file |
+| 10 | `ay upgrade --check` found a newer version |
+| 130 | You left at a question |
+
+Every detail is in [commands.md on GitHub](https://github.com/tanguc/ay/blob/main/docs/commands.md).

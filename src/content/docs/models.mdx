@@ -1,0 +1,105 @@
+---
+title: Choose your models
+description: Which model answers, and a command for each family.
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Office from '../../components/Office.astro';
+import Flow from '../../components/Flow.astro';
+
+Claude Code has four places for a model. You choose which model of your account sits in each one.
+
+```sh
+ay models claude-work
+```
+
+```text
+Which models should ay-claude-work use?
+  Hardest (fable)    none                  optional
+  Strong (opus)      Default (Opus 5.6)    hard problems
+  Everyday (sonnet)  Default (Sonnet 5.6)  most work
+  Fast (haiku)       Default (Haiku 5.5)   small tasks, background work
+
+  Starts on          Default (Opus 5.6)    strong
+
+> Use these
+```
+
+Move with Up and Down, and press Enter to change a row. `/model` in a session then shows these models. **Default** moves to new versions, any other choice stays.
+
+## Without the questions
+
+```sh
+ay models claude-work --opus claude-opus-5-5   # another model for Strong
+ay models claude-work --opus default           # back to the default
+ay models claude-work --fable none             # leave Hardest empty
+ay models claude-work --main sonnet            # start on Everyday
+```
+
+The flags are the names in brackets: `--fable`, `--opus`, `--sonnet`, `--haiku`. For a model you don't have, `ay` shows the list you can choose from. Open sessions keep their models.
+
+## One account, a command for each family
+
+Copilot has models of several makers. When you sign in, `ay` makes a command for each family with three models or more.
+
+<Flow
+  title="A Copilot account comes in, three commands come out"
+  columns={[
+    [{ id: 'acc', logo: 'copilot', name: 'Copilot', note: 'account work' }],
+    [
+      { id: 'claude', logo: 'anthropic', name: 'Claude', note: 'no command yet' },
+      { id: 'gpt', logo: 'openai', name: 'GPT', note: 'no command yet' },
+      { id: 'gemini', logo: 'app', name: 'Gemini', note: 'no command yet' },
+    ],
+    [{ id: 'cc', logo: 'claude', term: 'Claude Code', lines: [] }],
+  ]}
+  wires={['acc>claude', 'acc>gpt', 'acc>gemini', 'gpt>cc']}
+  steps={[
+    { say: 'You sign in to **Copilot**. `ay` sorts its models by family.', do: [{ set: { acc: { tone: 'on' } } }, { go: ['acc>claude', 'acc>gpt', 'acc>gemini'] }] },
+    { say: 'Each family gets a command of its own.', do: [{ set: { claude: { note: 'ay-copilot-work-claude' } } }, { set: { gpt: { note: 'ay-copilot-work-gpt' } } }, { set: { gemini: { note: 'ay-copilot-work-gemini' } } }] },
+    { say: 'Start one, and `/model` shows the models of that family.', do: [{ type: ['cc', '$ ay-copilot-work-gpt'] }, { set: { gpt: { tone: 'on' } } }, { go: 'acc>gpt>cc' }, { type: ['cc', '❯ /model'] }, { type: ['cc', 'GPT-6.2 Sol (work)'] }, { type: ['cc', 'GPT-6.2 Astra (work)'] }, { type: ['cc', 'GPT-6.1 Terra (work)'] }, { type: ['cc', 'GPT-6 Luna (work)'] }] },
+  ]}
+/>
+
+`ay-copilot-work` stays, with models of its own. Did you add the account before these commands existed? Run `ay login copilot-work` once more.
+
+```sh
+ay models copilot-work-gpt                         # its models, and those without a row
+ay models copilot-work-gpt --name gpt              # rename it to ay-gpt
+ay models copilot-work-gpt --extra gpt-5.3-codex   # one more row in /model
+ay-copilot-work-gpt --model copilot/gpt-6-sol      # start on any model once
+```
+
+## What `ay` alone starts
+
+```sh
+ay default                    # show it
+ay default copilot-work-gpt   # change it
+```
+
+## How long it thinks
+
+`ay` starts Claude accounts with effort `high`, unless you chose a level yourself.
+
+```sh
+/effort                          # in a session
+ay-claude-work --effort medium   # for one start
+```
+
+## The account is full: use another model
+
+A key can go on with another model when none of its accounts can answer. This is off until you turn it on.
+
+<Steps>
+
+1. Open the key in <Office to="/keys">Keys</Office>.
+2. On the card **Who answers**, click **Change**.
+3. With several accounts, choose how they take turns. **As the gateway does** can't use another model.
+4. Turn on **Go on with another model** and pick one.
+5. Click **Save**.
+
+</Steps>
+
+To go on with the same model on a second account, see [Work is full, Personal goes on](/docs/two-accounts/).
+
+`ay catalog` lists the model families `ay` knows. Families of your own are in [accounts.md](https://github.com/tanguc/ay/blob/main/docs/accounts.md#families-of-your-own).

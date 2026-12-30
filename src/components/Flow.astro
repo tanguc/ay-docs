@@ -1,0 +1,55 @@
+---
+// an animated drawing: boxes and terminals joined by cables, told in steps. see src/components/README.md
+import { logos, type Logo } from '../lib/logos';
+import { empty, finished, plan, type Look, type Step } from '../lib/timeline';
+
+type Node = Look & { id: string; logo?: Logo; mono?: boolean; term?: string; lines?: string[] };
+interface Props { title: string; columns: Node[][]; wires?: string[]; steps: Step[]; caption?: string }
+const { title, columns, wires = [], steps, caption } = Astro.props;
+
+const nodes = columns.flat(), ids = new Set(nodes.map(n => n.id));
+for (const w of wires) for (const id of w.split('>')) if (!ids.has(id)) throw new Error(`figure "${title}": cable ${w} has no box ${id}`);
+for (const s of steps) for (const a of s.do ?? []) for (const id of 'set' in a ? Object.keys(a.set) : 'type' in a ? [a.type[0]] : 'clear' in a ? [a.clear] : []) if (!ids.has(id)) throw new Error(`figure "${title}": no box ${id}`);
+// throws on a path without a cable, and gives the finished picture for a page without scripts
+let last = empty(Object.fromEntries(nodes.map(({ id, tone, name, note, left }) => [id, { tone, name, note, left }])), Object.fromEntries(nodes.filter(n => n.term !== undefined).map(n => [n.id, n.lines ?? []])));
+const first = last;
+steps.forEach((s, i) => { last = finished(last, plan(s, wires, i === steps.length - 1)); });
+const meters = new Set(nodes.filter(n => n.left !== undefined).map(n => n.id));
+const bold = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '<code>$1</code>');
+---
+<ay-flow class="flow not-content" data-story={JSON.stringify({ start: first, steps, wires })}>
+  <figure>
+    <div class="flow-title">{title}</div>
+    <div class="flow-stage" style={`--cols:${columns.map(c => (c.some(n => n.term !== undefined) ? 'minmax(0,1.7fr)' : 'minmax(0,1fr)')).join(' ')}`} aria-hidden="true">
+      <svg class="flow-wires"></svg>
+      {columns.map(col => (
+        <div class="flow-col">
+          {col.map(n => {
+            const now = last.looks[n.id];
+            return n.term !== undefined ? (
+              <div class="flow-term" data-id={n.id} data-tone={now.tone}>
+                <div class="flow-bar">{n.logo && <svg viewBox={logos[n.logo].box} fill={n.logo === 'claude' ? '#d97757' : 'currentColor'} set:html={logos[n.logo].body} />}<span>{n.term}</span></div>
+                <div class="flow-lines">{last.lines[n.id].map(l => <p>{l}</p>)}</div>
+              </div>
+            ) : (
+              <div class:list={['flow-box', { mono: n.mono }]} data-id={n.id} data-tone={now.tone}>
+                {n.logo && <svg viewBox={logos[n.logo].box} fill="currentColor" set:html={logos[n.logo].body} />}
+                <div><b>{now.name}</b><small>{now.note}</small>{meters.has(n.id) && <span class="flow-left"><i style={`width:${now.left}%`} /></span>}</div>
+              </div>
+            );
+          })}
+        </div>
+      ))}
+    </div>
+    <div class="flow-says" aria-hidden="true">{steps.map((s, i) => <p class:list={{ now: i === steps.length - 1 }} set:html={bold(s.say)} />)}</div>
+    <ol class="sr-only">{steps.map(s => <li set:html={bold(s.say)} />)}</ol>
+    <div class="flow-player" hidden>
+      <button type="button" class="flow-play" aria-label="Pause"></button>
+      <button type="button" class="flow-move">Animate</button>
+      <div class="flow-rail">{steps.map((_, i) => <button type="button" aria-label={`Step ${i + 1} of ${steps.length}`}><i /></button>)}</div>
+      <div class="flow-speed" role="group" aria-label="Speed"><button type="button" aria-label="Slower">&minus;</button><output>×1</output><button type="button" aria-label="Faster">+</button></div>
+    </div>
+    {caption && <figcaption set:html={bold(caption)} />}
+  </figure>
+</ay-flow>
+<script>import '../scripts/flow';</script>

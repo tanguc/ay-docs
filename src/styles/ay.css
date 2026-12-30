@@ -31,8 +31,8 @@
   --sl-content-width: 46rem;
 }
 h1, h2, h3, .ay-title { letter-spacing: -0.02em }
-.content-panel h1 { font-size: clamp(2.4rem, 5vw, 3.6rem); font-weight: 800; line-height: 1; letter-spacing: -0.03em; text-wrap: balance }
-.sl-markdown-content h2 { font-weight: 800; margin-top: 2.2em }
+.content-panel h1 { font-size: clamp(2rem, 4vw, 2.8rem); font-weight: 800; line-height: 1; letter-spacing: -0.03em; text-wrap: balance }
+.sl-markdown-content h2 { font-weight: 800; margin-top: 2.2em; font-size: clamp(1.5rem, 3vw, 2rem); text-wrap: balance }
 .sl-markdown-content h3 { font-weight: 700 }
 a:focus-visible, button:focus-visible { outline: 3px solid #ffc2b0; outline-offset: 3px }
 .ay-title { display: inline-flex; align-items: center; gap: 0.7rem; min-width: 0 }
@@ -71,3 +71,103 @@ a.office::after { content: '\2197'; margin-left: 0.15em; font-size: 0.85em; text
 .starlight-aside--danger { --sl-color-asides-text-accent: #ff8a6b; --sl-color-asides-border: #ff6a45; background: #3b160c }
 .starlight-aside { border-radius: 14px; border-inline-start-width: 6px }
 .sl-markdown-content img { border: 2px solid #4d3e37 }
+/* animated figures, src/components/Flow.astro */
+.flow { display: block; container-type: inline-size; margin-block: 1.6rem 2rem !important }
+.flow figure { margin: 0; padding: clamp(14px, 3cqw, 26px); background: #211815; border-radius: 18px; box-shadow: 0 8px 0 #0b0706 }
+.flow * { box-sizing: border-box; margin: 0 }
+.flow-title { font-size: 1.3rem; font-weight: 800; line-height: 1.2; letter-spacing: -.02em; color: #f7efeb; text-wrap: balance }
+.flow-stage { position: relative; display: grid; grid-template-columns: var(--cols); align-items: center; gap: clamp(44px, 9cqw, 84px); margin: 1.2rem 0 1.1rem }
+.flow-col { display: grid; gap: 14px; min-width: 0 }
+.flow-wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke-linecap: round }
+.flow-wires .base { stroke: #4d3e37; stroke-width: 6 }
+.flow-wires .lit { stroke: #ff6a45; stroke-width: 6; opacity: 0; transition: opacity .15s }
+.flow-wires .lit.on { opacity: 1 }
+.flow-wires .lit.warn { stroke: #f3bb62; opacity: 1 }
+.flow-wires .glow { stroke: #ffc2b0; stroke-width: 9; visibility: hidden }
+.flow-wires .core { stroke: #fff; stroke-width: 4; visibility: hidden }
+.flow-wires .warn.glow { stroke: #f3bb62 }
+.flow-box, .flow-term { position: relative; z-index: 1; min-width: 0; background: #120d0b; border: 2px solid #4d3e37; border-radius: 14px; color: #f7efeb; transition: border-color .2s, opacity .2s, background-color .2s; box-shadow: 0 0 0 calc((1 - var(--hit, 0)) * 10px) rgb(255 106 69 / calc(var(--hit, 0) * .8)) }
+.flow-box { display: flex; align-items: center; gap: 12px; padding: 12px 14px }
+.flow-box > svg { flex: none; width: 26px; height: 26px; color: #c7b8b1; transition: color .2s }
+.flow-box > div { min-width: 0; flex: 1 }
+.flow-box b { display: block; font-size: 1.05rem; line-height: 1.2; font-stretch: 90%; overflow-wrap: anywhere }
+.flow-box.mono b { font: 600 .84rem/1.35 'JetBrains Mono', Menlo, monospace }
+.flow-box small { display: block; margin-top: 3px; font-size: .86rem; line-height: 1.3; color: #c7b8b1 }
+.flow-box small:empty { display: none }
+.flow-left { display: block; height: 8px; margin-top: 9px; border-radius: 4px; background: #4a352c; overflow: hidden }
+.flow-left i { display: block; height: 100%; border-radius: 4px; background: #f7efeb; transition: width .4s ease-out, background-color .2s }
+.flow-left .mid { background: #f3bb62 }
+.flow-left .low { background: #ff6a45 }
+.flow [data-tone='on'] { border-color: #ff6a45; background: #24130d }
+.flow [data-tone='on'] > svg { color: #ff8a6b }
+.flow [data-tone='warn'] { border-color: #f3bb62 }
+.flow [data-tone='warn'] small { color: #f3bb62 }
+.flow [data-tone='off'] { opacity: .4 }
+.flow-term { background: #0c0908; padding: 12px 14px 14px; font: 400 .82rem/1.6 'JetBrains Mono', Menlo, monospace; overflow-wrap: anywhere }
+.flow .flow-term[data-tone='on'] { background: #0c0908 }
+.flow-bar { display: flex; align-items: center; gap: 9px; margin-bottom: 8px; color: #b9afa9 }
+.flow-bar svg { flex: none; width: 24px; height: 17px }
+.flow-lines { display: grid; gap: 4px; align-content: start }
+.flow-lines p { color: #d9cdc6; white-space: pre-wrap }
+.flow-lines p:empty { min-height: 1.6em }
+.flow-lines .cmd { color: #fff }
+.flow-lines .cmd::before { content: '$ '; color: #ff8a6b }
+.flow-lines .cmd[data-ask]::before { content: '❯ ' }
+.flow-lines .ok { color: #7bc77e }
+.flow-lines .bad { color: #f3bb62 }
+.flow-says { display: grid; margin-bottom: 1rem }
+.flow-says p { grid-area: 1 / 1; max-width: 58ch; font-size: 1.05rem; line-height: 1.45; color: #e6d3c9; visibility: hidden; text-wrap: pretty }
+.flow-says .now { visibility: visible }
+.flow-says b, .flow figcaption b { color: #ff8a6b }
+.flow-says code, .flow figcaption code { font-family: 'JetBrains Mono', Menlo, monospace; font-size: .88em; color: #f7efeb }
+.flow-player { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px }
+.flow-player[hidden] { display: none }
+.flow button { font: 700 .95rem/1 Archivo, Arial, sans-serif; color: #f7efeb; border: 0; background: none; cursor: pointer }
+.flow button:focus-visible { outline: 3px solid #ffc2b0; outline-offset: 2px; border-radius: 8px }
+.flow .flow-play { position: relative; width: 40px; height: 40px; border-radius: 50%; background: #ff6a45 }
+.flow .flow-play:hover { background: #ff8262 }
+.flow-play::before { content: ''; position: absolute; inset: 0; margin: auto; width: 12px; height: 14px; background: #17120f; clip-path: polygon(0 0, 35% 0, 35% 100%, 0 100%, 0 0, 65% 0, 100% 0, 100% 100%, 65% 100%, 65% 0) }
+.flow-play.paused::before { left: 3px; clip-path: polygon(0 0, 100% 50%, 0 100%) }
+.flow .flow-move { display: none; min-height: 40px; padding: 0 16px; border-radius: 10px; background: #ff6a45; color: #17120f }
+.flow-rail { display: flex; gap: 6px }
+.flow-rail button { flex: 1; padding: 18px 0 }
+.flow-rail button::before { content: none }
+.flow-rail button { background: linear-gradient(#4d3e37, #4d3e37) center / 100% 5px no-repeat }
+.flow-rail button:hover { background-image: linear-gradient(#7d675d, #7d675d) }
+.flow-rail i { display: block; height: 5px; background: #f7efeb; transform: scaleX(0); transform-origin: left }
+.flow-speed { display: flex; align-items: center; color: #c7b8b1; font-size: .92rem; font-variant-numeric: tabular-nums }
+.flow-speed output { min-width: 2.4rem; text-align: center }
+.flow-speed button { width: 36px; height: 40px; font-size: 1.15rem }
+.flow-speed button:hover { color: #ff8a6b }
+.flow.calm :is(.flow-play, .flow-speed) { display: none }
+.flow.calm .flow-move { display: block }
+.flow.calm * { transition: none !important }
+.flow figcaption { margin-top: .9rem; color: #c7b8b1; font-size: .95rem }
+@container (max-width: 660px) {
+  .flow-stage { grid-template-columns: minmax(0, 1fr); gap: 46px }
+  .flow-col { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px }
+  .flow-col:has(> :only-child) { justify-items: center }
+  .flow-col > .flow-box:only-child { min-width: 60% }
+  .flow-col > .flow-term { width: 100% }
+  .flow-col:not(:has(> :only-child)) .flow-box { flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px }
+  .flow-col:not(:has(> :only-child)) .flow-box > div { width: 100% }
+  .flow-box b { font-size: .98rem }
+  .flow-box.mono b { font-size: .74rem }
+  .flow-box small { font-size: .8rem }
+  .flow-term { font-size: .76rem }
+}
+/* tables as on the blog: one frame, quiet lines, the first column stands out */
+.sl-markdown-content table:not(.x) { display: table; width: 100%; border-collapse: separate; border-spacing: 0; border: 2px solid #4d3e37; border-radius: 14px; overflow: hidden; background: #120d0b }
+.sl-markdown-content table:not(.x) :is(th, td) { padding: .75rem 1rem; border: 0; border-top: 1px solid #33261f; vertical-align: top; overflow-wrap: break-word }
+.sl-markdown-content table:not(.x) thead th { border-top: 0; background: #211815; color: #c7b8b1; font-weight: 600 }
+.sl-markdown-content table:not(.x) td:first-child { color: #f7efeb }
+.sl-markdown-content table:not(.x) tbody tr:hover td { background: #1c1411 }
+.sl-markdown-content table:not(.x) td:first-child code { background: none; padding: 0; color: #ff8a6b; font-weight: 600 }
+@media (max-width: 600px) {
+  /* a row becomes a block: the name, and what it does below */
+  .sl-markdown-content table:not(.x) :is(tbody, tr, td) { display: block; margin: 0 }
+  .sl-markdown-content table:not(.x) thead { display: none }
+  .sl-markdown-content table:not(.x) td { padding: 0 .9rem .7rem; border: 0 }
+  .sl-markdown-content table:not(.x) td:first-child { padding-top: .8rem; padding-bottom: .2rem; border-top: 1px solid #33261f; font-weight: 600 }
+  .sl-markdown-content table:not(.x) tr:first-child td:first-child { border-top: 0 }
+}

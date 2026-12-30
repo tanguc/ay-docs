@@ -1,0 +1,116 @@
+---
+title: People and passwords
+description: Invite somebody, choose what they can do, take it back.
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+import Office from '../../components/Office.astro';
+import Flow from '../../components/Flow.astro';
+
+Several people can use one gateway. Each has a password, and a command for every key you give them.
+
+<Flow
+  title="Ada gets a command from you"
+  columns={[
+    [{ id: 'you', logo: 'person', name: 'You', note: 'owner' }],
+    [{ id: 'gw', logo: 'server', name: 'Gateway', note: 'people and keys' }],
+    [{ id: 'ada', logo: 'person', name: 'Ada', note: 'no access' }, { id: 'mac', logo: 'computer', term: "Ada's Mac", lines: [] }],
+  ]}
+  wires={['you>gw', 'gw>ada', 'gw>mac']}
+  steps={[
+    { say: 'You invite **Ada** and send her the link.', do: [{ go: 'you>gw>ada' }, { set: { ada: { tone: 'warn', note: 'invited' } } }] },
+    { say: 'Ada opens the link and chooses her own password. Nobody else sees it.', do: [{ go: 'ada>gw' }, { set: { ada: { tone: 'on', note: 'signed in' } } }] },
+    { say: 'She connects her Mac, and says yes to the code in the back office.', do: [{ type: ['mac', '$ ay connect ay.example.com'] }, { go: 'mac>gw>mac' }, { type: ['mac', 'KTPW-RHXM'] }, { go: 'ada>gw>mac' }, { type: ['mac', '✓ Connected as Ada.'] }] },
+    { say: 'You add Ada to the key `team`. Its command comes to her Mac by itself.', do: [{ go: 'you>gw' }, { set: { gw: { tone: 'on', note: 'team: Ada' } } }, { go: 'gw>mac' }, { type: ['mac', '✓ new: ay-team'] }] },
+  ]}
+/>
+
+## Make yourself the owner
+
+<Steps>
+
+1. On the computer with the gateway, copy the admin key (its master password):
+
+   ```sh
+   pbcopy < ~/.config/ay/main.management-key
+   ```
+
+2. Open <Office to="/">the back office</Office>. Paste the key and click **Next**.
+3. Choose a user name and a password of at least 12 characters. Click **Save and start** and paste the key again.
+
+</Steps>
+
+## Invite Ada
+
+Her computer can open the link only if your gateway has an [https address](/docs/remote/).
+
+<Steps>
+
+1. Open <Office to="/access?invite">Invite a person</Office> and type `Ada`, her user name.
+2. Choose her role, and how long the link is good.
+3. Type your password, click **Make the link**, then **Copy link**. Send it. It works once.
+
+</Steps>
+
+## What each role may do
+
+| Role | What they may do |
+|---|---|
+| **Owner** | Everything, also people and gateway settings |
+| **Admin** | Keys, accounts, routing, usage, logs, text of failed requests, history, Ask AI |
+| **Key manager** | Make, change and revoke keys for the accounts you choose, and use Ask AI |
+| **Viewer** | Look at usage and logs, without the text of requests |
+
+For a role of your own, open <Office to="/access?tab=roles">Roles</Office>, select the closest one and click **New role**. Tick its rights, then **Save**.
+
+## Give Ada a key
+
+<Steps>
+
+1. Open the key in <Office to="/keys">Keys</Office>. On the card **Who uses it**, click **Add**.
+2. Tick Ada, type your password and click **Add**.
+3. Ada [connects her computer](/docs/another-computer/#on-the-other-mac) once. The key `team` becomes `ay-team` there.
+
+</Steps>
+
+## Passwords, devices and computers
+
+Open <Office to="/access/me">your own name</Office>, or somebody else's in <Office to="/access">Access</Office>.
+
+| You want to | Do this |
+|---|---|
+| Send Ada another invite | **New link**, next to her name. The old link stops. |
+| Change your password | **Change**, next to your user name. Your other devices are signed out. |
+| Help Ada, who forgot hers | **Send a new link**. Her computers have to connect again. |
+| Get in without your own password | On the gateway's computer, sign in with **Admin key**. Open your name, **Send a new link**. |
+| Sign out a phone | **Sign out**, under **Signed in on** |
+| Take a computer away | **Take away**, under **Computers**. [Renew its keys](/docs/another-computer/#a-computer-is-lost) too. |
+| Sign in after 5 wrong passwords | Wait 30 minutes |
+| Keep Ada out for a while | **Switch off**. Her keys go on working. |
+| See who changed what | <Office to="/history">History</Office>, **People**: sign-ins, invites, roles, computers |
+
+## What asks for your password again
+
+| What you do | Your password |
+|---|---|
+| Invite or remove somebody, change a role, make a link | Every time |
+| Give somebody a key, renew or revoke one | Every time |
+| Sign in to an account or remove it | Every time |
+| Connect a computer | Every time |
+| Take your own computer away | Not asked |
+| Look at a page, change the note of a key | Not asked |
+
+## Remove Ada
+
+<Steps>
+
+1. Open her name in <Office to="/access">Access</Office> and click **Remove from back office**. Confirm with **Remove**.
+2. Tick the keys that should stop and click **Revoke**.
+
+</Steps>
+
+<Aside type="caution" title="Her keys work until you stop them">
+Does somebody else use the same key? [Renew it](/docs/keys/) instead. Their computers get the new one by themselves.
+</Aside>
+
+Next: [connect a computer](/docs/another-computer/). All rules: [admin-people.md](https://github.com/tanguc/ay-gateway/blob/main/docs/admin-people.md).

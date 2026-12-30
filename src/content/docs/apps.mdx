@@ -1,0 +1,273 @@
+---
+title: Use it in your own app
+description: Two lines of code for the OpenAI, Anthropic and Gemini libraries.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import Office from '../../components/Office.astro';
+import Flow from '../../components/Flow.astro';
+
+Your code can use your accounts through the gateway. Change two things: the address and the key.
+
+| Your app uses | On this Mac | On a server |
+|---|---|---|
+| OpenAI format | `http://127.0.0.1:8317/v1` | `https://ay.example.com/v1` |
+| Anthropic format | `http://127.0.0.1:8317` | `https://ay.example.com` |
+| Gemini format | `http://127.0.0.1:8317` | `https://ay.example.com` |
+
+[Make a key](/docs/keys/) for the app and put it into `AY_KEY`:
+
+```sh
+export AY_KEY="<the key>"
+```
+
+<Flow
+  title="The model name decides who answers"
+  columns={[
+    [{ id: 'app', logo: 'app', term: 'Your app, OpenAI format', lines: [] }],
+    [{ id: 'gw', logo: 'key', name: 'Gateway', note: 'one address, one key' }],
+    [{ id: 'gpt', logo: 'openai', name: 'Work', note: 'ChatGPT' }, { id: 'claude', logo: 'anthropic', name: 'Work', note: 'Claude' }],
+  ]}
+  wires={['app>gw', 'gw>gpt', 'gw>claude']}
+  steps={[
+    { say: 'Your app asks for a GPT model. Your **ChatGPT** account answers.', do: [{ type: ['app', '❯ model="gpt-6-luna"'] }, { go: 'app>gw>gpt' }, { set: { gpt: { tone: 'on' } } }, { go: 'gpt>gw>app' }, { type: ['app', '✓ Hello from GPT'] }] },
+    { say: 'Same code, another model name. Now **Claude** answers, and the gateway translates.', do: [{ set: { gpt: { tone: '' } } }, { type: ['app', '❯ model="claude-opus-5-6"'] }, { go: 'app>gw' }, { set: { gw: { note: 'translates' } } }, { go: 'gw>claude' }, { set: { claude: { tone: 'on' } } }, { go: 'claude>gw>app' }, { type: ['app', '✓ Hello from Claude'] }] },
+  ]}
+/>
+
+## Which models can it use?
+
+Ask with the key. Only names from this list work:
+
+```sh
+curl -s http://127.0.0.1:8317/v1/models -H "Authorization: Bearer $AY_KEY"
+```
+
+## OpenAI format
+
+<Tabs syncKey="code">
+<TabItem label="Python">
+
+```python
+import os
+from openai import OpenAI
+
+client = OpenAI(base_url="http://127.0.0.1:8317/v1", api_key=os.environ["AY_KEY"])
+
+answer = client.chat.completions.create(
+    model="gpt-6-luna",
+    messages=[{"role": "user", "content": "Say hello"}],
+)
+print(answer.choices[0].message.content)
+```
+
+</TabItem>
+<TabItem label="TypeScript">
+
+```ts
+import OpenAI from 'openai';
+
+const client = new OpenAI({ baseURL: 'http://127.0.0.1:8317/v1', apiKey: process.env.AY_KEY });
+
+const answer = await client.chat.completions.create({
+  model: 'gpt-6-luna',
+  messages: [{ role: 'user', content: 'Say hello' }],
+});
+console.log(answer.choices[0].message.content);
+```
+
+</TabItem>
+<TabItem label="curl">
+
+```sh
+curl http://127.0.0.1:8317/v1/chat/completions \
+  -H "Authorization: Bearer $AY_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model": "gpt-6-luna", "messages": [{"role": "user", "content": "Say hello"}]}'
+```
+
+</TabItem>
+</Tabs>
+
+The newer `/v1/responses` works too: `client.responses.create(...)`.
+
+## Anthropic format
+
+<Tabs syncKey="code">
+<TabItem label="Python">
+
+```python
+import os
+from anthropic import Anthropic
+
+client = Anthropic(base_url="http://127.0.0.1:8317", api_key=os.environ["AY_KEY"])
+
+answer = client.messages.create(
+    model="claude-opus-5-6",
+    max_tokens=1024,
+    messages=[{"role": "user", "content": "Say hello"}],
+)
+for part in answer.content:
+    if part.type == "text":
+        print(part.text)
+```
+
+</TabItem>
+<TabItem label="TypeScript">
+
+```ts
+import Anthropic from '@anthropic-ai/sdk';
+
+const client = new Anthropic({ baseURL: 'http://127.0.0.1:8317', apiKey: process.env.AY_KEY });
+
+const answer = await client.messages.create({
+  model: 'claude-opus-5-6',
+  max_tokens: 1024,
+  messages: [{ role: 'user', content: 'Say hello' }],
+});
+for (const part of answer.content) if (part.type === 'text') console.log(part.text);
+```
+
+</TabItem>
+<TabItem label="curl">
+
+```sh
+curl http://127.0.0.1:8317/v1/messages \
+  -H "x-api-key: $AY_KEY" \
+  -H "anthropic-version: 2023-06-01" \
+  -H "Content-Type: application/json" \
+  -d '{"model": "claude-opus-5-6", "max_tokens": 1024, "messages": [{"role": "user", "content": "Say hello"}]}'
+```
+
+</TabItem>
+</Tabs>
+
+## Gemini format
+
+<Tabs syncKey="code">
+<TabItem label="Python">
+
+```python
+import os
+from google import genai
+
+client = genai.Client(
+    api_key=os.environ["AY_KEY"],
+    http_options={"base_url": "http://127.0.0.1:8317", "api_version": "v1beta"},
+)
+answer = client.models.generate_content(model="gemini-3-flash", contents="Say hello")
+print(answer.text)
+```
+
+</TabItem>
+<TabItem label="TypeScript">
+
+```ts
+import { GoogleGenAI } from '@google/genai';
+
+const client = new GoogleGenAI({
+  apiKey: process.env.AY_KEY,
+  httpOptions: { baseUrl: 'http://127.0.0.1:8317', apiVersion: 'v1beta' },
+});
+const answer = await client.models.generateContent({ model: 'gemini-3-flash', contents: 'Say hello' });
+console.log(answer.text);
+```
+
+</TabItem>
+<TabItem label="curl">
+
+```sh
+curl http://127.0.0.1:8317/v1beta/models/gemini-3-flash:generateContent \
+  -H "x-goog-api-key: $AY_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"contents": [{"role": "user", "parts": [{"text": "Say hello"}]}]}'
+```
+
+</TabItem>
+</Tabs>
+
+The TypeScript library needs `apiVersion`: the gateway answers this format only under `/v1beta`.
+
+## No change in the code
+
+The libraries also read the address and the key from the environment:
+
+```sh
+export OPENAI_BASE_URL="http://127.0.0.1:8317/v1" OPENAI_API_KEY="$AY_KEY"
+export ANTHROPIC_BASE_URL="http://127.0.0.1:8317" ANTHROPIC_API_KEY="$AY_KEY"
+```
+
+## Tools with a base URL and a key
+
+Without `ay`, for example on a server or in a script:
+
+<Tabs>
+<TabItem label="Claude Code">
+
+```sh
+export ANTHROPIC_BASE_URL=http://127.0.0.1:8317
+export ANTHROPIC_AUTH_TOKEN="$AY_KEY"
+claude
+```
+
+If the key has no Claude account, add `--model gpt-6-luna`, or another name from the list.
+
+</TabItem>
+<TabItem label="Codex">
+
+In `~/.codex/config.toml`, the first two lines at the top of the file:
+
+```toml
+model_provider = "ay"
+model = "gpt-6-luna"
+
+[model_providers.ay]
+name = "ay"
+base_url = "http://127.0.0.1:8317/v1"
+env_key = "AY_KEY"
+wire_api = "responses"
+```
+
+</TabItem>
+<TabItem label="Cursor">
+
+In the settings of Cursor, under **Models**:
+
+| Field | Value |
+|---|---|
+| **OpenAI API Key** | your key |
+| **Override OpenAI Base URL** | `https://ay.example.com/v1` |
+
+Cursor sends requests through its own servers, so `127.0.0.1` can't work.
+
+</TabItem>
+<TabItem label="Others">
+
+| Field | Value |
+|---|---|
+| Provider | OpenAI compatible |
+| Base URL | `http://127.0.0.1:8317/v1` |
+| API key | your key |
+
+</TabItem>
+</Tabs>
+
+## When it says no
+
+| Status | Message | What to do |
+|---|---|---|
+| 400 | `unknown provider for model ...` | No account of this key has the model. Take a name from the list |
+| 401 | `Missing API key` | The app sent no key |
+| 401 | `Invalid API key` | The key is wrong or was revoked |
+| 401 | `this client key has expired` | Give it a later date in <Office to="/keys">Keys</Office> |
+| 401 | `this client key was replaced by a new one and has ended` | Put the new key into the app |
+| 403 | `this client key is paused` | Click **Start again** on the key |
+| 403 | `this client key cannot use the requested model` | Allow the model on the key |
+| 429 | `this client key has used its 5000000 tokens for today` | Wait until 00:00, or raise the limit |
+| 429 | `this client key can make 60 requests per minute` | Wait as many seconds as the header `Retry-After` says |
+| 429 | `You've hit your 5-hour limit · resets in 2h 10m` | All accounts of the key are full. Add [another account](/docs/two-accounts/) |
+| 429 | `All credentials for model ... are cooling down` | The same, in the OpenAI format |
+| 503 | `no auth available ...` | Look in <Office to="/accounts">Accounts</Office>: one is off or signed out |
+
+- [Give a key to an app or a person](/docs/keys/)
+- [All addresses of the gateway](https://github.com/tanguc/ay-gateway#apis-it-serves)

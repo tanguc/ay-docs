@@ -1,0 +1,137 @@
+---
+title: Settings of the gateway
+description: Port, routing, plugins, files, and the way back to earlier settings.
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+import Office from '../../components/Office.astro';
+
+Change what you can in the back office, on <Office to="/settings">Settings</Office> and <Office to="/routing">Routing</Office>. The rest is in one file:
+
+```sh
+open -e ~/.config/ay-gateway/config.yaml
+```
+
+A change works a moment after you save. Only four need a restart: `server.host`, `server.port`, `server.tls` and `server.trusted-proxies`. Click <Office to="/settings?restart">Restart</Office>, or type:
+
+```sh
+launchctl kickstart -k gui/$(id -u)/com.tanguc.ay-gateway
+```
+
+## An example
+
+```yaml
+config-version: 8
+server:
+  host: "127.0.0.1"            # only this Mac reaches it
+  port: 8317
+access:
+  api-keys:
+    - "the-key-the-installer-made"
+routing:
+  strategy: fill-first         # one account until it is full, then the next
+  session-affinity: true       # a conversation stays on its account
+  retry:
+    request-retry: 2           # try again twice
+    max-retry-interval: 30     # wait at most 30 seconds for that
+requests:
+  proxy-url: "socks5://127.0.0.1:1080"
+observability:
+  logs:
+    error-request-logs: true   # keep failed requests, with their text
+```
+
+Your file already has blocks such as `server:`. Add lines to them, because a block may be there only once.
+
+## In the back office
+
+| Button or switch | Name in the file | Default |
+|---|---|---|
+| **Which account goes first** | `routing.strategy` | `round-robin` (**In turn**) |
+| **Stay on one account** | `routing.session-affinity` | off |
+| **For how long** | `routing.session-affinity-ttl` | `1h` |
+| **Try again** | `routing.retry.request-retry` | `0` |
+| **Try at most** | `routing.retry.max-retry-credentials` | `0`, all accounts of the key |
+| **Wait at most** | `routing.retry.max-retry-interval` | `0`, it doesn't wait |
+| **Open to other devices** | `server.host`, `management.admin-page` | only this Mac |
+| **Failed requests** | `observability.logs.error-request-logs` | not kept |
+| **Messages of the gateway** | `observability.logs.logging-to-file` | off, they are in `gateway.out.log` |
+| **Read price lists every day** | `observability.usage.fetch-usage-prices` | off |
+| **Admin key** | `management.secret-key` | made by the installer |
+| **Ask AI** | `management.ask-ai` | off, see [Ask AI](/docs/ask-ai/) |
+
+The first six are on **Routing**, the others on **Settings**. Keys have [their own page](/docs/keys/), and so do [other devices](/docs/remote/).
+
+## Only in the file
+
+| Name | Default | What it does |
+|---|---|---|
+| `server.port` | `8317` | The port |
+| `requests.proxy-url` | none | Sends everything through an `http`, `https` or `socks5` proxy |
+| `server.remote-lookups` | `false` | Loads new model lists every 3 hours |
+| `observability.logs.request-log` | `false` | Keeps the text of every request and answer |
+| `observability.logs.debug` | `false` | More detail in the log |
+| `observability.usage.usage-prices` | none | Your own prices for models |
+| `management.confirm-changes` | `dangerous` | `always` asks for your password before every change |
+| `server.kv-store.disabled` | `false` | `true` keeps usage only until the next restart |
+| `server.discovery.enabled` | `false` | Shows the gateway to devices in your network |
+
+Every other name, with its explanation, is in [config.example.yaml](https://github.com/tanguc/ay-gateway/blob/main/config.example.yaml).
+
+## Another port
+
+<Steps>
+
+1. Set `server.port`, for example to `8400`.
+2. In `~/.config/ay/config.yaml`, change `url` of the gateway to `http://127.0.0.1:8400`.
+3. Restart the gateway with the command above.
+4. Set `http://localhost:8400` in the menu **Back office** at the top of this page.
+
+</Steps>
+
+## Plugins
+
+A plugin adds something to the gateway. See yours in <Office to="/settings#plugins">Settings, Plugins</Office>.
+
+| Plugin | Name in the file | What it does |
+|---|---|---|
+| ay-bulkhead | `account-scope` | Keeps each key to its accounts. `ay login` switches it on |
+| ay-logbook | `archive` | [Keeps every conversation](/docs/logbook/) |
+
+A plugin of your own is a file in `~/.local/share/ay-gateway/plugins/darwin/arm64/` (`amd64` on an Intel Mac). For `my-plugin.dylib`:
+
+```yaml
+plugins:
+  enabled: true
+  configs:
+    my-plugin:
+      enabled: true            # false switches it off
+```
+
+<Aside type="caution" title="Leave ay-bulkhead on">
+Without it, every key can use every account. That is why **Settings** has no switch for it.
+</Aside>
+
+## Go back to earlier settings
+
+In <Office to="/settings#earlier">Earlier settings</Office>, click **Look** next to a version, read what changes, then click **Go back**. The gateway keeps the last 10. Keys, people, the admin key and the address always stay as they are now.
+
+If the file has a mistake, the gateway goes on with the last good settings, but it can't restart. Find the line, or put the good settings back:
+
+```sh
+pbcopy < ~/.config/ay/main.management-key   # copies the admin key
+ay-gateway config check                     # paste the key when it asks
+ay-gateway config put-back
+```
+
+## Files it writes
+
+| Where | What |
+|---|---|
+| `~/.config/ay-gateway/config.yaml.history/` | The last 10 settings |
+| `~/.config/ay-gateway/config.yaml.new` | New settings of the installer, when you changed the file yourself |
+| `~/.ay-gateway/` | Sign-ins, people, usage and history. Keep it private |
+| `~/Library/Logs/ay-gateway/gateway.out.log` | The log |
+| `~/Library/Logs/ay-gateway/logs/` | Failed requests and log files, once you turn them on |
+
+For new versions, see [Update and remove](/docs/updates/). The settings of the commands are in [Settings of ay](/docs/settings/).

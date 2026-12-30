@@ -1,0 +1,151 @@
+---
+title: Keep every conversation
+description: An archive of all requests and answers, on your own disk.
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+import Office from '../../components/Office.astro';
+import Flow from '../../components/Flow.astro';
+
+ay-logbook keeps a copy of every request and answer that goes through your gateway. It is an extra part for the Mac, and off until you set it up.
+
+<Flow
+  title="Your message first, the copy beside it"
+  columns={[
+    [{ id: 'cc', logo: 'claude', term: 'Claude Code', lines: [] }],
+    [{ id: 'gw', logo: 'key', name: 'Gateway', note: 'with ay-logbook' }],
+    [{ id: 'work', logo: 'anthropic', name: 'Work', note: 'your account' }, { id: 'disk', logo: 'disk', name: 'Archive', note: 'on your disk' }],
+  ]}
+  wires={['cc>gw', 'gw>work', 'gw>disk']}
+  steps={[
+    { say: 'Your message goes to the account. A copy goes to the archive.', do: [{ type: ['cc', '❯ Why does the login fail?'] }, { go: 'cc>gw' }, { go: ['gw>work', 'gw>disk'] }, { set: { work: { tone: 'on' }, disk: { tone: 'on', note: '1 message' } } }] },
+    { say: 'The answer comes back to you, and a copy of it is kept too.', do: [{ go: ['work>gw>cc', 'gw>disk'] }, { set: { disk: { note: 'message and answer' } } }, { type: ['cc', '✓ The session has expired'] }] },
+    { say: 'The archive is full? You still get your answer. Only the copy is missing.', do: [{ set: { disk: { tone: 'warn', note: 'full, no new copies' } } }, { type: ['cc', '❯ Fix it'] }, { go: ['cc>gw>work', '!cc>gw>disk'] }, { go: 'work>gw>cc' }, { type: ['cc', '✓ Fixed'] }] },
+  ]}
+/>
+
+## What it keeps
+
+| What | |
+|---|---|
+| Prompts, code, files Claude read, answers | Kept as they are |
+| Tokens of each request, by account and model | Kept in a file of its own |
+| The keys and cookies sent along with a request | Not kept |
+| What doesn't go through the gateway, such as plain `claude` | Not kept |
+
+<Aside type="caution">
+A password you paste into a chat is in the archive too, as readable text.
+</Aside>
+
+## Turn it on
+
+You need more than 20 GB free on the internal disk.
+
+<Steps>
+
+1. Write its settings file. Paste all of this:
+
+   ```sh
+   DATA=~/.local/share/llm-archive
+   mkdir -p ~/.config/llm-archive && install -d -m 700 $DATA $DATA/queue $DATA/spill $DATA/usage
+   UUID=$(diskutil info -plist /System/Volumes/Data | plutil -extract VolumeUUID raw -)
+   curl -fsSL https://raw.githubusercontent.com/tanguc/ay-logbook/main/deploy/archive.local.example.yaml |
+     sed -e "s|<HOME>|$HOME|g" -e "s|REPLACE-WITH-VERIFIED-INTERNAL-UUID|$UUID|g" \
+     > ~/.config/llm-archive/archive.yaml
+   chmod 600 ~/.config/llm-archive/archive.yaml
+   ```
+
+2. Install it. This restarts the gateway:
+
+   ```sh
+   curl -fsSL https://ay.sergentanguc.com/download | bash -s -- \
+     --components gateway,bulkhead,logbook --adopt
+   ```
+
+3. Look in <Office to="/settings">Settings</Office>, under **Plugins**. `archive` is on.
+
+</Steps>
+
+If the installer says it kept your `config.yaml`, add this to `~/.config/ay-gateway/config.yaml` yourself, with your own folder:
+
+```yaml
+plugins:
+  configs:
+    archive:
+      enabled: true
+      settings_file: "/Users/ada/.config/llm-archive/archive.yaml"
+```
+
+## Look something up
+
+There is no search page. These commands search the files with `jq`, which is part of macOS 15.
+
+```sh
+cd ~/.local/share/llm-archive/queue
+
+# which requests had these words: time, model, number
+jq -r --arg find 'login page' 'select(.event_type=="request")
+  | select(.payload_b64 | @base64d | contains($find))
+  | [.observed_at, .model, .capture_id] | @tsv' *.archive
+
+# the answer Claude gave to one of them
+jq -rj --arg id 'NUMBER' 'select(.capture_id==$id and .event_type=="response")
+  | .payload_b64 // "" | @base64d' *.archive |
+  sed -n 's/^data: //p' | jq -rj '.delta.text? // empty'
+```
+
+## How big it gets
+
+It grows fast: each request holds the whole conversation so far. Nothing is deleted for you.
+
+| Limit | |
+|---|---|
+| Archive | 25 GB at most, then it stops keeping copies |
+| Waiting copies, when its writer is down | 5 GB at most |
+| Free space it leaves on the disk | 20 GB |
+
+```sh
+# how big it is
+du -sh ~/.local/share/llm-archive
+
+# delete what is older than 30 days
+find ~/.local/share/llm-archive/queue -name 'ready-*.archive' -mtime +30 -delete
+```
+
+Other sizes, or another disk: [all settings](https://github.com/tanguc/ay-logbook/blob/main/docs/configuration.md#archiveyaml).
+
+## Send it to another machine
+
+Skip the settings file and name the machine instead:
+
+```sh
+curl -fsSL https://ay.sergentanguc.com/download | bash -s -- \
+  --components gateway,bulkhead,logbook --logbook-receiver ada@SERVER-IP
+```
+
+| It needs | |
+|---|---|
+| A receiver there | Your own program. ay-logbook has only [its description](https://github.com/tanguc/ay-logbook/blob/main/docs/architecture.md#delivery) |
+| SSH | It has to work without a password |
+| A cable | On Wi-Fi the files wait |
+
+A file leaves your Mac only after the other machine confirms it.
+
+## Turn it off, or leave something out
+
+You can't leave out one key or project, but you can turn it off for a while. In `~/.config/ay-gateway/config.yaml`, change this line. It works at once.
+
+```yaml
+    archive:
+      enabled: false   # true turns it on again
+```
+
+The switch in <Office to="/settings">Settings</Office> turns it off too, but not on again.
+
+To delete what was kept, turn it off, wait a minute, then:
+
+```sh
+rm ~/.local/share/llm-archive/queue/*.archive
+```
+
+[Remove AyStack](/docs/updates/) leaves the archive on your disk.

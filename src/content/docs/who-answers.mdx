@@ -1,110 +1,115 @@
 ---
-title: See who answers, and why
-description: Find out which account serves a key right now.
+title: Who answers right now, and why?
+description: See which account answers for a key, and why the others don't.
 ---
 
-import { Steps, Aside, LinkCard } from '@astrojs/starlight/components';
+import { Steps } from '@astrojs/starlight/components';
 import Office from '../../components/Office.astro';
+import Flow from '../../components/Flow.astro';
 
-After this page, you can see which account answers for your key right now, and why the others don't.
+Open <Office to="/keys">Keys</Office> and click your key. The card **Who answers** says it in one sentence:
 
-## Why the config doesn't show it
+<Flow
+  title="The card says who answers, and why"
+  columns={[
+    [{ id: 'card', logo: 'browser', term: 'Who answers', lines: [] }],
+    [{ id: 'key', logo: 'key', name: 'claude-hybrid', note: 'One after the other' }],
+    [{ id: 'work', logo: 'anthropic', name: 'work', note: '3% of the week left' }, { id: 'home', logo: 'anthropic', name: 'personal', note: '88% of the week left' }, { id: 'spare', logo: 'anthropic', name: 'spare', note: 'Turned off', tone: 'off' }],
+  ]}
+  wires={['card>key', 'key>work', 'key>home', 'key>spare']}
+  steps={[
+    { say: '**work** is first and has room, so it answers.', do: [
+      { go: 'key>work' },
+      { set: { work: { tone: 'on' } } },
+      { type: ['card', 'work answers.'] },
+      { type: ['card', 'When it is at its limit,'] },
+      { type: ['card', 'personal goes on.'] },
+    ] },
+    { say: 'work reaches its **limit**. personal is next and answers.', do: [
+      { set: { work: { tone: 'warn', note: 'Limit reached' } } },
+      { go: '!key>work' },
+      { go: 'key>home' },
+      { set: { home: { tone: 'on' } } },
+      { clear: 'card' },
+      { type: ['card', 'Only personal answers,'] },
+      { type: ['card', 'because work is at'] },
+      { type: ['card', 'its limit and spare'] },
+      { type: ['card', 'is turned off.'] },
+    ] },
+    { say: 'personal is **signed out** by its provider. Now nobody is left.', do: [
+      { set: { home: { tone: 'warn', note: 'Signed out' } } },
+      { go: ['!key>work', '!key>home', '!key>spare'] },
+      { clear: 'card' },
+      { type: ['card', 'Nobody can answer now:'] },
+      { type: ['card', 'work is at its limit,'] },
+      { type: ['card', 'personal is signed out and'] },
+      { type: ['card', 'spare is turned off.'] },
+    ] },
+    { say: 'You **turn on** spare, and it answers.', do: [
+      { set: { spare: { tone: '', note: '100% of the week left' } } },
+      { go: 'key>spare' },
+      { set: { spare: { tone: 'on' } } },
+      { clear: 'card' },
+      { type: ['card', 'Only spare answers,'] },
+      { type: ['card', 'because work is at'] },
+      { type: ['card', 'its limit and personal'] },
+      { type: ['card', 'is signed out.'] },
+    ] },
+  ]}
+/>
 
-Your key has two accounts, and the first one is full. You open the config file of the gateway to see if the key uses the second one now. The file looks the same as before:
+## For one model
 
-```yaml
-access:
-  key-accounts:
-    - name: claude-hybrid
-      order: fill-first
-      accounts:
-        - {id: claude-work.json}
-        - {id: claude-personal.json}
-```
-
-That is correct. The config holds only the order: `work` first, then `personal`. The switch happens while the gateway runs, and it is not written to the file. The web page of the gateway, the back office, shows it in two places.
-
-## On the page of the key
-
-Open <Office to="/keys">Keys</Office>, then click the key. The card **Who answers** says it in one sentence. The back office can show an account by its email address; here we call them `work` and `personal`. On a normal day:
-
-> work answers. When it is at its limit, personal goes on.
-
-When the first account is full:
-
-> personal answers, because work is at its limit. When it is at its limit, requests are refused.
-
-Below it is a line for each account, with its place in the order, what is left of its limit, and when it resets.
-
-This card looks at the accounts, not at one model. If only one model gives you trouble, use the second place.
-
-## For one key and one model
+An account can work and still not have your model. This check looks at one model, and it sends nothing.
 
 <Steps>
 
 1. Open <Office to="/routing">Routing</Office> and find the card **Who answers?**
-2. Choose your **Key** and the **Model**.
-3. Read the big line, for example **personal answers**. Below it is the way of the request: the key, the account that answers, and each other account with its reason.
+2. Choose the **Key** and the **Model**.
+3. Read the big line. Below it is each account with its reason.
 
 </Steps>
 
-Nothing is sent, so it costs nothing. It shows what would happen right now.
-
-| Big line | Meaning |
+| Big line | It means |
 |---|---|
 | **personal answers** | This account gets the next request. |
-| **work or personal** | One of them gets it. They take turns. |
-| **Goes on with** a model | No account can serve this model, so the key uses another one. You chose that for the key. |
+| **work or personal** | They take turns, one of them gets it. |
+| **Goes on with** a model | No account can serve your model, so the key uses this one. |
 | **Refused** | Nobody answers. The last line says why. |
 
-<Aside type="note" title="A running conversation can be somewhere else">
-The answer is for a new conversation. If **Stay on one account** is on, a running one can [stay on the account it has](/docs/two-accounts/#what-happens-to-a-running-conversation). To see real requests, open <Office to="/usage?tab=live">Live</Office> on the page **Usage**. Each block is one request. Point at it to read its account.
-</Aside>
+It answers for a new conversation. A running one can [stay on its account](/docs/two-accounts/#a-running-conversation).
 
 ## Why an account does not answer
 
-The two places use slightly different words. An empty field means that this place does not show it.
+The key page and Routing use different words for some reasons. Both are here.
 
-| Routing says | The key page says | What to do |
+| You see | It means | Do this |
 |---|---|---|
-| Next, when work is at its limit | a place, such as 2 | Nothing. It waits for its turn. |
-| Next, lower rank | | Nothing. To let it go first, change its **Rank** in <Office to="/routing">Routing</Office>. |
-| Its limit is reached until 16:20 | Limit reached | Wait until then, or add another account to the key. |
-| Rests until 16:20 | Rests until 16:20 | Wait. A request failed there, so the gateway leaves it alone for a short time. |
-| Needs a sign-in | Signed out | Open it in <Office to="/accounts">Accounts</Office> and click **Sign in again**. |
-| Its sign-in has expired | | If it stays like this, click **Sign in again** there too. |
-| Plan ended | Plan ended | Renew the plan with the provider. The gateway tries again by itself. |
-| Switched off | Turned off | Open it in **Accounts** and click **Turn on**. |
-| Leaves (model) out | | Open it in **Accounts** and turn the model on under **Models**. |
-| Does not offer (model) | | Choose another model, or add an account that has it. |
-| Has share 0 | 0% | Give it a share: on the key page, click **Change**. |
-| No access | not in the list | The key may not use it. On the key page, click **Change** and tick it. |
-| Its provider does not run | | Open <Office to="/logs">Logs</Office>, then **What the gateway says**. |
-| | Gone from the gateway | It was removed. Click **Change** and take it out, or add the account again. |
+| **Limit reached**, **Its limit is reached** | The plan has nothing left until the reset. | Wait, or add an account to the key. |
+| **Rests** | The provider was busy or failed. | Wait a moment. |
+| **Signed out**, **Needs a sign-in** | The provider no longer accepts the sign-in. | Open it in <Office to="/accounts">Accounts</Office>, click **Sign in again**. |
+| **Its sign-in has expired** | The gateway renews it by itself. | Wait. If it changes to **Signed out**, sign in again. |
+| **Turned off**, **Switched off** | Somebody turned it off. | Open it in **Accounts**, click **Turn on**. |
+| **Plan ended** | The account has no paid plan now. | Renew the plan. The gateway tries again by itself. |
+| **Does not work**, **Can't answer right now** | Something else is wrong. | Open it in **Accounts**, click **Test**. |
+| **Next, when work is at its limit**, **After that** | It waits for its turn. | Nothing. |
+| **Next, lower rank** | Another account has a higher rank. | Nothing, or change **Rank** in **Routing**. |
+| **Does not offer** the model | The account never has it. | Choose another model or account. |
+| **Leaves** the model **out** | It is turned off for this account. | Open it in **Accounts**, turn it on under **Models**. |
+| **0%**, **Has share 0** | Its share is 0, so it gets nothing. | On the key page, click **Change**. |
+| **No access** | The key may not use it. | On the key page, click **Change** and tick it. |
+| **Gone from the gateway** | Somebody removed it. | Click **Change** and take it out. |
+| **Its provider does not run** | A part of the gateway is missing. | Open <Office to="/logs">Logs</Office>, **What the gateway says**. |
 
-If the big line is **Refused** and the accounts look fine, the key itself may be the reason: it can be paused, expired or at its own limit. Its page in **Keys** shows that.
+**Refused**, but the accounts look fine? Then the key is paused, expired or at its own limit. Its page in **Keys** says so.
 
-## What `ay key list` shows
+## Other places to look
 
-In the terminal, `ay key list` shows which accounts each key can use:
+| Question | Where |
+|---|---|
+| Who answered the last requests? | <Office to="/usage?tab=live">Live</Office> on the page **Usage** |
+| Which accounts can each key use? | `ay key list` in the terminal |
+| Who answers, asked in a chat? | [Connect Claude Code to the gateway](/docs/mcp/) |
+| What does the config file say? | Only the order, never who answers now |
 
-```text
-no client keys yet; ay key add <name> --accounts a,b makes one
-
-made by ay login:
-PIN            ACCOUNTS        SHA256       GATEWAY  USED BY
-claude-hybrid  personal, work  7dd259c8...  main     profile claude-hybrid
-personal       personal        a53c4b46...  main     profile claude-personal
-work           work            1f0e2d3c...  main     profile claude-work
-```
-
-It does not show who answers now, or who goes first. The names under `ACCOUNTS` are in alphabetical order. That is why `personal` comes before `work` here, although `work` goes first. It does show a key that is paused or expired.
-
-## Ask an AI agent
-
-When Claude Code is [connected to the tools of the gateway](https://github.com/tanguc/ay-gateway/blob/main/docs/mcp-server.md), you can ask: "Which account answers for the key claude-hybrid with this model, and why not the others?" It does the same check as **Routing**. The connection uses the management key, which can change the whole gateway, so keep it to yourself.
-
-## Next
-
-<LinkCard title="Two accounts and their limits" href="/docs/two-accounts/" description="Choose the order, and what happens at a limit." />
-<LinkCard title="Something does not work" href="/docs/troubleshooting/" description="Find the cause and fix it." />
+Next: [change the order](/docs/two-accounts/#four-ways-to-take-turns), or [fix something else](/docs/troubleshooting/).

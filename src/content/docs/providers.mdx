@@ -1,0 +1,119 @@
+---
+title: Add other accounts
+description: ChatGPT, GitHub Copilot, Gemini, keys you bought and models on your own computer.
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+import Flow from '../../components/Flow.astro';
+import Office from '../../components/Office.astro';
+
+Use Claude Code with ChatGPT, Copilot, Gemini and others. Each account gets its own command.
+
+```sh
+ay login
+```
+
+<Flow
+  title="The command decides who answers"
+  columns={[
+    [{ id: 'cc', logo: 'claude', term: 'Claude Code', lines: [] }],
+    [{ id: 'gw', logo: 'key', name: 'Gateway', note: 'a key for each command' }],
+    [{ id: 'gpt', logo: 'openai', name: 'ChatGPT', note: 'your plan' }, { id: 'cop', logo: 'copilot', name: 'GitHub Copilot', note: 'your plan' }, { id: 'own', logo: 'computer', name: 'Ollama', note: 'on your own computer' }],
+  ]}
+  wires={['cc>gw', 'gw>gpt', 'gw>cop', 'gw>own']}
+  steps={[
+    { say: '`ay-codex-work` starts Claude Code. Your **ChatGPT** plan answers.', do: [{ type: ['cc', '$ ay-codex-work'] }, { type: ['cc', '❯ Add a login page'] }, { go: 'cc>gw>gpt' }, { set: { gpt: { tone: 'on' } } }, { go: 'gpt>gw>cc' }, { type: ['cc', '✓ Login page added'] }] },
+    { say: 'Another command in the same window. Now **GitHub Copilot** answers.', do: [{ set: { gpt: { tone: '' } } }, { type: ['cc', '$ ay-copilot-work'] }, { type: ['cc', '❯ Now test it'] }, { go: 'cc>gw>cop' }, { set: { cop: { tone: 'on' } } }, { go: 'cop>gw>cc' }, { type: ['cc', '✓ 3 tests added'] }] },
+    { say: 'A model on your own computer works the same way.', do: [{ set: { cop: { tone: '' } } }, { type: ['cc', '$ ay-ollama'] }, { type: ['cc', '❯ Write the readme'] }, { go: 'cc>gw>own' }, { set: { own: { tone: 'on' } } }, { go: 'own>gw>cc' }, { type: ['cc', '✓ Readme written'] }] },
+  ]}
+/>
+
+## What you can add
+
+| You have | Add it with | Your command |
+| --- | --- | --- |
+| ChatGPT, free or paid | `ay login codex` | `ay-codex-work` |
+| GitHub Copilot | `ay login copilot` | `ay-copilot-work` |
+| Copilot on a company GitHub | `ay login --host acme.ghe.com` | `ay-copilot-acme` |
+| Gemini, with your own Google OAuth client | `ay login gemini` | `ay-gemini-work` |
+| A Kimi plan | <Office to="/accounts?add">Add an account</Office> | `ay-kimi-work` |
+| A key from Anthropic, OpenAI or Google | [the back office](#a-key-you-bought) | `ay-openai` |
+| OpenRouter or another service | [the back office](#a-key-you-bought) | `ay-openrouter` |
+| A model on your own computer | [the back office](#a-model-on-your-own-computer) | `ay-ollama` |
+
+You choose the name, here `work`, after the sign-in.
+
+## What is special
+
+| Account | Good to know |
+| --- | --- |
+| Copilot | `ay login` can add a command for each maker, such as `ay-copilot-work-gpt`. |
+| Company GitHub | The address ends in `.ghe.com`. If your gateway runs on another computer, add it in the back office. |
+| Gemini | Needs [two settings from Google](https://github.com/tanguc/ay/blob/main/docs/accounts.md#gemini) first. A key you bought needs none. |
+| Grok, Devin, Meta plans | Sign in [on the computer of the gateway](https://github.com/tanguc/ay-gateway#providers), then make a [key](/docs/keys/). |
+
+## A key you bought
+
+<Steps>
+
+1. Open <Office to="/accounts?add">Add an account</Office>, choose **A key you bought**, then **Next**.
+2. Type a **Name**, such as `openai`. Take the other fields from the table below, and paste the **Key**.
+3. Click **Check it**. It costs nothing.
+4. Tick the models you want. Leave **Make a key for it** on.
+5. Click **Add it**. Then run `ay sync` in a terminal to get the command.
+
+</Steps>
+
+| Service | What it speaks | Address |
+| --- | --- | --- |
+| Anthropic | **Claude format** | leave it empty |
+| OpenAI | **OpenAI format** | `https://api.openai.com/v1` |
+| Google | **Gemini format** | leave it empty |
+| OpenRouter | **OpenAI format** | `https://openrouter.ai/api/v1` |
+
+The name `openai` gives the command `ay-openai`. With the other two formats, the format comes first, as in `ay-claude-api`.
+
+Another service has both formats? Choose **OpenAI format**: the command then uses the models you ticked.
+
+<Aside type="caution">
+You pay the service for each request.
+</Aside>
+
+## A model on your own computer
+
+The same steps, here for Ollama on the computer of the gateway:
+
+| Field | What you type |
+| --- | --- |
+| **What it speaks** | **OpenAI format** |
+| **Name** | `ollama` |
+| **Address** | `http://localhost:11434/v1` |
+| **Key** | any word, such as `ollama` |
+
+Ollama on another computer? Use its address instead of `localhost`.
+
+## Sign in without a browser
+
+For a server you reach over SSH.
+
+<Steps>
+
+1. Run `ay login` on the server and choose the account.
+2. Open the link in the browser of your own computer, and sign in.
+3. Copilot: type the code from the terminal there, and you are done.
+4. Others: the last page does not load. Paste its whole address into the terminal.
+
+</Steps>
+
+## When a sign-in has ended
+
+<Office to="/accounts">Accounts</Office> shows **Signed out**. Sign in again. Name, key and settings stay, except with Kimi.
+
+| Account | Sign in again |
+| --- | --- |
+| Most accounts | `ay login codex-work`, or open the account and click **Sign in again** |
+| Company GitHub, gateway on another computer | <Office to="/accounts?add">Add an account</Office>, the same way as before |
+| Kimi | Add it again. It is a new account, so give it to your key. |
+| A key you bought | Open the account and click **Replace** next to the key |
+
+Next: [choose the models](/docs/models/), or let [two accounts take turns](/docs/two-accounts/).

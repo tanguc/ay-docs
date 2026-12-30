@@ -1,0 +1,210 @@
+---
+title: Settings of ay
+description: Every setting in ~/.config/ay/config.yaml, with an example for each.
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+`ay` reads one file, `~/.config/ay/config.yaml`. The installer writes it, and `ay login` adds your accounts.
+
+```sh
+open -e ~/.config/ay/config.yaml   # change it
+ay doctor                          # says if something in it is wrong
+```
+
+A change counts at the next start of a session. `ay` refuses a file with a name it doesn't know.
+
+## A complete example
+
+```yaml
+version: 1
+default: claude-work         # what plain "ay" starts
+skip_permissions: true       # Claude Code doesn't ask before it acts
+
+claude_models:               # the versions behind {opus}, {sonnet} and {haiku}
+  opus: claude-opus-5-6
+  sonnet: claude-sonnet-5-6
+  haiku: claude-haiku-5-5
+
+gateways:
+  main:                      # the gateway on this Mac
+    url: http://127.0.0.1:8317
+    config: ~/.config/ay-gateway/config.yaml
+    management_key_file: ~/.config/ay/main.management-key
+    binary: ~/.local/bin/ay-gateway
+    auth_dirs: [~/.ay-gateway]
+
+accounts:                    # ay login writes these
+  work:
+    provider: claude
+    gateway: main
+    email: ada@example.com
+
+profiles:                    # each one is a command
+  claude-work:               # ay-claude-work, written by ay login
+    account: work
+    models: {opus: "{opus}", sonnet: "{sonnet}", haiku: "{haiku}", main: "{opus}"}
+    key_sha256: a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2a1b2
+  glm:                       # ay-glm, one you add yourself
+    model: zai/glm-5.2       # one model for everything
+    label: GLM
+```
+
+After you add one by hand, run `ay links` to get `ay-glm`.
+
+## Accounts and commands
+
+| Name | Default | What it does |
+|---|---|---|
+| `default` | your first account | What plain `ay` starts. Same as `ay default <name>` |
+| `links_dir` | the folder of `ay` | Where the `ay-` commands go |
+| `min_claude_version` | `2.1.354` | The oldest Claude Code that `ay` starts |
+| `shell_prefix` | `cc-` | Only for `ay shell-init`. Leave it |
+| `accounts` | from `ay login` | Who signed in, and at which gateway |
+| `account`, under a command | none | The account this command uses |
+| `key_sha256`, under a command | from `ay login` | Ties the command to its key. Without it, any account may answer |
+| `alias_of`, under a command | none | A second name: it starts this other command |
+
+Put the commands in another folder. It has to exist and be on your `PATH`:
+
+<Steps>
+
+1. Take the old ones away: `ay links --remove`
+2. Add this line to the file: `links_dir: ~/bin`
+3. Make them in the new folder: `ay links`
+
+</Steps>
+
+## Models and effort
+
+`ay models` changes models with a menu: see [Choose your models](/docs/models/). These go under a command:
+
+| Name | Default | What it does |
+|---|---|---|
+| `models` | from `ay login` | The model for `opus`, `sonnet`, `haiku`, `fable`, and `main` for the start |
+| `model` | none | One model for everything, instead of `models` |
+| `window` | Claude Code's own | Tokens a conversation may have before it is shortened |
+| `autocompact_pct` | `80` | At how many percent of `window` that happens |
+| `claude_args` | none | Options for every start of `claude` |
+| `families` | made by `ay` | Changes to [the commands per model family](/docs/models/). Goes under an account |
+
+Claude accounts start with effort `high`, unless you chose another in Claude Code. For one command:
+
+```yaml
+profiles:
+  claude-work:
+    claude_args: [--effort, medium]
+```
+
+After a change in `claude_models`, run `ay fix-aliases`.
+
+## Permission prompts
+
+| Name | Default | What it does |
+|---|---|---|
+| `skip_permissions` | `false`; the installer writes `true` | `true`: Claude Code runs commands and edits files without asking |
+
+Prompts on for one command only:
+
+```yaml
+skip_permissions: true
+profiles:
+  claude-work:
+    skip_permissions: false
+```
+
+## Instructions
+
+`ay` tells models that aren't Claude to say what they do. Both names go under a command, the first also at the top.
+
+| Name | Default | What it does |
+|---|---|---|
+| `model_instructions` | `true` | `false` adds nothing, a text replaces the one of `ay` |
+| `append_system_prompt` | none | Your own text, for every model |
+
+```yaml
+profiles:
+  glm:
+    model_instructions: "Say in one sentence what you do next."
+```
+
+## Before the start
+
+At the top for all commands, or under one. `arg_macros` only at the top.
+
+| Name | Default | What it does |
+|---|---|---|
+| `env` | none | Variables for Claude Code. `null` removes one |
+| `pre` | none | Programs to run first. If one fails, nothing starts |
+| `arg_macros` | none | Your own short options |
+| `mcp_config` | none | A file with MCP servers, for one command |
+| `plugin_dirs` | none | Folders with Claude Code plugins, for one command |
+| `disallowed_tools` | none | Tools Claude Code may not use, for one command |
+
+```yaml
+env:
+  EDITOR: nano
+  NODE_OPTIONS: null
+pre:
+  - ~/bin/start-model-server.sh
+arg_macros:
+  --quick: [--effort, low]   # ay-claude-work --quick
+
+profiles:
+  claude-work:
+    env: {TEAM: shop}        # only here
+```
+
+## A gateway on another machine
+
+```yaml
+gateways:
+  server:
+    url: https://ay.example.com
+    remote: true
+    management_key_file: ~/.config/ay/server.management-key
+```
+
+This is for the person who runs that gateway: `ay login --gateway server` then adds accounts there. The key file holds the admin key and needs `chmod 600`. Do you only use the gateway? [Connect your computer](/docs/another-computer/) instead.
+
+| Name | Default | What it does |
+|---|---|---|
+| `url` | none | The address |
+| `remote` | `false` | `true`: its files are not on this computer |
+| `key_env` | none | Reads the key from this variable |
+
+## Pick an account at launch
+
+`pick` runs a program of yours. It prints the name of the command to start:
+
+```yaml
+profiles:
+  auto:                      # ay-auto
+    pick: '[ "$(date +%u)" -lt 6 ] && echo claude-work || echo claude-personal'
+```
+
+## Names in the picker
+
+`/model` shows `Opus 5.6 (work)`. Both names go under a command:
+
+| Name | Default | What it does |
+|---|---|---|
+| `label` | name of the account | The part in brackets |
+| `names` | made by `ay` | A whole name for one model |
+
+```yaml
+profiles:
+  claude-work:
+    label: Shop
+    names:
+      haiku: {name: The quick one}
+```
+
+## Status line and tools
+
+| Name | Default | What it does |
+|---|---|---|
+| `statusline` | on | [The line at the bottom](/docs/status-line/) |
+| `mcp` | `true` | `false`: sessions don't get the [tools of ay](/docs/mcp/) |
+
+Rare settings are in the [full reference](https://github.com/tanguc/ay/blob/main/DESIGN.md#config). The gateway has [its own file](/docs/gateway-settings/).

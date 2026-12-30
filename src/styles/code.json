@@ -1,0 +1,6 @@
+{ "name": "ay", "type": "dark", "colors": { "editor.background": "#120d0b", "editor.foreground": "#f7efeb" },
+  "tokenColors": [
+    { "settings": { "foreground": "#f7efeb" } },
+    { "scope": ["comment", "punctuation.definition.comment"], "settings": { "foreground": "#a3928a" } },
+    { "scope": ["string", "constant.other.symbol"], "settings": { "foreground": "#ffb59d" } }
+  ] }
