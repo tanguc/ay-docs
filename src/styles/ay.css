@@ -171,3 +171,5 @@ a.office::after { content: '\2197'; margin-left: 0.15em; font-size: 0.85em; text
   .sl-markdown-content table:not(.x) td:first-child { padding-top: .8rem; padding-bottom: .2rem; border-top: 1px solid #33261f; font-weight: 600 }
   .sl-markdown-content table:not(.x) tr:first-child td:first-child { border-top: 0 }
 }
+starlight-tabs [role='tab'] { white-space: nowrap }
+@media (max-width: 600px) { .sl-markdown-content table:not(.x) td:empty { display: none } }
