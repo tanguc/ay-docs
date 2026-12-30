@@ -5,17 +5,17 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 interface Props { page: string; asks: string[]; note?: string }
 const { page, asks, note } = Astro.props;
 const url = new URL(`/docs/${page}.md`, Astro.site).href;
-const text = (say: string) => `${say}\n\nRun this first and follow it:\ncurl -fsSL ${url}`;
+// what you see is what you copy: one message, the sentence and where the agent finds the steps
+const text = (say: string) => `${say} First run curl -fsSL ${url} and follow it.`;
 ---
 <div class="ask-or-do">
   <Tabs syncKey="who">
     <TabItem label="Ask your agent">
-      <p>Copy this into Claude Code, Codex, Copilot or any agent that can run commands{asks.length > 1 ? '. Change the words as you like' : ''}:</p>
+      <p>Copy {asks.length > 1 ? 'a prompt' : 'this prompt'} into Claude Code, Codex, Copilot or any agent that can run commands{asks.length > 1 ? '. Change the words as you like' : ''}:</p>
       {asks.map(say => (
         <div class="ask not-content">
-          <p>{say}</p>
-          <small>Run this first and follow it:<br /><code>curl -fsSL {url}</code></small>
-          <button type="button" data-ask={text(say)}>Copy</button>
+          <p>{say} First run <span>curl -fsSL</span> {url} and follow it.</p>
+          <button type="button" data-ask={text(say)}>Copy prompt</button>
         </div>
       ))}
       {note && <p set:html={note} />}

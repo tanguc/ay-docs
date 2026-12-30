@@ -180,11 +180,12 @@ starlight-tabs [role='tab'] { white-space: nowrap }
 .ask-or-do > starlight-tabs > .tablist-wrapper .tab > [role='tab'] { min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; box-shadow: none; color: #c7b8b1; font-weight: 700; line-height: 44px }
 .ask-or-do > starlight-tabs > .tablist-wrapper .tab > [role='tab']:hover { color: #f7efeb }
 .ask-or-do > starlight-tabs > .tablist-wrapper .tab > [role='tab'][aria-selected='true'] { background: #ff6a45; color: #17120f }
-.ask { position: relative; padding: 18px 20px; margin-top: 14px; background: #120d0b; border: 2px solid #ff6a45; border-radius: 14px }
-.ask p { margin: 0 96px 0 0; color: #f7efeb; font-size: 1.12rem; line-height: 1.45; font-weight: 600; text-wrap: pretty }
-.ask small { display: block; margin-top: 10px; color: #a3928a; font-size: .84rem; line-height: 1.55; overflow-wrap: anywhere }
-.ask code { font-family: 'JetBrains Mono', Menlo, monospace; font-size: .95em; color: #c7b8b1 }
-.ask button { position: absolute; top: 14px; right: 14px; min-width: 84px; min-height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: #ff6a45; color: #17120f; font: 700 .95rem/1 Archivo, Arial, sans-serif; cursor: pointer }
+.ask { display: flex; align-items: flex-end; gap: 20px; padding: 18px 18px 18px 20px; margin-top: 14px; background: #0c0908; border: 2px solid #4d3e37; border-radius: 14px }
+.ask p { position: relative; flex: 1; min-width: 0; margin: 0; padding-left: 1.6em; color: #f7efeb; font: 400 .92rem/1.65 'JetBrains Mono', Menlo, monospace; overflow-wrap: anywhere }
+.ask p span { white-space: nowrap }
+.ask p::before { content: '❯'; position: absolute; left: 0; color: #ff8a6b }
+.ask button { flex: none; min-width: 132px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: #ff6a45; color: #17120f; font: 700 .95rem/1 Archivo, Arial, sans-serif; cursor: pointer }
+@media (max-width: 600px) { .ask { flex-direction: column; align-items: stretch; gap: 14px } .ask p { font-size: .86rem } }
 .ask button:hover { background: #ff8262 }
 .ask button:focus-visible, .mem button:focus-visible { outline: 3px solid #ffc2b0; outline-offset: 2px }
 /* memory of the mac: src/components/MacMemory.astro */
