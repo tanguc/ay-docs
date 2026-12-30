@@ -37,7 +37,11 @@ A model on your Mac answers in Claude Code. It costs nothing, and your code stay
 ]} />
 
 <ForAgent>
-Read the memory with `echo $(($(sysctl -n hw.memsize)/1073741824))` and take the model: 24 GB `ornith-1.5:9b` with 64000, 32 or 36 GB `muse-glimmer-1.5:30b-nvfp4` with 64000, 48 GB `flint-1.1:40b-a2b-nvfp4` with 128000, 64 GB or more `qwen4:35b-a3b-nvfp4` with 128000. With 16 GB say that it is not worth it, and stop. Check the free disk space before the download. For step 2 use the tool `provider_key_add`.
+Read the memory with `echo $(($(sysctl -n hw.memsize)/1073741824))` and take the model: 24 GB `ornith-1.5:9b` with 64000, 32 or 36 GB `muse-glimmer-1.5:30b-nvfp4` with 64000, 48 GB `flint-1.1:40b-a2b-nvfp4` with 128000, 64 GB or more `qwen4:35b-a3b-nvfp4` with 128000. With 16 GB say that it is not worth it, and stop. Before the download compare the free space (`df -h /`) with the size of the model plus 20 GB. Not enough: tell the user, and offer another disk (`ls /Volumes`). The place for models is in the settings of the Ollama app, the user chooses it there. Never start a download that does not fit. For step 2 run this with the chosen model in both places, then `bash /tmp/gw accounts_list` shows `ollama`:
+
+`bash /tmp/gw provider_key_add '{"provider":"openai-compatibility","entry":{"name":"ollama","base-url":"http://localhost:11434/v1","api-key-entries":[{"api-key":"local"}],"models":[{"name":"muse-glimmer-1.5:30b-nvfp4","alias":"muse-glimmer-1.5:30b-nvfp4"}]}}'`
+
+`url` of the gateway in `~/.config/ay/config.yaml` is not on this Mac? Then `localhost` is the server: leave out step 2 and use `gateway_url` as step 3 says.
 </ForAgent>
 
 <AskOrDo page="local-model" asks={[
@@ -46,10 +50,15 @@ Read the memory with `echo $(($(sysctl -n hw.memsize)/1073741824))` and take the
 
 ## 1. Start the model
 
-[Ollama](https://ollama.com) runs models in the background and remembers what it has read, so later answers start sooner. This takes the model from above:
+[Ollama](https://ollama.com) runs models in the background and remembers what it has read, so later answers start sooner. Is there room for the download? `df -h /` shows it under Avail. Keep 20 GB more free than the model needs.
 
 ```sh
 curl -fsSL https://ollama.com/install.sh | sh
+```
+
+Too little room? In the settings of the Ollama app, choose a folder on another disk as the place for models. Then get the model from above:
+
+```sh
 ollama pull muse-glimmer-1.5:30b-nvfp4
 ```
 
@@ -73,9 +82,11 @@ Open <Office to="/accounts?add">Add an account</Office>, choose **A key you boug
 | **What it speaks** | **OpenAI format** |
 | **Name** | `ollama` |
 | **Address** | `http://localhost:11434/v1` |
-| **Key** | any word, such as `ollama` |
+| **Key** | any word, such as `local` |
 
 Click **Check it**, tick your model, turn off **Make a key for it**, and click **Add it**.
+
+Your gateway is on a server? Skip this step, because `localhost` is the server there.
 
 ## 3. Make the command
 
@@ -85,6 +96,8 @@ Put this in `~/.config/ay/config.yaml`, below the line `profiles:`:
   ollama:
     label: My Mac
     model: muse-glimmer-1.5:30b-nvfp4
+    # gateway_url: http://127.0.0.1:11434   # gateway on a server: take away the first #
+    claude_args: [--safe-mode]
     env:
       CLAUDE_CODE_MAX_CONTEXT_TOKENS: "64000"
       CLAUDE_STREAM_IDLE_TIMEOUT_MS: "1800000"   # wait up to 30 minutes
@@ -95,7 +108,7 @@ ay links
 ay-ollama
 ```
 
-Claude Code now shortens a long conversation before the model is full.
+`--safe-mode` leaves out your plugins, MCP servers and `CLAUDE.md`. They can fill half of a small model before you type.
 
 </AskOrDo>
 
@@ -105,7 +118,9 @@ Claude Code now shortens a long conversation before the model is full.
 | --- | --- |
 | Good at | Small fixes, tests, scripts, explaining code |
 | Weak at | Big changes over many files, long sessions |
-| First answer | [About 3 minutes](https://dev.to/finom/muse-glimmer-15-on-a-macbook-scored-the-same-as-claude-opus-48-on-my-tests-here-is-what-it-costs-1hbl) in a test on an M4 Pro. |
+| Long conversations | Shortened at 31,000 tokens, or at 95,000 with a context of 128000 |
+| First answer | 3 to 5 minutes on an M3 Pro with 36 GB. After that, a step takes seconds |
+| Memory | Close other apps first. The Mac gets slow when memory runs out |
 | Without internet | Works. Web search doesn't. |
 
 ## Small jobs on your Mac, the rest on Claude
@@ -130,7 +145,7 @@ Run `ay links`, then `ay-mixed`.
 | You want | Do this |
 | --- | --- |
 | Go on when Claude is full | Make a key with both accounts and [pick the model of your Mac](/docs/models/#the-account-is-full-use-another-model). Start a new conversation then: a long one doesn't fit. |
-| Use it on another computer | Give yourself a key for it and [connect](/docs/another-computer/). Start it with `CLAUDE_CODE_MAX_CONTEXT_TOKENS=64000 ay-ollama`. |
+| Use it on another computer | Give yourself a key for it and [connect](/docs/another-computer/). Start it with `CLAUDE_CODE_MAX_CONTEXT_TOKENS=64000 ay-ollama --safe-mode`. |
 | Another tool | [oMLX](https://github.com/jundot/omlx) has more settings and is often faster. Address: `http://localhost:8000/v1`. |
 
 Next: [choose your models](/docs/models/), or [add other accounts](/docs/providers/).
