@@ -22,7 +22,7 @@ Ask AI is a chat in the web page of your gateway. Ask in your own words, or say 
   ]}
   wires={['you>gw', 'gw>ai', 'gw>app']}
   steps={[
-    { say: 'You ask. The gateway sends your question to the model you chose.', do: [{ type: ['you', '❯ Let recipe-app use Personal'] }, { go: 'you>gw>ai' }, { set: { ai: { tone: 'on' } } }] },
+    { say: 'You ask. The gateway sends your question to the model you chose.', do: [{ type: ['you', '❯ Add Personal to recipe-app'] }, { go: 'you>gw>ai' }, { set: { ai: { tone: 'on' } } }] },
     { say: 'The model prepares a change. You see it as a card, and **nothing has changed yet**.', do: [{ go: 'ai>gw>you' }, { set: { ai: { tone: '' } } }, { type: ['you', '! Accounts: Work, Personal'] }, { type: ['you', '! Do it, or Not now?'] }] },
     { say: 'You click **Do it**. Now the gateway makes the change.', do: [{ go: 'you>gw>app' }, { set: { app: { tone: 'on', note: 'uses Work and Personal' } } }, { go: 'app>gw>you' }, { type: ['you', '✓ Done'] }] },
   ]}

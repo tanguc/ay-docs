@@ -101,6 +101,17 @@ A model of another account? [Make a key for both](/docs/two-accounts/#or-in-the-
 
 The same model on a second account: [Let a second account take over](/docs/two-accounts/).
 
+## How long it thinks
+
+`ay` starts Claude accounts with effort `high`, unless you chose a level yourself.
+
+```sh
+/effort                          # in a session
+ay-claude-work --effort medium   # for one start
+```
+
+`ay catalog` lists the model families `ay` knows. Families of your own are in [accounts.md](https://github.com/tanguc/ay/blob/main/docs/accounts.md#families-of-your-own).
+
 </AskOrDo>
 
 ## One account, a command for each family
@@ -127,14 +138,3 @@ Copilot has models of several makers. When you sign in, `ay` makes a command for
 />
 
 `ay-copilot-work` stays, with models of its own. Did you add the account before these commands existed? Run `ay login copilot-work` once more.
-
-## How long it thinks
-
-`ay` starts Claude accounts with effort `high`, unless you chose a level yourself.
-
-```sh
-/effort                          # in a session
-ay-claude-work --effort medium   # for one start
-```
-
-`ay catalog` lists the model families `ay` knows. Families of your own are in [accounts.md](https://github.com/tanguc/ay/blob/main/docs/accounts.md#families-of-your-own).

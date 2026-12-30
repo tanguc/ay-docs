@@ -2,7 +2,7 @@
 title: See your limits in the menu bar
 description: ay-bar shows what is left of each limit, always in sight.
 prev: false
-next: { link: '/docs/usage/', label: 'See usage, limits and prices' }
+next: { link: '/docs/status-line/', label: 'Change the status line' }
 ---
 
 import { Aside } from '@astrojs/starlight/components';
@@ -12,7 +12,7 @@ import claude from '../../assets/ay-bar/claude.webp';
 import AskOrDo from '../../components/AskOrDo.astro';
 import ForAgent from '../../components/ForAgent.astro';
 
-ay-bar shows in the menu bar of your Mac what is left of each limit. It tells you before one is empty.
+ay-bar shows in the menu bar of your Mac what is left of each limit. It warns you before you reach one.
 
 <Image src={claude} width={420} densities={[2]} alt="ay-bar with three example Claude accounts. Each shows what is left of its 5 hours and its week, whether that lasts, and when it starts again." />
 

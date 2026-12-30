@@ -40,7 +40,7 @@ Ask what is open: account, limit, end date. Use the commands under "Terminal", w
 
 - `renew` prints the new key too, so it also needs `| pbcopy`.
 - Add `--yes` to `pause` and `remove`, to `renew` without `--overlap`, and to a limit that stops the key now.
-- For an account that `ay list` does not have, such as a bought key: `consumer_create` with `name`, `accounts` and `tokens_per_day`.
+- For an account that `ay list` does not have, such as a key you bought: `consumer_create` with `name`, `accounts` and `tokens_per_day`.
 - What each key used this month: `usage_stats` with `{"group_by": "consumer", "from": "2027-01-01", "top": 100}`, from the first day of the month.
 </ForAgent>
 
@@ -173,4 +173,4 @@ key recipe-app on gateway main: works
 
 A token is a small piece of text, sent or written. Reading from the cache doesn't count.
 
-Is it for a person? [Invite them](/docs/people/), and the key comes to their computer by itself.
+Is it for a person? [Invite them](/docs/people/) and add them to the key. It then comes to their computer by itself.

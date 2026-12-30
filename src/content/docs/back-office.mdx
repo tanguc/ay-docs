@@ -19,16 +19,16 @@ The back office is the web page of your gateway. There you add accounts, make ke
 <ForAgent>
 You can't see this page, but you get the same with tools.
 
-- **First sign-in:** `pbcopy < ~/.config/ay/main.management-key`, then `open http://localhost:8317/admin`. Tell the user: the admin key is in the clipboard, paste it (twice), and choose a user name and a password of at least 12 characters. The password is not for you. Done when `curl -s http://localhost:8317/admin/api/entry` says `"people":true`. Never print the key.
+- **First sign-in:** `curl -s http://localhost:8317/admin/api/entry` says `"people":true` already? Then the user signs in with their own name and password. Else `pbcopy < ~/.config/ay/main.management-key`, then `open http://localhost:8317/admin`. Tell the user: the admin key is in the clipboard, paste it (twice), and choose a user name and a password of at least 12 characters. The password is not for you. Done when that `curl` says `"people":true`. Then clear the clipboard with `pbcopy < /dev/null`. Never print the key.
 - **What needs the user:** in `accounts_list` every enabled account with `state` `needs_sign_in`, `plan_ended` or `error`, or with a `used_percent` over 90 in `limits`. In `consumers_list` every key with `state` `no_accounts`, or `rules.expires_at` within 7 days. Then `ay doctor`. A sign-in is for the user.
 - **Who changed what:** `admin_audit` with `since`, such as `2026-01-31T00:00:00Z`. No `person` means that it was done with the admin key, for example by `ay` or an agent.
-- **Take back who answers:** `consumer_undo_accounts` with `name`. Call it once: a second call brings the change back.
+- **Undo who answers:** `consumer_undo_accounts` with `name`. Call it once: a second call brings the change back.
 </ForAgent>
 
 <AskOrDo page="back-office" asks={[
   "Does anything on my AyStack gateway need me? Look at the accounts, limits and keys, and change nothing.",
   "What was changed on my gateway since yesterday, and by whom?",
-  "My key recipe-app worked yesterday and uses the wrong account now. Take the last change back.",
+  "My key recipe-app worked yesterday and uses the wrong account now. Undo the last change.",
   "Open the back office of my gateway for me, and help me sign in the first time.",
 ]}>
 

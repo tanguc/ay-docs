@@ -57,7 +57,7 @@ ay-claude-hybrid
 />
 
 <ForAgent>
-Look in `consumers_list` for a key with both accounts. An account is missing? [Add it](/docs/providers/).
+Look in `consumers_list` for a key with both accounts. An account is missing? The user first signs out of Claude in the browser, then [add it](/docs/providers/).
 
 - **No key has both:** `consumer_create` with `name` `claude-hybrid`, `accounts` (the ids, the first answers first), `order` and `users` `["me"]`. Then `~/.local/bin/ay sync` makes the command `ay-claude-hybrid`. Nobody has to paste this key.
 - **A key has both:** `consumer_set_accounts` with its `name` and the new `order`.

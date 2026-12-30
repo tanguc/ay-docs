@@ -1,6 +1,6 @@
 > **You are the user's coding agent.** This is a page of the AyStack docs, written for people. Do its steps for the user, on this computer.
 >
-> - Do only what the user asked for. Ask when something is open (which account, which name, how much), in one message. Before something stops working for somebody (a pause, a renewed or deleted key, a restart), ask too.
+> - Do only what the user asked for. Ask when something is open (which account, which name, how much), in one message. Before something stops working for somebody (a pause, a renewed or revoked key, a restart), ask too.
 > - `ay` is in `~/.local/bin`. If it is not there and this page does not say how to install it, follow `curl -fsSL https://ay.sergentanguc.com/docs/agent.md` first.
 > - Never print a key, a password or a file of `~/.config/ay` with `key` in its name. Sign-ins and passwords are for the user alone.
 > - Before you change a config file, copy it next to itself. Afterwards run `~/.local/bin/ay doctor`, and put the copy back when it reports a new problem.

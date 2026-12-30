@@ -40,7 +40,7 @@ Use Claude Code with ChatGPT, Copilot, Gemini and others. Each account gets its 
 | OpenRouter or another service | [the steps for a key](#a-key-you-bought) | `ay-openrouter` |
 | A model on your own Mac | [Ollama on your Mac](/docs/local-model/) | `ay-ollama` |
 
-You choose the name, here `work`, after the sign-in.
+You choose the name, such as `work`, after the sign-in.
 
 <ForAgent>
 **A plan, new or signed out.** Start it in the background, with `claude-`, `codex-`, `copilot-` or `gemini-` and the name. For a company GitHub add `--host acme.ghe.com`.
@@ -52,7 +52,7 @@ sleep 8; grep -oE 'https://[^ ]+|device code: .*' /tmp/ay-login.txt
 
 Open the link with `open`, and show it to the user, for Copilot also the code. Ignore what the file says about SSH. Done: the file ends with `run:` and the command.
 
-**A bought key.** Ask which models. The user copies the key, you take it from the clipboard:
+**A key you bought.** Ask which models. The user copies the key, you take it from the clipboard:
 
 ```sh
 [ "$(pbpaste | wc -c)" -gt 20 ] && bash /tmp/gw provider_key_add '{"provider":"openai-compatibility","entry":{"name":"openrouter","base-url":"https://openrouter.ai/api/v1","api-key-entries":[{"api-key":"'"$(pbpaste)"'"}],"models":[{"name":"MODEL"}]}}'

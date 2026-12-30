@@ -56,22 +56,6 @@ Choose with Up, Down and Enter. Ctrl-C at the first question leaves, and nothing
 | Which models should ay-claude-work use? | Press Enter. You can [change them later](/docs/models/) |
 | Add another account? | Press Enter for no. `ay login` adds one at any time |
 
-</AskOrDo>
-
-## Start Claude Code
-
-The install ends with the command to type. Open a new terminal first.
-
-```sh
-ay-claude-work     # a Claude account called work
-ay-codex-work      # a ChatGPT account called work
-ay-copilot-work    # a Copilot account called work
-```
-
-<Aside type="caution" title="Claude Code will not ask before it acts">
-On a new install it runs commands and edits files without asking. The first time, it wants your yes: move to **Yes, I accept**, then press Enter. Or turn the prompts on.
-</Aside>
-
 ## Turn the permission prompts on
 
 Change this line in `~/.config/ay/config.yaml`. It counts from the next start.
@@ -114,3 +98,19 @@ With Homebrew, type `ay --ask-permissions` instead of the first `ay login`.
 | `--dry-run` | Shows what it would do and changes nothing |
 
 [All options](https://github.com/tanguc/ay-shipyard/blob/main/docs/options.md) are on GitHub. The installer is for the Mac only. On Linux you can run [the gateway on a server](/docs/remote/).
+
+</AskOrDo>
+
+## Start Claude Code
+
+The install ends with the command to type. Open a new terminal first.
+
+```sh
+ay-claude-work     # a Claude account called work
+ay-codex-work      # a ChatGPT account called work
+ay-copilot-work    # a Copilot account called work
+```
+
+<Aside type="caution" title="Claude Code will not ask before it acts">
+On a new install it runs commands and edits files without asking. The first time, it wants your yes: move to **Yes, I accept**, then press Enter. Or [turn the prompts on](#turn-the-permission-prompts-on).
+</Aside>

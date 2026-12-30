@@ -53,9 +53,9 @@ FAIL gateway main http://127.0.0.1:8317: ... connection refused
 | `note` | Good to know. Mostly nothing to repair |
 | `FAIL` | This is broken. Often the line ends with the fix |
 
-All `ok`, but requests are refused? An account can be at its limit or signed out. [See who answers](/docs/who-answers/), or look in <Office to="/logs">Logs</Office>.
+Something else than `ok`? Press Cmd-F and search this page for the words on your screen.
 
-Then press Cmd-F and search this page for the words on your screen.
+All `ok`, but requests are refused? An account can be at its limit or signed out. [See who answers](/docs/who-answers/), or look in <Office to="/logs">Logs</Office>.
 
 </AskOrDo>
 
@@ -117,7 +117,7 @@ Installing again keeps your accounts and settings.
 | `You've hit your session limit`, `5-hour limit` or `weekly limit`, `The usage limit has been reached`, `are cooling down` | Wait until the time it shows, start another account, or [let a second one take over](/docs/two-accounts/) |
 | `OAuth authentication is currently not allowed for this organization` | The Claude plan ended, or a payment is due. Fix it in [Claude's billing settings](https://claude.ai/settings/billing), then wait up to 30 minutes. No new sign-in needed |
 | `no auth available` | Mostly the account is signed out: `ay login claude-work` |
-| `Missing API key`, `Invalid API key`, or a message with `this client key` | Your key is paused, ended, at its limit or wrong. [What each message means](/docs/apps/#when-it-says-no) |
+| `Missing API key`, `Invalid API key`, or a message with `this client key` | Your key is paused, ended, at its limit, wrong, or may not use this model. [What each message means](/docs/apps/#when-it-says-no) |
 
 ## Models
 
@@ -125,7 +125,6 @@ Installing again keeps your accounts and settings.
 | --- | --- |
 | `unknown provider for model ...` | Choose another one with `/model`. For a Claude account, first try `ay fix-aliases` |
 | `the gateway does not offer ... for this account` | `ay fix-aliases`, then `ay doctor`. If it stays: `ay models claude-work` |
-| `this client key cannot use the requested model` | Name all models it may use: `ay key limits recipe-app --models "claude-*,gpt-*"` |
 | `The requested model is not supported` | Your Copilot plan can't use it. Choose another one with `/model` |
 
 ## Back office and passwords

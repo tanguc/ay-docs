@@ -305,7 +305,7 @@ journalctl -u ay-gateway -f
 New version? [Update it](/docs/updates/#a-gateway-on-a-server).
 
 <ForAgent>
-A restart stops answers that are on their way, so ask before a backup or an update. Send the lines with `run` from above, and check afterwards as after step 2. Leave out `-f` in `journalctl`, or it never ends: use `-n 50 --no-pager`. No answer from outside? Look at `systemctl status ay-gateway caddy` and `journalctl -u caddy`. If both run well, the firewall of the hosting company may block 80 and 443, which only the user can open.
+A restart stops answers that are on their way, so ask before a backup or an update. The update is under [A gateway on a server](/docs/updates/#a-gateway-on-a-server): send its two `cp` lines, then step 1 above, then the restart. Send the lines with `run` from above, and check afterwards as after step 2. Leave out `-f` in `journalctl`, or it never ends: use `-n 50 --no-pager`. No answer from outside? Look at `systemctl status ay-gateway caddy` and `journalctl -u caddy`. If both run well, the firewall of the hosting company may block 80 and 443, which only the user can open.
 
 The tools of the gateway on the server, such as `accounts_list`, work with `/tmp/gw` from the top once this file is there. The admin key stays on the server. In place of `ay key renew` and `ay key remove`, use `consumer_replace_key` and `consumer_revoke`.
 
@@ -320,7 +320,7 @@ GW_SEND='bash /tmp/gw-server' bash /tmp/gw accounts_list
 
 ## Or open the gateway on your Mac
 
-[Sign in to the back office](/docs/back-office/#open-it-and-sign-in) first, run Caddy there, and add these lines to the same blocks of the config:
+[Sign in to the back office](/docs/back-office/#open-it-and-sign-in) first. Then run Caddy on this Mac, and add these lines to the same blocks of the config:
 
 ```yaml
 # ~/.config/ay-gateway/config.yaml
