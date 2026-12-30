@@ -3,6 +3,9 @@ title: The line at the bottom
 description: What it shows and how to change it.
 ---
 
+import AskOrDo from '../../components/AskOrDo.astro';
+import ForAgent from '../../components/ForAgent.astro';
+
 In a session `ay` starts, the last line shows your account, the model and how full the conversation is.
 
 ```ansi
@@ -13,6 +16,23 @@ In a session `ay` starts, the last line shows your account, the model and how fu
 
 With `ay-copilot-work-gpt` it reads `Copilot work GPT`. From 80% on, the context turns yellow.
 
+<ForAgent>
+Begin with `ay statusline show`: it prints the items, a preview, and whether the user's own line is shown instead.
+
+- `items=` replaces the whole list. To add one, send the old ones too.
+- If the user has a line of their own, ask before `replace`. Nobody sees new items until then.
+- `import` works only with ccstatusline, and replaces the items of `ay`. For another line, put the output of `ay statusline --segment` into the user's own script.
+- Use these commands, don't edit the file, and leave `statusLine` in `~/.claude/settings.json` alone.
+- Show the user the `preview` line at the end.
+</ForAgent>
+
+<AskOrDo page="status-line" asks={[
+  "Show the git branch in the line at the bottom of Claude Code, after the model.",
+  "Add what the session costs to the line at the bottom, and put a dash between the parts.",
+  "I have a status line of my own. Use that one in AyStack too.",
+  "Turn the line at the bottom off.",
+]}>
+
 ## Choose what it shows
 
 ```sh
@@ -21,39 +41,11 @@ ay statusline set items=account,model,branch,cost       # save it
 ay statusline set separator=" - "                       # what stands between them
 ```
 
-| Item | Looks like | Shows |
-|---|---|---|
-| `account` | `Claude work` | provider and account |
-| `model` | `Opus 5.6` | the model in use, also after `/model` |
-| `context` | `18% context` | how full the conversation is |
-| `directory` | `shop` | the current folder |
-| `branch` | `main` | the git branch |
-| `effort` | `effort high` | how long the model thinks |
-| `cost` | `~$1.25` | an estimate at API prices, not your bill |
-
-The first three are there from the start. The order you write is the order you see. In a narrow window, the last items are left out.
-
-## Ask Claude to change it
-
-In a session `ay` started, type what you want:
-
-```text
-Show the git branch in my status line.
-```
-
-What else you can ask for: [Let your agent do it](/docs/mcp/).
+The order you write is the order you see. Open sessions change too.
 
 ## You already have a line
 
-`ay` asks once, and changes only its own sessions. Plain `claude` keeps your line.
-
-```text
-You already have a status line (ccstatusline). Use AyStack's in ay sessions?
-> Yes  account, model and context; plain claude keeps yours
-  No   keep mine
-```
-
-Change your answer at any time:
+`ay` asks once, and changes only its own sessions. Plain `claude` keeps your line. Change your answer at any time:
 
 | Command | What you get |
 |---|---|
@@ -70,9 +62,27 @@ ay statusline on
 ay statusline show
 ```
 
-Start a new session after `on`, `off`, `replace` or `keep-mine`. Items and separator also change in open sessions.
+Start a new session after `on`, `off`, `replace` or `keep-mine`.
 
-The settings are in `~/.config/ay/config.yaml`, under `statusline:`.
+</AskOrDo>
+
+## What it can show
+
+| Item | Looks like | Shows |
+|---|---|---|
+| `account` | `Claude work` | provider and account |
+| `model` | `Opus 5.6` | the model in use, also after `/model` |
+| `context` | `18% context` | how full the conversation is |
+| `directory` | `shop` | the current folder |
+| `branch` | `main` | the git branch |
+| `effort` | `effort high` | how long the model thinks |
+| `cost` | `~$1.25` | an estimate at API prices, not your bill |
+
+The first three are there from the start. In a narrow window, the last items are left out.
+
+## Where it is saved
+
+In `~/.config/ay/config.yaml`, under `statusline:`.
 
 | Setting | Without it | Does |
 |---|---|---|
@@ -81,4 +91,4 @@ The settings are in `~/.config/ay/config.yaml`, under `statusline:`.
 | `separator` | `" \| "` | what stands between, up to 10 characters |
 | `replace` | `ay` asks | `true`: the line of `ay`. `false`: yours |
 
-The script example and the rare cases are in [statusline.md](https://github.com/tanguc/ay/blob/main/docs/statusline.md).
+The script example and the rare cases are in [statusline.md](https://github.com/tanguc/ay/blob/main/docs/statusline.md). What else your agent can change: [Let your agent do it](/docs/mcp/).

@@ -4,6 +4,8 @@ description: The web page of your gateway, and what each part is for.
 ---
 
 import { Steps } from '@astrojs/starlight/components';
+import AskOrDo from '../../components/AskOrDo.astro';
+import ForAgent from '../../components/ForAgent.astro';
 import Office from '../../components/Office.astro';
 
 The back office is the web page of your gateway, the program that passes your messages on to your accounts. You add accounts, give out keys and see what is used.
@@ -59,6 +61,24 @@ Click a key in **Keys** to see its accounts and what is left of them.
 
 **Usage** shows who used how much. Choose a time, a key, an account, a model or an app.
 
+<ForAgent>
+
+**You, the agent:** you can't see this page, but you get the same with tools.
+
+- **What needs the user:** in `accounts_list` every enabled account with `state` `needs_sign_in`, `plan_ended` or `error`, or with a `used_percent` over 90 in `limits`. In `consumers_list` every key with `state` `no_accounts`, or `rules.expires_at` within 7 days. Then `ay doctor`. A sign-in is for the user.
+- **Who changed what:** `admin_audit` with `since`, such as `2026-01-31T00:00:00Z`. No `person` means that it was done with the admin key, for example by `ay` or an agent.
+- **Take back who answers:** `consumer_undo_accounts` with `name`. Call it once: a second call brings the change back.
+- **Older settings:** `config_versions_list`, then `config_version_diff` with the `id`. Show the user what would change, and only after a yes `config_version_restore`.
+
+</ForAgent>
+
+<AskOrDo page="back-office" asks={[
+  "Does anything on my AyStack gateway need me? Look at the accounts, limits and keys, and change nothing.",
+  "What was changed on my gateway since yesterday, and by whom?",
+  "My key my-app worked yesterday and uses the wrong account now. Take the last change back.",
+  "Put the settings of my gateway back to how they were yesterday. Show me first what that changes.",
+]}>
+
 ## Find it, or take it back
 
 | You want to | Do this |
@@ -71,6 +91,8 @@ Click a key in **Keys** to see its accounts and what is left of them.
 | Get in without your password | On the gateway's computer, sign in with **Admin key** |
 
 A revoked key and a removed account don't come back. The back office asks for your password before both.
+
+</AskOrDo>
 
 ## On a phone
 

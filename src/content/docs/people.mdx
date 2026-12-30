@@ -4,6 +4,8 @@ description: Invite somebody, choose what they can do, take it back.
 ---
 
 import { Aside, Steps } from '@astrojs/starlight/components';
+import AskOrDo from '../../components/AskOrDo.astro';
+import ForAgent from '../../components/ForAgent.astro';
 import Office from '../../components/Office.astro';
 import Flow from '../../components/Flow.astro';
 
@@ -63,6 +65,24 @@ Her computer can open the link only if your gateway has an [https address](/docs
 
 For a role of your own, open <Office to="/access?tab=roles">Roles</Office>, select the closest one and click **New role**. Tick its rights, then **Save**.
 
+<ForAgent>
+
+**You, the agent:** inviting, roles, new links, passwords and removing a person ask for the user's own password. Open the page for them with `open` and say what to click. You can do the keys:
+
+- **Who Ada is:** tools take her id. `consumers_list` has it under `users` of a key she uses. If not, `admin_audit` with `limit` 1000 has it as `person_id` next to her name. Not there either: she has not opened her invite, so the user adds her by hand. `"me"` is the only owner.
+- **Give:** `consumer_change_users` with `name` and `add`, a list of ids. For a new key, `consumer_create` takes `users`.
+- **Ada leaves:** find her keys in `consumers_list` and show the user the list. Only she uses it: `consumer_revoke`. Others use it too: `consumer_change_users` with `remove`, then `consumer_replace_key`. Connected computers of the others get the new key by themselves. Then the user removes her from the back office.
+- **Error `protected`:** say that a command of `ay` may run on this key, ask, then repeat with `force: true`.
+
+</ForAgent>
+
+<AskOrDo page="people" asks={[
+  "Give Ada my key team, so that its command comes to her computer. She has opened her invite already.",
+  "Make a key for Ada: only my Work account, at most 3 million tokens a day.",
+  "Ada leaves. Stop the keys only she uses, and renew the ones she shares with others.",
+  "Which key is used by whom?",
+]}>
+
 ## Give Ada a key
 
 <Steps>
@@ -72,6 +92,21 @@ For a role of your own, open <Office to="/access?tab=roles">Roles</Office>, sele
 3. Ada [connects her computer](/docs/another-computer/#on-the-other-mac) once. The key `team` becomes `ay-team` there.
 
 </Steps>
+
+## Remove Ada
+
+<Steps>
+
+1. Open her name in <Office to="/access">Access</Office> and click **Remove from back office**. Confirm with **Remove**.
+2. Tick the keys that should stop and click **Revoke**.
+
+</Steps>
+
+<Aside type="caution" title="Her keys work until you stop them">
+Does somebody else use the same key? [Renew it](/docs/keys/) instead. Their computers get the new one by themselves.
+</Aside>
+
+</AskOrDo>
 
 ## Passwords, devices and computers
 
@@ -99,18 +134,5 @@ Open <Office to="/access/me">your own name</Office>, or somebody else's in <Offi
 | Connect a computer | Every time |
 | Take your own computer away | Not asked |
 | Look at a page, change the note of a key | Not asked |
-
-## Remove Ada
-
-<Steps>
-
-1. Open her name in <Office to="/access">Access</Office> and click **Remove from back office**. Confirm with **Remove**.
-2. Tick the keys that should stop and click **Revoke**.
-
-</Steps>
-
-<Aside type="caution" title="Her keys work until you stop them">
-Does somebody else use the same key? [Renew it](/docs/keys/) instead. Their computers get the new one by themselves.
-</Aside>
 
 Next: [connect a computer](/docs/another-computer/). All rules: [admin-people.md](https://github.com/tanguc/ay-gateway/blob/main/docs/admin-people.md).

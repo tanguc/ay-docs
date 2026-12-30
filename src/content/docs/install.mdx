@@ -4,9 +4,16 @@ description: One command, one sign-in, and Claude Code starts on your account.
 ---
 
 import { Aside, Steps } from '@astrojs/starlight/components';
+import AskOrDo from '../../components/AskOrDo.astro';
 import Flow from '../../components/Flow.astro';
 
-You need a Mac with macOS 13 or later, and a Claude plan, a ChatGPT plan or GitHub Copilot. Type this in the Terminal app:
+You need a Mac with macOS 13 or later, and a Claude plan, a ChatGPT plan or GitHub Copilot.
+
+<AskOrDo page="agent" asks={[
+  "Install AyStack for me.",
+]} note="It asks which account you want to use, installs, and shows a link. You sign in yourself, in your browser.">
+
+Type this in the Terminal app:
 
 ```sh
 curl -fsSL https://ay.sergentanguc.com/download | bash
@@ -18,6 +25,21 @@ Or with Homebrew:
 brew install tanguc/tap/ay
 ay login
 ```
+
+## What it asks
+
+Choose with Up, Down and Enter. Ctrl-C at the first question leaves, and nothing is installed.
+
+| Question | What to do |
+| --- | --- |
+| Which account do you want to use? | Choose Claude, ChatGPT / Codex or GitHub Copilot. Copilot also asks where your GitHub is |
+| Claude Code is not on this Mac. Install it? | Press Enter for yes. You see this only when it is missing |
+| To sign in to Claude, open this link in your browser | Press Enter, sign in, come back. Copilot shows a code to type there |
+| Name this account | Type a short name, such as `work`. It becomes part of the command |
+| Which models should ay-claude-work use? | Press Enter. You can [change them later](/docs/models/) |
+| Add another account? | Press Enter for no. `ay login` adds one at any time |
+
+</AskOrDo>
 
 <Flow
   title="From the command to the first answer"
@@ -33,19 +55,6 @@ ay login
     { say: 'From now on, one command starts Claude Code on this account.', do: [{ type: ['term', '$ ay-claude-work'] }, { type: ['term', '❯ What does this project do?'] }, { go: 'term>gw>work' }, { set: { work: { tone: 'on' } } }, { go: 'work>gw>term' }, { type: ['term', '✓ It is a small web shop'] }] },
   ]}
 />
-
-## What it asks
-
-Choose with Up, Down and Enter. Ctrl-C at the first question leaves, and nothing is installed.
-
-| Question | What to do |
-| --- | --- |
-| Which account do you want to use? | Choose Claude, ChatGPT / Codex or GitHub Copilot. Copilot also asks where your GitHub is |
-| Claude Code is not on this Mac. Install it? | Press Enter for yes. You see this only when it is missing |
-| To sign in to Claude, open this link in your browser | Press Enter, sign in, come back. Copilot shows a code to type there |
-| Name this account | Type a short name, such as `work`. It becomes part of the command |
-| Which models should ay-claude-work use? | Press Enter. You can [change them later](/docs/models/) |
-| Add another account? | Press Enter for no. `ay login` adds one at any time |
 
 ## Start Claude Code
 

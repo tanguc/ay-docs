@@ -5,20 +5,34 @@ description: Port, routing, plugins, files, and the way back to earlier settings
 
 import { Steps, Aside } from '@astrojs/starlight/components';
 import Office from '../../components/Office.astro';
+import AskOrDo from '../../components/AskOrDo.astro';
+import ForAgent from '../../components/ForAgent.astro';
 
-Change what you can in the back office, on <Office to="/settings">Settings</Office> and <Office to="/routing">Routing</Office>. The rest is in one file:
+Most settings are switches in the back office, on <Office to="/settings">Settings</Office> and <Office to="/routing">Routing</Office>. The rest is in one file, `~/.config/ay-gateway/config.yaml`.
+
+<ForAgent>
+Don't edit the file. Read with the tool `config_get` and write with `config_set`: `path` is `routing/retry/request-retry`, `value` is `2`. A list is replaced whole. Never send back text from `config_yaml_get`, its keys are masked.
+
+- One account until it is full: `routing_set` with `fill-first`. It counts only for keys whose `answers.order` in `consumers_list` is `gateway`. Tell the user which keys have another order.
+- Proxy: test it first with `curl -sS -o /dev/null -x <proxy> https://api.anthropic.com`. A wrong one stops every answer, yours too.
+- Earlier settings: `config_versions_list`, then `config_version_diff`. Tell the user what changes, and after a yes `config_version_restore`. For a broken file: `config_file_check`, then `config_file_put_back`.
+- No tool restarts the gateway. Use the command below, after a yes.
+</ForAgent>
+
+<AskOrDo page="gateway-settings" asks={[
+  "Put the gateway on port 8400. Another program needs 8317.",
+  "Use one account until it is full, then the next. Try a failed request again twice.",
+  "Send everything the gateway does through my proxy, socks5://127.0.0.1:1080.",
+  "Go back to the gateway settings of yesterday.",
+]}>
+
+## Change the file
 
 ```sh
 open -e ~/.config/ay-gateway/config.yaml
 ```
 
-A change works a moment after you save. These need a restart: `server.host`, `server.port`, `server.tls` and `server.trusted-proxies`. Click <Office to="/settings?restart">Restart</Office>, or type:
-
-```sh
-launchctl kickstart -k gui/$(id -u)/com.tanguc.ay-gateway
-```
-
-## An example
+Add lines to the blocks you have, because a block such as `server:` may be there only once:
 
 ```yaml
 config-version: 8
@@ -41,7 +55,81 @@ observability:
     error-request-logs: true   # keep failed requests, with their text
 ```
 
-Your file already has blocks such as `server:`. Add lines to them, because a block may be there only once.
+A change works a moment after you save.
+
+## Restart the gateway
+
+Only `server.host`, `server.port`, `server.tls` and `server.trusted-proxies` need it. Click <Office to="/settings?restart">Restart</Office>, or type:
+
+```sh
+launchctl kickstart -k gui/$(id -u)/com.tanguc.ay-gateway
+```
+
+## Another port
+
+<ForAgent>
+Every open session ends with this, probably yours too. So ask first, and tell the user: wait two minutes, open a new terminal, and go on with the usual command and `-c`, such as `ay-claude-work -c`. Do step 1, then steps 2 to 4 with this script, which goes on without you:
+
+```sh
+cat > /tmp/ay-port.sh <<'END'
+set -eo pipefail
+P=8400
+cp ~/.config/ay/config.yaml ~/.config/ay/config.yaml.before-port
+cp ~/.config/ay-gateway/config.yaml ~/.config/ay-gateway/config.yaml.before-port
+curl -fsSL https://ay.sergentanguc.com/download | bash -s -- --port $P --yes --no-login --no-claude-code
+/usr/bin/sed -i '' "/^ *url:/s/127.0.0.1:8317/127.0.0.1:$P/" ~/.config/ay/config.yaml
+/usr/bin/sed -i '' "s/^\( *port: \)8317$/\1$P/" ~/.config/ay-gateway/config.yaml
+launchctl kickstart -k gui/$(id -u)/com.tanguc.ay-gateway
+sleep 10
+~/.local/bin/ay doctor
+END
+nohup bash /tmp/ay-port.sh > /tmp/ay-port.txt 2>&1 &
+```
+
+The result is in `/tmp/ay-port.txt`. If the installer refuses the port, nothing has changed. Steps 5 and 6 are for the user.
+</ForAgent>
+
+<Steps>
+
+1. Update first with `ay upgrade`. A new version in the next step could undo the new port.
+2. Tell the installer, or its next update fails:
+
+   ```sh
+   curl -fsSL https://ay.sergentanguc.com/download | bash -s -- --port 8400
+   ```
+
+3. Change 8317 where it still stands: `server.port` in this file, and `url` in `~/.config/ay/config.yaml`.
+4. Restart the gateway with the command above, and start your sessions again.
+5. Set `http://localhost:8400` in [ay-bar](/docs/ay-bar/) and in the menu **Back office** at the top of this page.
+6. Give your [apps](/docs/apps/) and [agents](/docs/mcp/) the new address.
+
+</Steps>
+
+## A plugin of your own
+
+Put the file into `~/.local/share/ay-gateway/plugins/darwin/arm64/` (`amd64` on an Intel Mac). For `my-plugin.dylib`:
+
+```yaml
+plugins:
+  enabled: true
+  configs:
+    my-plugin:
+      enabled: true            # false switches it off
+```
+
+## Go back to earlier settings
+
+In <Office to="/settings#earlier">Earlier settings</Office>, click **Look** next to a version, read what changes, then click **Go back**. The gateway keeps the last 10. Keys, people, the admin key and the address stay as they are now.
+
+If the file has a mistake, the gateway goes on with the last good settings, but it can't restart. Find the line, or put the good settings back:
+
+```sh
+pbcopy < ~/.config/ay/main.management-key   # copies the admin key
+ay-gateway config check                     # paste the key when it asks
+ay-gateway config put-back
+```
+
+</AskOrDo>
 
 ## In the back office
 
@@ -78,22 +166,6 @@ The first six are on **Routing**, the others on **Settings**. Keys have [their o
 
 Every other name, with its explanation, is in [config.example.yaml](https://github.com/tanguc/ay-gateway/blob/main/config.example.yaml).
 
-## Another port
-
-<Steps>
-
-1. Tell the installer, or its next update fails:
-
-   ```sh
-   curl -fsSL https://ay.sergentanguc.com/download | bash -s -- --port 8400
-   ```
-
-2. Change 8317 where it still stands: `server.port` in this file, `url` in `~/.config/ay/config.yaml`, and the address in [ay-bar](/docs/ay-bar/).
-3. Restart the gateway with the command above.
-4. Set `http://localhost:8400` in the menu **Back office** at the top of this page.
-
-</Steps>
-
 ## Plugins
 
 A plugin adds something to the gateway. See yours in <Office to="/settings#plugins">Settings, Plugins</Office>.
@@ -103,31 +175,9 @@ A plugin adds something to the gateway. See yours in <Office to="/settings#plugi
 | ay-bulkhead | `account-scope` | Keeps each key to its accounts. `ay login` switches it on |
 | ay-logbook | `archive` | [Keeps every conversation](/docs/logbook/) |
 
-A plugin of your own is a file in `~/.local/share/ay-gateway/plugins/darwin/arm64/` (`amd64` on an Intel Mac). For `my-plugin.dylib`:
-
-```yaml
-plugins:
-  enabled: true
-  configs:
-    my-plugin:
-      enabled: true            # false switches it off
-```
-
 <Aside type="caution" title="Leave ay-bulkhead on">
 After `ay login`, the gateway answers nobody without it. That is why **Settings** has no switch for it.
 </Aside>
-
-## Go back to earlier settings
-
-In <Office to="/settings#earlier">Earlier settings</Office>, click **Look** next to a version, read what changes, then click **Go back**. The gateway keeps the last 10. Keys, people, the admin key and the address always stay as they are now.
-
-If the file has a mistake, the gateway goes on with the last good settings, but it can't restart. Find the line, or put the good settings back:
-
-```sh
-pbcopy < ~/.config/ay/main.management-key   # copies the admin key
-ay-gateway config check                     # paste the key when it asks
-ay-gateway config put-back
-```
 
 ## Files it writes
 

@@ -6,8 +6,10 @@ description: Let a second account go on when the first one is at its limit.
 import { Steps } from '@astrojs/starlight/components';
 import Office from '../../components/Office.astro';
 import Flow from '../../components/Flow.astro';
+import AskOrDo from '../../components/AskOrDo.astro';
+import ForAgent from '../../components/ForAgent.astro';
 
-One key, two accounts: when the first is full, the second goes on. You make this command once, below.
+One key, two accounts: when the first is full, the second goes on. You make this command once.
 
 ```sh
 ay-claude-hybrid
@@ -52,6 +54,22 @@ ay-claude-hybrid
   ]}
 />
 
+<ForAgent>
+`consumers_list` has the keys, and under the keys `work` and `personal` the `id` of each account. One is missing? [Add it](/docs/providers/).
+
+- No key has both yet: `consumer_create` with `name` `claude-hybrid`, `accounts` (the ids, the first answers first), `order` and `users` `["me"]`. Then `~/.local/bin/ay sync` makes the command. Nobody needs the key in the answer. The error `choose_person`: the user [opens the back office once](/docs/back-office/), then try again.
+- A key has both: `consumer_set_accounts` with its `name` and the new `order`.
+- `order` is `fill-first` (one after the other), `in-turn` or `by-share`, with `accounts` as `[{"id": "...", "share": 75}, {"id": "...", "share": 25}]`.
+- **Stay on one account**: `config_set`, `path` `routing/session-affinity`, `value` `true`. It counts for all keys.
+</ForAgent>
+
+<AskOrDo page="two-accounts" asks={[
+  "When my Work account is at its limit, go on with Personal. Give me one command for both.",
+  "Let Work and Personal take turns, so that both last longer.",
+  "Work is the bigger plan. Give it 75% of my requests and Personal 25%.",
+  "Keep each conversation on one account, also when my accounts take turns.",
+]}>
+
 ## Say yes when you sign in
 
 Run `ay login` and add your second Claude account. `ay` asks this only then, with No selected. Choose Yes.
@@ -66,16 +84,18 @@ When Work is at its limit, go on with Personal?
 
 <Steps>
 
-1. Open <Office to="/keys?new">New key</Office> and name it `both`.
+1. Open <Office to="/keys?new">New key</Office> and name it `claude-hybrid`.
 2. Under **Accounts**, tick both.
 3. Under **How they take turns**, choose **One after the other**. The first in the list answers first.
-4. Under **Who uses it**, tick **Me** to get the command `ay-both`.
+4. Under **Who uses it**, tick **Me** to get the command `ay-claude-hybrid`.
 5. Under **Expires**, choose **Never**, or the key ends after 90 days.
 6. Click **Make the key**. Then run `ay sync` in a terminal to get the command.
 
 </Steps>
 
 To change it later, open it in <Office to="/keys">Keys</Office> and click **Change**.
+
+</AskOrDo>
 
 ## Four ways to take turns
 
@@ -139,6 +159,6 @@ The request is refused, with the limit that ends first:
 You've hit your 5-hour limit · resets in 2h 10m
 ```
 
-Wait, or click **Change** on the key and turn on **Go on with another model**.
+Wait, or let the key [go on with another model](/docs/models/#the-account-is-full-use-another-model).
 
 Next: [see who answers right now](/docs/who-answers/), or [all details on GitHub](https://github.com/tanguc/ay/blob/main/docs/accounts.md#a-key-for-two-claude-accounts).

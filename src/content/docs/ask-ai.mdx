@@ -4,6 +4,8 @@ description: Ask about your gateway in your own words, and accept a change befor
 ---
 
 import { Steps } from '@astrojs/starlight/components';
+import AskOrDo from '../../components/AskOrDo.astro';
+import ForAgent from '../../components/ForAgent.astro';
 import Office from '../../components/Office.astro';
 import Flow from '../../components/Flow.astro';
 
@@ -24,6 +26,26 @@ Ask about your gateway in your own words, or say what to change. Nothing changes
   ]}
 />
 
+<ForAgent>
+
+**You, the agent:** everybody's questions go to the accounts that answer, so ask which ones if the user did not say. Then:
+
+1. `consumer_create` with `name` `ask-ai` and `accounts`, each one by its id from `consumers_list`. Add `tokens_per_day` if the user wants a limit. Nobody needs this key, so don't show it.
+2. `consumer_setup` with `name` `ask-ai` lists the `models` it can use. Let the user pick one that can use tools.
+3. `config_set` with `path` `management/ask-ai` and `value` `{"consumer": "ask-ai", "model": "THE_MODEL", "per-day": 100}`. It works without a restart.
+4. Check with `consumer_who_answers`, with that `name` and `model`.
+
+Another model or number: read `management/ask-ai` with `config_get`, then `config_set` with all three values, since it replaces everything. Off: `config_delete` with the same `path`. What it used: `usage_stats` with `consumer` `ask-ai` and `from`. You can't use the chat itself, it is only in the back office.
+
+</ForAgent>
+
+<AskOrDo page="ask-ai" asks={[
+  "Turn on Ask AI in the back office of my gateway. My Personal account may answer, at most 20 questions a day for each person.",
+  "Let Ask AI use a cheaper model.",
+  "How much did Ask AI use this month?",
+  "Turn Ask AI off.",
+]}>
+
 ## Turn it on
 
 Only an owner, or somebody signed in with the admin key, can do this.
@@ -37,6 +59,8 @@ Only an owner, or somebody signed in with the admin key, can do this.
 5. Click **Save** and confirm.
 
 </Steps>
+
+</AskOrDo>
 
 Each question uses the accounts of that key. A key of its own lets you see in [Usage](/docs/usage/) what Ask AI needs.
 

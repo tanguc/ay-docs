@@ -6,6 +6,8 @@ description: Reach one gateway from every machine you own.
 import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
 import Office from '../../components/Office.astro';
 import Flow from '../../components/Flow.astro';
+import AskOrDo from '../../components/AskOrDo.astro';
+import ForAgent from '../../components/ForAgent.astro';
 
 Your second Mac uses the accounts of your gateway. You don't sign in to them again.
 
@@ -30,6 +32,33 @@ Your second Mac uses the accounts of your gateway. You don't sign in to them aga
 |---|---|---|
 | **https address** | [Your gateway's own address](/docs/remote/), such as `https://ay.example.com` | On every Mac, also one with its own AyStack |
 | **SSH tunnel** | A private line to your Mac at home, while a window stays open | Only on a Mac without its own gateway |
+
+<ForAgent>
+Ask which computer this is. The tools work only on the one with the gateway.
+
+**The one with the gateway.** Step 2 is the tool `consumer_change_users`: `name` from `consumers_list`, `add: ["me"]`. `choose_person` means: step 1 is missing. Steps 1 and 3 are for the user.
+
+**The other Mac.** No `ay` there is normal: don't follow `agent.md`. Ask whether Claude Code should ask before it runs commands. Install with `--components ay --yes --no-login`, and `--ask-permissions` after a yes. Then connect in the background, and show the user the code and link from the file. It is done at `Connected as`:
+
+```sh
+nohup ~/.local/bin/ay connect https://ay.example.com < /dev/null > /tmp/ay-connect.txt 2>&1 &
+```
+
+The tunnel, before that. If SSH refuses, the user opens it:
+
+```sh
+ssh -f -N -o BatchMode=yes -o ExitOnForwardFailure=yes -L 8317:127.0.0.1:8317 ada@mac-mini.local
+```
+
+**A lost computer.** First the user clicks **Take away**, or it gets the new keys too. Then renew the keys that name this user under `users` in `consumers_list`, with `--yes`.
+</ForAgent>
+
+<AskOrDo page="another-computer" note="The first two are for the other Mac, the last two for the computer with the gateway." asks={[
+  "Connect this Mac to my AyStack gateway at https://ay.example.com.",
+  "Connect this Mac through SSH to the AyStack gateway on my Mac at home, ada@mac-mini.local.",
+  "Let my other Mac use my Work and Personal accounts.",
+  "I lost my laptop. Help me lock it out of AyStack.",
+]}>
 
 ## On the computer with the gateway
 
@@ -65,7 +94,7 @@ Your second Mac uses the accounts of your gateway. You don't sign in to them aga
    </TabItem>
    <TabItem label="SSH tunnel">
 
-   Open the tunnel to the Mac at home, and leave this window open:
+   Open the tunnel, and leave this window open:
 
    ```sh
    ssh -N -L 8317:127.0.0.1:8317 ada@mac-mini.local
@@ -106,7 +135,7 @@ A new install turns the permission prompts of Claude Code off. [Turn them on](/d
 
 ## Get new keys
 
-`ay` looks for them at every start. To look at other times:
+`ay` looks at every start. To look at other times:
 
 ```sh
 ay sync                   # now
@@ -141,6 +170,8 @@ This removes the keys and commands of that gateway. For the tunnel, type `main` 
 ```sh
 ay disconnect https://ay.example.com
 ```
+
+</AskOrDo>
 
 ## When the gateway can't be reached
 

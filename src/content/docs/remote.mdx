@@ -4,6 +4,8 @@ description: Your own address, with https and sign-in.
 ---
 
 import { Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+import AskOrDo from '../../components/AskOrDo.astro';
+import ForAgent from '../../components/ForAgent.astro';
 import Office from '../../components/Office.astro';
 import Flow from '../../components/Flow.astro';
 
@@ -29,6 +31,43 @@ Your gateway at your own address. You reach it from everywhere. Nobody else gets
 |---|---|
 | A server | Debian 12, Ubuntu 24.04 or newer, with SSH and 2 GB of free disk |
 | A name | `ay.example.com` on this page. Its DNS record points to the server |
+
+<ForAgent>
+
+**You, the agent:** you work on the user's computer and reach the server over SSH. `HOST` below is their login, such as `ada@203.0.113.5`. Write their address in place of `ay.example.com` everywhere. A link to `http://localhost:8317/admin` means `https://ay.example.com/admin` on this page.
+
+A gateway is there already, and they want a backup, an update or help? Go to "Backup, update, logs". For a new one, look first and change nothing:
+
+```sh
+ssh -o BatchMode=yes HOST 'grep PRETTY /etc/os-release; uname -m; df -h /; sudo -n true && echo sudo-ok; sudo -n ss -ltnp | grep -E ":(80|443|8317) "; sudo -n ls /var/lib/ay-gateway'
+ssh -G HOST | grep '^port '
+dig +short ay.example.com
+```
+
+- SSH fails or `sudo-ok` is missing: you can't type passwords. The user has to log in once with an SSH key, or allow `sudo` without a password.
+- Something listens on 80, 443 or 8317, or `/var/lib/ay-gateway` is there: the server is not empty. Stop and ask.
+- `dig` does not show the address of the server: ask the user to add an A record where they bought the name. Step 3 needs it.
+
+Send each block of steps 1 to 3 like this, with `run` defined in the same call. It stops at the first error. Step 1 takes some minutes.
+
+```sh
+run() { ssh HOST 'f=$(mktemp) && cat > $f && sudo env DEBIAN_FRONTEND=noninteractive bash -e $f < /dev/null; rc=$?; rm -f $f; exit $rc'; }
+run <<'STEP'
+the block goes here
+STEP
+```
+
+- Step 1 worked when it says `: OK` after the name of the download and lists two files.
+- Step 2 worked when `ssh HOST 'curl -s http://127.0.0.1:8317/v1/models'` says `Missing API key`. Never run it twice: it makes new keys.
+- In step 3 take Caddy, because certbot asks questions. If SSH is not on port 22, allow its port in place of `OpenSSH`, or nobody gets in any more.
+
+</ForAgent>
+
+<AskOrDo page="remote" asks={[
+  "Set up an AyStack gateway on my empty server ada@203.0.113.5, with the address ay.example.com, and connect this computer to it.",
+  "Make a backup of the gateway on my server ada@203.0.113.5, then update it.",
+  "The gateway on my server ada@203.0.113.5 does not answer any more. Find out why.",
+]} note="Three things stay with you: point the name to the server, choose your password, sign in to your accounts.">
 
 ## 1. Install the gateway
 
@@ -61,7 +100,7 @@ ls -l /usr/local/bin/ay-gateway /var/lib/ay-gateway/plugins/account-scope.so
 
 ## 2. Start it as a service
 
-Put your address in the first line. Keep the admin key it prints, the master password: you see it only once.
+Put your address in the first line. The admin key, the master password, goes to a file only `root` can read.
 
 ```sh
 NAME=ay.example.com
@@ -69,6 +108,7 @@ NAME=ay.example.com
 useradd --system --home-dir /var/lib/ay-gateway --shell /usr/sbin/nologin ay-gateway
 chmod -R go= /var/lib/ay-gateway   # before the keys are in it
 ADMIN_KEY=$(openssl rand -hex 32)
+(umask 077; echo "$ADMIN_KEY" > /root/ay-admin-key)
 cat > /var/lib/ay-gateway/config.yaml <<EOF
 config-version: 8
 server:
@@ -112,7 +152,6 @@ WantedBy=multi-user.target
 EOF
 chown -R ay-gateway:ay-gateway /var/lib/ay-gateway
 systemctl enable --now ay-gateway
-echo "Admin key: $ADMIN_KEY"
 ```
 
 ## 3. Put https in front
@@ -175,7 +214,7 @@ Close the other ports:
 apt-get install -y ufw
 ufw allow OpenSSH &&     # SSH on another port? Allow that one instead
   ufw allow 80,443/tcp &&
-  ufw enable
+  ufw --force enable
 ```
 
 ## 4. Make yourself the owner
@@ -190,11 +229,28 @@ The first sign-in works only on the server itself. SSH takes you there.
    ssh -N -L 9000:127.0.0.1:8317 ada@ay.example.com   # ada: your user name on the server
    ```
 
-2. Open `http://localhost:9000/admin`, paste the admin key and click **Next**.
-3. Choose a user name and a password. Click **Save and start** and paste the key again.
-4. From now on, use `https://ay.example.com/admin`. For the links on this page, set it in the menu **Back office** above.
+2. On the server, show the admin key with `cat /root/ay-admin-key`. Save it in your password manager.
+3. Open `http://localhost:9000/admin`, paste the admin key and click **Next**.
+4. Choose a user name and a password. Click **Save and start** and paste the key again.
+5. From now on, use `https://ay.example.com/admin`. For the links on this page, set it in the menu **Back office** above.
 
 </Steps>
+
+<ForAgent>
+
+**You, the agent:** open the tunnel and the page, and put the key in the user's clipboard. Never print it.
+
+```sh
+ssh -fNM -S ~/.ssh/ay-tunnel -o ExitOnForwardFailure=yes -L 9000:127.0.0.1:8317 HOST > /dev/null 2>&1
+ssh HOST 'sudo cat /root/ay-admin-key' | tr -d '\n' | pbcopy
+open http://localhost:9000/admin
+```
+
+Tell the user: the key is in your clipboard, paste it where the page asks for it (twice), save it in your password manager, and choose a name and a password. The password is not for you. They are done when `curl -s http://localhost:9000/admin/api/entry` says `"people":true`. Then clean up with `pbcopy < /dev/null; ssh -S ~/.ssh/ay-tunnel -O exit HOST`.
+
+Step 5 is for the user too: open `https://ay.example.com/admin/accounts?add` for them, tell them the four steps, and wait.
+
+</ForAgent>
 
 ## 5. Add your accounts
 
@@ -222,21 +278,17 @@ Sign in, compare the code, type your password and click **Connect it**. Then sta
 ay-claude-work
 ```
 
-## What is open to the internet
+<ForAgent>
 
-| | Who gets in |
-|---|---|
-| Models, for apps and Claude Code | Only with a key |
-| Back office | User name and password. 5 wrong ones: 30 minutes wait |
-| `ay connect` | Anybody can ask for a code. It gives nothing without your yes |
-| Admin key | Refused from outside, also the right one |
-| Port 8317 | Closed. Only the server itself reaches it |
+**You, the agent:** if `~/.local/bin/ay` is missing, add `--yes --no-login` to the first command. Then start this in the background, because it waits for the user:
 
 ```sh
-# check it from your laptop
-curl https://ay.example.com/v1/models       # {"error":"Missing API key"}
-curl -m 5 http://ay.example.com:8317        # no connection
+nohup ~/.local/bin/ay connect https://ay.example.com --no-browser > /tmp/ay-connect.txt 2>&1 &
 ```
+
+Read the file after a few seconds and give the user the code and the link. They have 10 minutes. It worked when the file says `Connected as` and names a command such as `ay-claude-work`. At the end run the two checks of the last section.
+
+</ForAgent>
 
 ## Backup, update, logs
 
@@ -252,6 +304,19 @@ systemctl restart ay-gateway
 # what it says
 journalctl -u ay-gateway -f
 ```
+
+<ForAgent>
+
+**You, the agent:** a restart stops answers that are on their way, so ask before a backup or an update. Send the lines with `run` from above, and check afterwards as after step 2. Leave out `-f` in `journalctl`, or it never ends: use `-n 50 --no-pager`. No answer from outside? Look at `systemctl status ay-gateway caddy` and `journalctl -u caddy`. If both run well, the firewall of the hosting company may block 80 and 443, which only the user can open.
+
+The tools of the gateway on the server, such as `accounts_list`, work with this `gw` in place of the one at the top. The admin key stays on the server.
+
+```sh
+gw() { printf %s "$1" | ssh HOST 'sudo bash -c "curl -s http://127.0.0.1:8317/mcp -H @<(printf \"Authorization: Bearer \"; cat /root/ay-admin-key) -H \"Content-Type: application/json\" -H \"Accept: application/json, text/event-stream\" -d @-"'; }
+gw '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"accounts_list","arguments":{}}}'
+```
+
+</ForAgent>
 
 ## Or open the gateway on your Mac
 
@@ -270,6 +335,24 @@ management:
 ```sh
 # then restart it
 launchctl kickstart -k gui/$(id -u)/com.tanguc.ay-gateway
+```
+
+</AskOrDo>
+
+## What is open to the internet
+
+| | Who gets in |
+|---|---|
+| Models, for apps and Claude Code | Only with a key |
+| Back office | User name and password. 5 wrong ones: 30 minutes wait |
+| `ay connect` | Anybody can ask for a code. It gives nothing without your yes |
+| Admin key | Refused from outside, also the right one |
+| Port 8317 | Closed. Only the server itself reaches it |
+
+```sh
+# check it from your laptop
+curl https://ay.example.com/v1/models       # {"error":"Missing API key"}
+curl -m 5 http://ay.example.com:8317        # no connection
 ```
 
 Next: [more computers](/docs/another-computer/), [more people](/docs/people/#invite-ada). All rules: [admin-people.md](https://github.com/tanguc/ay-gateway/blob/main/docs/admin-people.md#when-it-opens-on-other-devices).

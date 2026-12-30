@@ -6,6 +6,8 @@ description: Two lines of code for the OpenAI, Anthropic and Gemini libraries.
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 import Office from '../../components/Office.astro';
 import Flow from '../../components/Flow.astro';
+import AskOrDo from '../../components/AskOrDo.astro';
+import ForAgent from '../../components/ForAgent.astro';
 
 Your code can use your accounts through the gateway. Change two things: the address and the key.
 
@@ -14,12 +16,6 @@ Your code can use your accounts through the gateway. Change two things: the addr
 | OpenAI format | `http://127.0.0.1:8317/v1` | `https://ay.example.com/v1` |
 | Anthropic format | `http://127.0.0.1:8317` | `https://ay.example.com` |
 | Gemini format | `http://127.0.0.1:8317` | `https://ay.example.com` |
-
-[Make a key](/docs/keys/) for the app and put it into `AY_KEY`:
-
-```sh
-export AY_KEY="<the key>"
-```
 
 <Flow
   title="The model name decides who answers"
@@ -34,6 +30,37 @@ export AY_KEY="<the key>"
     { say: 'Same code, another model name. Now **Claude** answers, and the gateway translates.', do: [{ set: { gpt: { tone: '' } } }, { type: ['app', '❯ model="claude-opus-5-6"'] }, { go: 'app>gw' }, { set: { gw: { note: 'translates' } } }, { go: 'gw>claude' }, { set: { claude: { tone: 'on' } } }, { go: 'claude>gw>app' }, { type: ['app', '✓ Hello from Claude'] }] },
   ]}
 />
+
+<ForAgent>
+Ask first: which account, a daily limit or none, where the app runs. `127.0.0.1` works only on the Mac with the gateway.
+
+1. Make the key unseen. `ay list` has the account names. `.env` must be in `.gitignore`. For Codex, write `export AY_KEY=` into `~/.zshrc` instead:
+
+   ```sh
+   K=$(~/.local/bin/ay key add my-app --accounts claude-work) && printf '\nAY_KEY=%s\n' "$K" >> .env
+   ~/.local/bin/ay key limits my-app --per-day 3M
+   ```
+
+2. The tool `consumer_setup` (`name`: `my-app`) lists the addresses and models of this key. Keep the model of the code if it is there, else ask which one to take.
+3. Change address and key where the code makes its client. Then send one short request through the app.
+
+After an error, `request_tries` (`consumer`: the name of the key) says who refused and why. In Cursor, the user types the values.
+</ForAgent>
+
+<AskOrDo page="apps" asks={[
+  "Make this project use my AyStack accounts. Give it its own key, at most 3 million tokens a day.",
+  "This project calls OpenAI. Let my Claude account answer instead, through AyStack.",
+  "Let Codex on this Mac use my ChatGPT account in AyStack.",
+  "This app gets an error from AyStack. Find out why and fix it.",
+]}>
+
+## Make a key
+
+[Make a key](/docs/keys/) for the app and put it into `AY_KEY`:
+
+```sh
+export AY_KEY="<the key>"
+```
 
 ## Which models can it use?
 
@@ -215,7 +242,7 @@ If the key has no Claude account, add `--model gpt-6-luna`, or another name from
 </TabItem>
 <TabItem label="Codex">
 
-In `~/.codex/config.toml`, the first two lines at the top of the file:
+Put the line `export AY_KEY=...` into `~/.zshrc`, so that every new terminal has it. Then in `~/.codex/config.toml`, the first two lines at the top of the file:
 
 ```toml
 model_provider = "ay"
@@ -251,6 +278,8 @@ Cursor sends requests through its own servers, so `127.0.0.1` can't work.
 
 </TabItem>
 </Tabs>
+
+</AskOrDo>
 
 ## When it says no
 

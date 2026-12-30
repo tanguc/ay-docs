@@ -6,6 +6,8 @@ description: An archive of all requests and answers, on your own disk.
 import { Aside, Steps } from '@astrojs/starlight/components';
 import Office from '../../components/Office.astro';
 import Flow from '../../components/Flow.astro';
+import AskOrDo from '../../components/AskOrDo.astro';
+import ForAgent from '../../components/ForAgent.astro';
 
 ay-logbook keeps a copy of every request and answer that goes through your gateway. It is an extra part for the Mac, and off until you set it up.
 
@@ -36,6 +38,35 @@ ay-logbook keeps a copy of every request and answer that goes through your gatew
 <Aside type="caution">
 A password you paste into a chat is in the archive too, as readable text.
 </Aside>
+
+## How big it gets
+
+It grows fast: each request holds the whole conversation so far. Nothing is deleted for you.
+
+| Limit | |
+|---|---|
+| Archive | 25 GB at most, then it stops keeping copies |
+| Waiting copies, when its writer is down | 5 GB at most |
+| Free space it leaves on the disk | 20 GB |
+
+Other sizes, or another disk: [all settings](https://github.com/tanguc/ay-logbook/blob/main/docs/configuration.md#archiveyaml).
+
+<ForAgent>
+- Skip step 1 if `~/.config/llm-archive/archive.yaml` exists: it would be overwritten.
+- Step 2 restarts the gateway and cuts off answers in other windows. Ask first.
+- The installer says it kept `config.yaml`? Use the tool `plugin_config_set` with `{"id": "archive", "config": {"enabled": true, "settings_file": "/Users/ada/.config/llm-archive/archive.yaml"}}` and the user's own folder.
+- Check: `plugins_list` shows `archive` with `registered` and `effective_enabled` true.
+- Off and on: `plugin_set_enabled` with `{"id": "archive", "enabled": false}`.
+- Each request holds the whole conversation, so a search gives many hits, yours too. The oldest is the one where it was asked. Open only that: what you read goes to your AI provider.
+- Before you delete, say how many files and how old, and ask.
+</ForAgent>
+
+<AskOrDo page="logbook" asks={[
+  "Keep a copy of all my AyStack conversations on this Mac.",
+  "Find the conversation from last week where I asked about the login page, and show me the answer.",
+  "How big is my AyStack archive? Delete what is older than 30 days.",
+  "Stop keeping my conversations for now. I want to turn it on again later.",
+]}>
 
 ## Turn it on
 
@@ -94,15 +125,7 @@ jq -rj --arg id 'NUMBER' 'select(.capture_id==$id and .event_type=="response")
   sed -n 's/^data: //p' | jq -rj '.delta.text? // empty'
 ```
 
-## How big it gets
-
-It grows fast: each request holds the whole conversation so far. Nothing is deleted for you.
-
-| Limit | |
-|---|---|
-| Archive | 25 GB at most, then it stops keeping copies |
-| Waiting copies, when its writer is down | 5 GB at most |
-| Free space it leaves on the disk | 20 GB |
+## Delete old ones
 
 ```sh
 # how big it is
@@ -111,8 +134,6 @@ du -sh ~/.local/share/llm-archive
 # delete what is older than 30 days
 find ~/.local/share/llm-archive/queue -name 'ready-*.archive' -mtime +30 -delete
 ```
-
-Other sizes, or another disk: [all settings](https://github.com/tanguc/ay-logbook/blob/main/docs/configuration.md#archiveyaml).
 
 ## Send it to another machine
 
@@ -147,5 +168,7 @@ To delete what was kept, turn it off, wait a minute, then:
 ```sh
 rm ~/.local/share/llm-archive/queue/*.archive
 ```
+
+</AskOrDo>
 
 [Remove AyStack](/docs/updates/) leaves the archive on your disk.

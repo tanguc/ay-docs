@@ -4,6 +4,34 @@ description: Find the message on your screen, and the command that fixes it.
 ---
 
 import Office from '../../components/Office.astro';
+import AskOrDo from '../../components/AskOrDo.astro';
+import ForAgent from '../../components/ForAgent.astro';
+
+Find out what is wrong first. Then fix that one thing.
+
+<ForAgent>
+Look in this order and change nothing yet:
+
+1. `ay doctor`. A `FAIL` line often ends with the fix.
+2. `ay logs`: the errors of the last 24 hours.
+3. The gateway doesn't answer: `tail -50 ~/Library/Logs/ay-gateway/gateway.err.log`.
+4. It answers: the tools `accounts_list` (`state`), `request_tries`, and for one key `consumer_who_answers`.
+
+Do the one fix that the tables below name for the message. Then run `ay doctor` again.
+
+- Without asking: start a gateway that doesn't answer.
+- Ask first: any other restart, install, change, or stopping a program.
+- Never: `ay uninstall`, deleting sign-ins or settings, posting a report.
+- Only the user: signing in (`ay login claude-work --yes` in the background prints the link), passwords, payments, System Settings.
+- No row fits: stop and say what you found.
+</ForAgent>
+
+<AskOrDo page="troubleshooting" note="The agent doesn't answer either? Start Claude Code with <code>claude</code>, not with <code>ay</code>." asks={[
+  "AyStack doesn't work. Find out why and fix it.",
+  "My app gets errors from AyStack since this morning. Find out why, and tell me before you change anything.",
+  "ay-bar shows no numbers. Fix it.",
+  "Write a report about my problem with AyStack that I can post on GitHub.",
+]}>
 
 Run this first. It changes nothing and says what is wrong:
 
@@ -26,6 +54,8 @@ FAIL gateway main http://127.0.0.1:8317: ... connection refused
 An account that is full or signed out can still be `ok` here. <Office to="/accounts">Accounts</Office> shows its real state.
 
 Then press Cmd-F and search this page for the words on your screen.
+
+</AskOrDo>
 
 ## Installing
 

@@ -29,7 +29,10 @@ export function plain(body: string, site: string): string {
     .replace(/<Card\b([^>]*)>([\s\S]*?)<\/Card>/g, (_, a, text) => `**${attr(a, 'title')}**\n${flat(text.trim())}`)
     .replace(/<Aside\b([^>]*)>([\s\S]*?)<\/Aside>/g, (_, a, text) => `> **${attr(a, 'title') || (attr(a, 'type') === 'caution' ? 'Caution' : 'Note')}:** ${text.trim().replace(/\n/g, '\n> ')}`)
     .replace(/<\/?ForAgent>/g, '')
-    .replace(/\]\(\/docs\/([a-z-]+)\/(#[^)]*)?\)/g, `](${site}/docs/$1.md)`)
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, 'Picture: $1')
+    .replace(/<a\b([^>]*)>([\s\S]*?)<\/a>/g, (_, a, text) => `[${text.replace(/<\/?[a-z][^>]*>/g, '')}](${attr(a, 'href')})`)
+    .replace(/<code\b[^>]*>([\s\S]*?)<\/code>/g, '`$1`').replace(/<br\s*\/?>/g, ' ')
+    .replace(/\]\(\/docs\/([a-z-]+)\/(#[^)]*)?\)/g, (_, page, at = '') => `](${site}/docs/${page}.md${at})`)
     .replace(/\]\(\/docs\/(#[^)]*)?\)/g, `](${site}/docs/index.md)`)
     .replace(/\u0000(\d+)\u0000/g, (_, i) => kept[Number(i)]);
   return s.replace(/[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n').trim() + '\n';

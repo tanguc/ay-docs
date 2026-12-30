@@ -7,10 +7,39 @@ import { Aside } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import Flow from '../../components/Flow.astro';
 import claude from '../../assets/ay-bar/claude.webp';
+import AskOrDo from '../../components/AskOrDo.astro';
+import ForAgent from '../../components/ForAgent.astro';
 
 ay-bar shows in the menu bar of your Mac what is left of each limit. It tells you before one is empty.
 
 <Image src={claude} width={420} densities={[2]} alt="ay-bar with three example Claude accounts. Each shows what is left of its 5 hours and its week, whether that lasts, and when it starts again." />
+
+<ForAgent>
+ay-bar has no commands. Its settings are in `~/.aybar/settings.json`. Quit it first, or it writes over your change:
+
+```sh
+osascript -e 'tell application id "com.tanguc.aybar" to quit'; sleep 3
+# copy the file, change only these values, keep the rest and valid JSON
+open -a ay-bar
+```
+
+| Value | Can be |
+|---|---|
+| `app.menuBarStyle` | `blocks`, `numbers`, `icon` |
+| `app.menuBarShows` | `tightest`, `lastViewed` |
+| `app.usageDisplayMode` | `remaining`, `used`, `pace` |
+| `alerts.thresholds` | up to 5 whole numbers such as `[50]`, on top of 25 and 10 |
+
+A dot is one level: `{"app": {"menuBarStyle": "numbers"}}`. [All values](https://github.com/tanguc/ay-bar/blob/main/docs/settings.md).
+
+Only the user can allow notifications, pick accounts for **My choice** and turn on **Launch at login**. `open aybar://settings` opens the window for them.
+</ForAgent>
+
+<AskOrDo page="ay-bar" asks={[
+  "Show the limits of my AI plans in the menu bar of this Mac, with ay-bar.",
+  "Show percentages in ay-bar instead of blocks, for the plan that is closest to its limit.",
+  "Let ay-bar also warn me when half of a plan is used.",
+]}>
 
 ## Get it
 
@@ -27,32 +56,6 @@ curl -fsSL https://ay.sergentanguc.com/download | bash -s -- --components ay-bar
 ```
 
 It has no icon in the Dock. Click it in the menu bar, and the gear opens **Settings**. To start it with your Mac, turn on **General**, **Launch at login**.
-
-## Where the numbers come from
-
-<Flow
-  title="Claude through the gateway, ChatGPT through Codex"
-  columns={[
-    [{ id: 'bar', logo: 'app', name: 'ay-bar', note: 'asks every 5 minutes' }],
-    [{ id: 'gw', logo: 'key', name: 'Gateway', note: 'has your Claude sign-ins' }, { id: 'cx', logo: 'tool', name: 'codex', mono: true, note: 'has its own sign-in' }],
-    [{ id: 'work', logo: 'anthropic', name: 'Work', note: 'Claude', left: 72 }, { id: 'gpt', logo: 'openai', name: 'Personal', note: 'ChatGPT', left: 88 }],
-  ]}
-  wires={['bar>gw', 'gw>work', 'bar>cx', 'cx>gpt']}
-  steps={[
-    { say: 'For Claude, ay-bar asks the gateway. You don\'t sign in again.', do: [{ go: 'bar>gw>work' }, { set: { work: { tone: 'on', left: 72, note: '72% left' } } }, { go: 'work>gw>bar' }, { set: { bar: { note: 'Work 72%' } } }] },
-    { say: 'For ChatGPT, it asks the `codex` program on this Mac.', do: [{ go: 'bar>cx>gpt' }, { set: { gpt: { tone: 'on', left: 88, note: '88% left' } } }, { go: 'gpt>cx>bar' }, { set: { bar: { note: 'Work 72%, Personal 88%' } } }] },
-    { say: 'Work falls below 25%. Your Mac shows a notification, once.', do: [{ go: 'bar>gw>work' }, { set: { work: { tone: 'warn', left: 24, note: '24% left' } } }, { go: 'work>gw>bar' }, { set: { bar: { tone: 'warn', note: 'Work is running low' } } }] },
-  ]}
-/>
-
-The installer connects ay-bar to the gateway. You do nothing for that.
-
-| Account | What it needs |
-|---|---|
-| Claude | Nothing. It shows every Claude account you added with `ay login` |
-| ChatGPT | The `codex` program, signed in on this Mac |
-| Copilot | Turn it on in **Settings**, **Providers**. Sign in to `gh`, GitHub's program: `gh auth login` |
-| [About 30 more](https://github.com/tanguc/ay-bar#providers) | Turn them on or off in **Providers** |
 
 ## Choose what the menu bar shows
 
@@ -94,5 +97,33 @@ Turn off **Launch at login** and **Hooks**, then click **Quit**. It stays closed
 <Aside type="caution" title="The Trash is not enough">
 If you move only the app to the Trash, the next update of ay-bar installs it again. `ay uninstall` removes it, but [the gateway and `ay` too](/docs/updates/).
 </Aside>
+
+</AskOrDo>
+
+## Where the numbers come from
+
+<Flow
+  title="Claude through the gateway, ChatGPT through Codex"
+  columns={[
+    [{ id: 'bar', logo: 'app', name: 'ay-bar', note: 'asks every 5 minutes' }],
+    [{ id: 'gw', logo: 'key', name: 'Gateway', note: 'has your Claude sign-ins' }, { id: 'cx', logo: 'tool', name: 'codex', mono: true, note: 'has its own sign-in' }],
+    [{ id: 'work', logo: 'anthropic', name: 'Work', note: 'Claude', left: 72 }, { id: 'gpt', logo: 'openai', name: 'Personal', note: 'ChatGPT', left: 88 }],
+  ]}
+  wires={['bar>gw', 'gw>work', 'bar>cx', 'cx>gpt']}
+  steps={[
+    { say: 'For Claude, ay-bar asks the gateway. You don\'t sign in again.', do: [{ go: 'bar>gw>work' }, { set: { work: { tone: 'on', left: 72, note: '72% left' } } }, { go: 'work>gw>bar' }, { set: { bar: { note: 'Work 72%' } } }] },
+    { say: 'For ChatGPT, it asks the `codex` program on this Mac.', do: [{ go: 'bar>cx>gpt' }, { set: { gpt: { tone: 'on', left: 88, note: '88% left' } } }, { go: 'gpt>cx>bar' }, { set: { bar: { note: 'Work 72%, Personal 88%' } } }] },
+    { say: 'Work falls below 25%. Your Mac shows a notification, once.', do: [{ go: 'bar>gw>work' }, { set: { work: { tone: 'warn', left: 24, note: '24% left' } } }, { go: 'work>gw>bar' }, { set: { bar: { tone: 'warn', note: 'Work is running low' } } }] },
+  ]}
+/>
+
+The installer connects ay-bar to the gateway. You do nothing for that.
+
+| Account | What it needs |
+|---|---|
+| Claude | Nothing. It shows every Claude account you added with `ay login` |
+| ChatGPT | The `codex` program, signed in on this Mac |
+| Copilot | Turn it on in **Settings**, **Providers**. Sign in to `gh`, GitHub's program: `gh auth login` |
+| [About 30 more](https://github.com/tanguc/ay-bar#providers) | Turn them on or off in **Providers** |
 
 The same numbers, and who used them, are in [Usage](/docs/usage/). In Claude Code you see them in [the line at the bottom](/docs/status-line/).

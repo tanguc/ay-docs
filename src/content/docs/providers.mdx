@@ -5,13 +5,11 @@ description: ChatGPT, GitHub Copilot, Gemini, keys you bought and models on your
 
 import { Aside, Steps } from '@astrojs/starlight/components';
 import Flow from '../../components/Flow.astro';
+import AskOrDo from '../../components/AskOrDo.astro';
+import ForAgent from '../../components/ForAgent.astro';
 import Office from '../../components/Office.astro';
 
 Use Claude Code with ChatGPT, Copilot, Gemini and others. Each account gets its own command.
-
-```sh
-ay login
-```
 
 <Flow
   title="The command decides who answers"
@@ -28,29 +26,40 @@ ay login
   ]}
 />
 
-## What you can add
+<ForAgent>
+**A plan, new or signed out.** Run this in the background, with `claude-`, `codex-`, `copilot-` or `gemini-` and the name. For a company GitHub add `--host acme.ghe.com`.
 
-| You have | Add it with | Your command |
-| --- | --- | --- |
-| ChatGPT, free or paid | `ay login codex` | `ay-codex-work` |
-| GitHub Copilot | `ay login copilot` | `ay-copilot-work` |
-| Copilot on a company GitHub | `ay login --host acme.ghe.com` | `ay-copilot-acme` |
-| Gemini, with your own Google OAuth client | `ay login gemini` | `ay-gemini-work` |
-| A Kimi plan | <Office to="/accounts?add">Add an account</Office> | `ay-kimi-work` |
-| A key from Anthropic, OpenAI or Google | [the back office](#a-key-you-bought) | `ay-openai` |
-| OpenRouter or another service | [the back office](#a-key-you-bought) | `ay-openrouter` |
-| A model on your own computer | [the back office](#a-model-on-your-own-computer) | `ay-ollama` |
+```sh
+nohup ~/.local/bin/ay login codex-work --yes > /tmp/ay-login.txt 2>&1 &
+```
 
-You choose the name, here `work`, after the sign-in.
+Give the user the link in that file, for Copilot also the code. Done: the file names the command.
 
-## What is special
+**A bought key.** Ask which models. The user copies the key, you take it from the clipboard:
 
-| Account | Good to know |
-| --- | --- |
-| Copilot | `ay login` can add a command for each maker, such as `ay-copilot-work-gpt`. |
-| Company GitHub | The address ends in `.ghe.com`. If your gateway runs on another computer, add it in the back office. |
-| Gemini | Needs [two settings from Google](https://github.com/tanguc/ay/blob/main/docs/accounts.md#gemini) first. A key you bought needs none. |
-| Grok, Devin, Meta plans | Sign in [on the computer of the gateway](https://github.com/tanguc/ay-gateway#providers), then make a [key](/docs/keys/). |
+```sh
+gw '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"provider_key_add","arguments":{"provider":"openai-compatibility","entry":{"name":"openrouter","base-url":"https://openrouter.ai/api/v1","api-key-entries":[{"api-key":"'"$(pbpaste)"'"}],"models":[{"name":"MODEL"}]}}}}'
+```
+
+For Anthropic (`provider` `claude`) and Google (`gemini`), `entry` is only `{"api-key": "..."}`. When `accounts_list` says `active`, call `consumer_create` with `name`, `accounts` (its `account_ids`) and `users` `["me"]`, then `~/.local/bin/ay sync`. Error `choose_person`: the user [opens the back office once](/docs/back-office/).
+
+**Kimi:** `login_start` with `provider` `kimi` gives the link. Once `login_status` with its `state` says `ok`, make the key the same way.
+</ForAgent>
+
+<AskOrDo page="providers" asks={[
+  "Add my ChatGPT account to AyStack and call it work.",
+  "Add the GitHub Copilot of my company. Its address is acme.ghe.com.",
+  "I bought a key from OpenRouter. Add it and give me a command for it.",
+  "My ChatGPT account is signed out. Sign it in again.",
+]}>
+
+## Sign in with your plan
+
+```sh
+ay login
+```
+
+Choose the account, sign in in the browser, and give it a name.
 
 ## A key you bought
 
@@ -79,19 +88,6 @@ Another service has both formats? Choose **OpenAI format**: the command then use
 You pay the service for each request.
 </Aside>
 
-## A model on your own computer
-
-The same steps, here for Ollama on the computer of the gateway:
-
-| Field | What you type |
-| --- | --- |
-| **What it speaks** | **OpenAI format** |
-| **Name** | `ollama` |
-| **Address** | `http://localhost:11434/v1` |
-| **Key** | any word, such as `ollama` |
-
-Ollama on another computer? Use its address instead of `localhost`.
-
 ## Sign in without a browser
 
 For a server you reach over SSH.
@@ -115,5 +111,31 @@ For a server you reach over SSH.
 | Company GitHub, gateway on another computer | <Office to="/accounts?add">Add an account</Office>, the same way as before |
 | Kimi | Add it again. It is a new account, so give it to your key. |
 | A key you bought | Open the account and click **Replace** next to the key |
+
+</AskOrDo>
+
+## What you can add
+
+| You have | Add it with | Your command |
+| --- | --- | --- |
+| ChatGPT, free or paid | `ay login codex` | `ay-codex-work` |
+| GitHub Copilot | `ay login copilot` | `ay-copilot-work` |
+| Copilot on a company GitHub | `ay login --host acme.ghe.com` | `ay-copilot-acme` |
+| Gemini, with your own Google OAuth client | `ay login gemini` | `ay-gemini-work` |
+| A Kimi plan | <Office to="/accounts?add">Add an account</Office> | `ay-kimi-work` |
+| A key from Anthropic, OpenAI or Google | [the back office](#a-key-you-bought) | `ay-openai` |
+| OpenRouter or another service | [the back office](#a-key-you-bought) | `ay-openrouter` |
+| A model on your own computer | [Ollama](/docs/local-model/) | `ay-ollama` |
+
+You choose the name, here `work`, after the sign-in.
+
+## What is special
+
+| Account | Good to know |
+| --- | --- |
+| Copilot | `ay login` can add a command for each maker, such as `ay-copilot-work-gpt`. |
+| Company GitHub | The address ends in `.ghe.com`. If your gateway runs on another computer, add it in the back office. |
+| Gemini | Needs [two settings from Google](https://github.com/tanguc/ay/blob/main/docs/accounts.md#gemini) first. A key you bought needs none. |
+| Grok, Devin, Meta plans | Sign in [on the computer of the gateway](https://github.com/tanguc/ay-gateway#providers), then make a [key](/docs/keys/). |
 
 Next: [choose the models](/docs/models/), or let [two accounts take turns](/docs/two-accounts/).

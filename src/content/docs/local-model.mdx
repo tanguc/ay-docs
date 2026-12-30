@@ -1,0 +1,136 @@
+---
+title: Use a model on your own Mac
+description: Run a model with Ollama and use it in Claude Code, free and also without internet.
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+import Office from '../../components/Office.astro';
+import Flow from '../../components/Flow.astro';
+import AskOrDo from '../../components/AskOrDo.astro';
+import ForAgent from '../../components/ForAgent.astro';
+import MacMemory from '../../components/MacMemory.astro';
+
+A model on your Mac answers in Claude Code. It costs nothing, and your code stays with you. You need 32 GB of memory or more.
+
+<Flow
+  title="Your Mac answers, with or without internet"
+  columns={[
+    [{ id: 'cc', logo: 'claude', term: 'Claude Code', lines: [] }],
+    [{ id: 'gw', logo: 'key', name: 'Gateway', note: 'on your Mac' }],
+    [{ id: 'mac', logo: 'computer', name: 'Ollama', note: 'on your Mac' }, { id: 'net', logo: 'anthropic', name: 'Claude', note: 'over the internet' }],
+  ]}
+  wires={['cc>gw', 'gw>mac', 'gw>net']}
+  steps={[
+    { say: '`ay-ollama` starts Claude Code. The model on **your Mac** answers.', do: [{ type: ['cc', '$ ay-ollama'] }, { type: ['cc', '❯ Add a test for the login'] }, { go: 'cc>gw>mac' }, { set: { mac: { tone: 'on' } } }, { go: 'mac>gw>cc' }, { type: ['cc', '✓ 3 tests added'] }] },
+    { say: 'The internet is gone. Your Mac goes on.', do: [{ set: { net: { tone: 'off', note: 'no connection' } } }, { type: ['cc', '❯ Now the signup page'] }, { go: 'cc>gw>mac' }, { go: 'mac>gw>cc' }, { type: ['cc', '✓ 2 tests added'] }] },
+  ]}
+/>
+
+## Which model fits your Mac
+
+<MacMemory first="32" rows={[
+  { gb: '16', no: 'The model and Claude Code need more than this Mac has free.' },
+  { gb: '24', model: 'ornith-1.5:9b', context: '64000', size: '6.6 GB', left: '14 GB', no: 'Good for a first try, too small for real work.' },
+  { gb: '32', model: 'muse-glimmer-1.5:30b-nvfp4', context: '64000', size: '19 GB', left: '10 GB' },
+  { gb: '48', model: 'flint-1.1:40b-a2b-nvfp4', context: '128000', size: '24 GB', left: '20 GB' },
+  { gb: '64', model: 'qwen4:35b-a3b-nvfp4', context: '128000', size: '36 GB', left: '25 GB' },
+]} />
+
+<ForAgent>
+Read the memory with `echo $(($(sysctl -n hw.memsize)/1073741824))` and take the model: 24 GB `ornith-1.5:9b` with 64000, 32 or 36 GB `muse-glimmer-1.5:30b-nvfp4` with 64000, 48 GB `flint-1.1:40b-a2b-nvfp4` with 128000, 64 GB or more `qwen4:35b-a3b-nvfp4` with 128000. With 16 GB say that it is not worth it, and stop. Check the free disk space before the download. For step 2 use the tool `provider_key_add`.
+</ForAgent>
+
+<AskOrDo page="local-model" asks={[
+  "Set up a model on this Mac and let me use it in Claude Code with AyStack. Choose the one that fits my memory.",
+]}>
+
+## 1. Start the model
+
+[Ollama](https://ollama.com) runs models in the background and remembers what it has read, so later answers start sooner. This takes the model from above:
+
+```sh
+curl -fsSL https://ollama.com/install.sh | sh
+ollama pull muse-glimmer-1.5:30b-nvfp4
+```
+
+Open the settings of the Ollama app and move the context length to 64000 or the next step above it. Then check it:
+
+```sh
+ollama run muse-glimmer-1.5:30b-nvfp4 "Say hello"
+ollama ps   # CONTEXT shows your value, PROCESSOR says 100% GPU
+```
+
+<Aside type="caution">
+Don't skip the context. Ollama often starts with 4k or 32k. Claude Code fills that at once, and the model then misses part of your question.
+</Aside>
+
+## 2. Add it to the gateway
+
+Open <Office to="/accounts?add">Add an account</Office>, choose **A key you bought**, then **Next**.
+
+| Field | What you type |
+| --- | --- |
+| **What it speaks** | **OpenAI format** |
+| **Name** | `ollama` |
+| **Address** | `http://localhost:11434/v1` |
+| **Key** | any word, such as `ollama` |
+
+Click **Check it**, tick your model, turn off **Make a key for it**, and click **Add it**.
+
+## 3. Make the command
+
+Put this in `~/.config/ay/config.yaml`, below the line `profiles:`:
+
+```yaml
+  ollama:
+    label: My Mac
+    model: muse-glimmer-1.5:30b-nvfp4
+    env:
+      CLAUDE_CODE_MAX_CONTEXT_TOKENS: "64000"
+      CLAUDE_STREAM_IDLE_TIMEOUT_MS: "1800000"   # wait up to 30 minutes
+```
+
+```sh
+ay links
+ay-ollama
+```
+
+Claude Code now shortens a long conversation before the model is full.
+
+</AskOrDo>
+
+## What to expect
+
+| | On your Mac |
+| --- | --- |
+| Good at | Small fixes, tests, scripts, explaining code |
+| Weak at | Big changes over many files, long sessions |
+| First answer | [About 3 minutes](https://dev.to/finom/muse-glimmer-15-on-a-macbook-scored-the-same-as-claude-opus-48-on-my-tests-here-is-what-it-costs-1hbl) in a test on an M4 Pro. |
+| Without internet | Works. Web search doesn't. |
+
+## Small jobs on your Mac, the rest on Claude
+
+A second command, in the same place of the file. Your Mac gets the **Fast** model, which does background work:
+
+```yaml
+  mixed:
+    models:
+      opus: "{opus}"
+      sonnet: "{sonnet}"
+      haiku: muse-glimmer-1.5:30b-nvfp4
+    env:
+      CLAUDE_CODE_MAX_CONTEXT_TOKENS: "64000"
+      CLAUDE_STREAM_IDLE_TIMEOUT_MS: "1800000"
+```
+
+Run `ay links`, then `ay-mixed`.
+
+## More you can do
+
+| You want | Do this |
+| --- | --- |
+| Go on when Claude is full | Make a key with both accounts and [pick the model of your Mac](/docs/models/#the-account-is-full-use-another-model). Start a new conversation then: a long one doesn't fit. |
+| Use it on another computer | Give yourself a key for it and [connect](/docs/another-computer/). Start it with `CLAUDE_CODE_MAX_CONTEXT_TOKENS=64000 ay-ollama`. |
+| Another tool | [oMLX](https://github.com/jundot/omlx) has more settings and is often faster. Address: `http://localhost:8000/v1`. |
+
+Next: [choose your models](/docs/models/), or [add other accounts](/docs/providers/).

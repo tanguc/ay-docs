@@ -6,8 +6,37 @@ description: Which model answers, and a command for each family.
 import { Steps } from '@astrojs/starlight/components';
 import Office from '../../components/Office.astro';
 import Flow from '../../components/Flow.astro';
+import AskOrDo from '../../components/AskOrDo.astro';
+import ForAgent from '../../components/ForAgent.astro';
 
 Claude Code has four places for a model. You choose which model of your account sits in each one.
+
+| Place | What it is for | On a Claude account |
+| --- | --- | --- |
+| **Hardest** (`fable`) | optional | empty |
+| **Strong** (`opus`) | hard problems | Opus 5.6 |
+| **Everyday** (`sonnet`) | most work | Sonnet 5.6 |
+| **Fast** (`haiku`) | small tasks, background work | Haiku 5.5 |
+
+`/model` in a session shows these models. A default moves to new versions, a model you chose stays.
+
+<ForAgent>
+`~/.local/bin/ay models claude-work` prints the models in use and all you can choose from. With the flags below it changes them.
+
+Another model when the account is full: ask which one, because the answers then come from it.
+
+- On another account: `consumer_create` with `name` `work-or-gpt`, `accounts` (both ids, in `consumers_list` under the keys `work` and `codex-work`), `order` `fill-first`, `next_models` `{"on": true, "models": ["gpt-6-luna"]}` and `users` `["me"]`. Then `~/.local/bin/ay sync` makes `ay-work-or-gpt`. Leave the key `work` as it is: a new sign-in would undo it. The error `choose_person`: the user [opens the back office once](/docs/back-office/), then try again.
+- On the same account: `consumer_set_accounts` with `name` `work`, `order` `fill-first`, `next_models`, and `force` `true` once the user agreed.
+</ForAgent>
+
+<AskOrDo page="models" asks={[
+  "Use Opus 5.5 for hard problems on my Work account, and start on Sonnet.",
+  "When my Work account is full, go on with GPT from my ChatGPT account.",
+  "Rename the GPT command of my Copilot account to ay-gpt.",
+  "Start my Copilot account when I type only ay.",
+]}>
+
+## Change the models
 
 ```sh
 ay models claude-work
@@ -25,9 +54,7 @@ Which models should ay-claude-work use?
 > Use these
 ```
 
-Move with Up and Down, and press Enter to change a row. `/model` in a session then shows these models. **Default** moves to new versions, any other choice stays.
-
-## Without the questions
+Move with Up and Down, and press Enter to change a row. Or without the questions:
 
 ```sh
 ay models claude-work --opus claude-opus-5-5   # another model for Strong
@@ -36,7 +63,43 @@ ay models claude-work --fable none             # leave Hardest empty
 ay models claude-work --main sonnet            # start on Everyday
 ```
 
-The flags are the names in brackets: `--fable`, `--opus`, `--sonnet`, `--haiku`. For a model you don't have, `ay` shows the list you can choose from. Open sessions keep their models.
+For a model you don't have, `ay` shows the list you can choose from. Open sessions keep their models.
+
+## Change the command of a family
+
+```sh
+ay models copilot-work-gpt                         # choose its models, or rename it
+ay models copilot-work-gpt --extra gpt-5.3-codex   # one more row in /model
+ay-copilot-work-gpt --model copilot/gpt-6-sol      # start on any model once
+ay models copilot-work-gpt --name gpt              # rename it to ay-gpt
+```
+
+## What `ay` alone starts
+
+```sh
+ay default                    # show it
+ay default copilot-work-gpt   # change it
+```
+
+## The account is full: use another model
+
+A key can go on with another model when none of its accounts can answer. This is off until you turn it on.
+
+<Steps>
+
+1. Open the key in <Office to="/keys">Keys</Office>.
+2. On the card **Who answers**, click **Change**.
+3. With several accounts, choose how they take turns. **As the gateway does** can't use another model.
+4. Turn on **Go on with another model** and pick one.
+5. Click **Save**.
+
+</Steps>
+
+A model of another account? Make a [new key](/docs/keys/) with both accounts, and turn it on there.
+
+To go on with the same model on a second account, see [Work is full, Personal goes on](/docs/two-accounts/).
+
+</AskOrDo>
 
 ## One account, a command for each family
 
@@ -63,20 +126,6 @@ Copilot has models of several makers. When you sign in, `ay` makes a command for
 
 `ay-copilot-work` stays, with models of its own. Did you add the account before these commands existed? Run `ay login copilot-work` once more.
 
-```sh
-ay models copilot-work-gpt                         # choose its models, or rename it
-ay models copilot-work-gpt --extra gpt-5.3-codex   # one more row in /model
-ay-copilot-work-gpt --model copilot/gpt-6-sol      # start on any model once
-ay models copilot-work-gpt --name gpt              # rename it to ay-gpt
-```
-
-## What `ay` alone starts
-
-```sh
-ay default                    # show it
-ay default copilot-work-gpt   # change it
-```
-
 ## How long it thinks
 
 `ay` starts Claude accounts with effort `high`, unless you chose a level yourself.
@@ -85,21 +134,5 @@ ay default copilot-work-gpt   # change it
 /effort                          # in a session
 ay-claude-work --effort medium   # for one start
 ```
-
-## The account is full: use another model
-
-A key can go on with another model when none of its accounts can answer. This is off until you turn it on.
-
-<Steps>
-
-1. Open the key in <Office to="/keys">Keys</Office>.
-2. On the card **Who answers**, click **Change**.
-3. With several accounts, choose how they take turns. **As the gateway does** can't use another model.
-4. Turn on **Go on with another model** and pick one.
-5. Click **Save**.
-
-</Steps>
-
-To go on with the same model on a second account, see [Work is full, Personal goes on](/docs/two-accounts/).
 
 `ay catalog` lists the model families `ay` knows. Families of your own are in [accounts.md](https://github.com/tanguc/ay/blob/main/docs/accounts.md#families-of-your-own).

@@ -6,8 +6,29 @@ description: Keep AyStack up to date, or take it off.
 import { Aside } from '@astrojs/starlight/components';
 import Office from '../../components/Office.astro';
 import Flow from '../../components/Flow.astro';
+import AskOrDo from '../../components/AskOrDo.astro';
+import ForAgent from '../../components/ForAgent.astro';
 
-On your Mac, AyStack updates itself. To do it now:
+On your Mac, AyStack updates itself. Accounts and settings stay.
+
+<ForAgent>
+- `ay upgrade --check` ends with exit code 10 when something is newer. That is no error.
+- `ay upgrade` can restart the gateway, which cuts off answers in every window. Ask first. Needs a password? The user runs it in their own terminal.
+- Afterwards run `ay upgrade --check` and `ay doctor`.
+- Before a removal run `ay uninstall --dry-run`, show what would go, and ask.
+- Does `echo $ANTHROPIC_BASE_URL` show the gateway's address? Then you run through AyStack and stop when it is gone. Give the user the command for their own terminal instead.
+- `--purge` deletes sign-ins for good. Only the user runs it.
+- A server needs `ssh` as root. Ask before the restart.
+</ForAgent>
+
+<AskOrDo page="updates" asks={[
+  "Is there a new version of AyStack? If yes, update it.",
+  "Turn off the automatic updates of AyStack. I want to update it myself.",
+  "Update the AyStack gateway on my server. I reach it with ssh root@ay.example.com.",
+  "Remove AyStack from this Mac, but keep my settings and sign-ins.",
+]}>
+
+## Update now
 
 ```sh
 ay upgrade             # update all parts
@@ -15,22 +36,7 @@ ay upgrade --check     # show your versions and the newest ones
 ay upgrade --dry-run   # show what it would do, change nothing
 ```
 
-Accounts and settings stay. With Homebrew it is the same command.
-
-<Flow
-  title="A new version that doesn't start"
-  columns={[
-    [{ id: 'term', logo: 'claude', term: 'Terminal', lines: [] }],
-    [{ id: 'up', logo: 'tool', name: 'Update', note: 'looks once an hour' }],
-    [{ id: 'old', logo: 'key', name: 'Your gateway', note: 'runs', tone: 'on' }, { id: 'new', logo: 'key', name: 'New gateway', note: 'not there yet', tone: 'off' }],
-  ]}
-  wires={['term>up', 'up>old', 'up>new']}
-  steps={[
-    { say: 'You work. In the background, `ay` finds a new version and waits until nobody uses the gateway.', do: [{ type: ['term', '$ ay-claude-work'] }, { go: 'term>up' }, { set: { up: { tone: 'on', note: 'found a new version' } } }] },
-    { say: 'The new gateway starts. It has 20 seconds to answer.', do: [{ go: 'up>new' }, { set: { old: { tone: 'off', note: 'kept as a copy' }, new: { tone: 'warn', note: 'no answer' } } }] },
-    { say: 'It did not answer, so the old one is back. The next start tells you.', do: [{ go: 'up>old' }, { set: { old: { tone: 'on', note: 'runs again' }, new: { tone: 'off', note: 'not tried again' }, up: { tone: '', note: 'put it back' } } }, { type: ['term', '$ ay-claude-work'] }, { type: ['term', '! … did not work and was undone'] }] },
-  ]}
-/>
+With Homebrew it is the same command. `ay upgrade` doesn't wait: it restarts the gateway at once. Run it when no answer is running. If the new gateway doesn't start, the old one comes back, and `ay logs` shows what went wrong.
 
 ## Automatic updates
 
@@ -39,16 +45,6 @@ ay upgrade --auto off      # turn them off
 ay upgrade --auto on       # and on again
 ay upgrade --auto status   # the last check and what it did
 ```
-
-| What is updated | When | What you notice |
-|---|---|---|
-| `ay` | At any time | Open windows keep the old version until you close them |
-| Gateway and plugins | After 10 minutes without a request | Nothing |
-| ay-bar | With its window closed | It closes and opens again |
-
-The next start of `ay` says once what was updated. If it says `Update ready, run ay upgrade`, the update needs you, for example for a password.
-
-`ay upgrade` doesn't wait: it restarts the gateway at once. Run it when no answer is running. It goes back to the old gateway in the same way, and `ay logs` shows what went wrong.
 
 ## A gateway on a server
 
@@ -77,18 +73,6 @@ ay uninstall --purge     # delete those too
 `ay uninstall` starts without a question. Only `--purge` asks first.
 </Aside>
 
-| What | Where | After `ay uninstall` |
-|---|---|---|
-| `ay`, `ay-*`, the gateway | `~/.local/bin` | gone |
-| Plugins | `~/.local/share/ay-gateway/plugins` | gone |
-| ay-bar | `/Applications/ay-bar.app` | gone |
-| Background service | `~/Library/LaunchAgents/com.tanguc.ay-gateway.plist` | gone |
-| Settings of `ay`, admin key | `~/.config/ay` | stays, `--purge` deletes it |
-| Settings of the gateway, keys | `~/.config/ay-gateway` | stays, `--purge` deletes it |
-| Sign-ins, usage counts | `~/.ay-gateway` | stays, `--purge` deletes it |
-| [Kept conversations](/docs/logbook/) | `~/.local/share/llm-archive` | stays |
-| Claude Code | where it was | stays, also with `--purge` |
-
 `--purge` deletes kept conversations only if the installer made that folder. After a plain uninstall, this deletes the rest:
 
 ```sh
@@ -107,4 +91,47 @@ curl -fsSL https://ay.sergentanguc.com/download | bash -s -- \
   --components gateway,bulkhead,ay
 ```
 
-Later updates leave out the same parts. Something else is wrong? [Fix a problem](/docs/troubleshooting/).
+Later updates leave out the same parts.
+
+</AskOrDo>
+
+## What happens by itself
+
+<Flow
+  title="A new version that doesn't start"
+  columns={[
+    [{ id: 'term', logo: 'claude', term: 'Terminal', lines: [] }],
+    [{ id: 'up', logo: 'tool', name: 'Update', note: 'looks once an hour' }],
+    [{ id: 'old', logo: 'key', name: 'Your gateway', note: 'runs', tone: 'on' }, { id: 'new', logo: 'key', name: 'New gateway', note: 'not there yet', tone: 'off' }],
+  ]}
+  wires={['term>up', 'up>old', 'up>new']}
+  steps={[
+    { say: 'You work. In the background, `ay` finds a new version and waits until nobody uses the gateway.', do: [{ type: ['term', '$ ay-claude-work'] }, { go: 'term>up' }, { set: { up: { tone: 'on', note: 'found a new version' } } }] },
+    { say: 'The new gateway starts. It has 20 seconds to answer.', do: [{ go: 'up>new' }, { set: { old: { tone: 'off', note: 'kept as a copy' }, new: { tone: 'warn', note: 'no answer' } } }] },
+    { say: 'It did not answer, so the old one is back. The next start tells you.', do: [{ go: 'up>old' }, { set: { old: { tone: 'on', note: 'runs again' }, new: { tone: 'off', note: 'not tried again' }, up: { tone: '', note: 'put it back' } } }, { type: ['term', '$ ay-claude-work'] }, { type: ['term', '! … did not work and was undone'] }] },
+  ]}
+/>
+
+| What is updated | When | What you notice |
+|---|---|---|
+| `ay` | At any time | Open windows keep the old version until you close them |
+| Gateway and plugins | After 10 minutes without a request | Nothing |
+| ay-bar | With its window closed | It closes and opens again |
+
+The next start of `ay` says once what was updated. If it says `Update ready, run ay upgrade`, the update needs you, for example for a password.
+
+## What stays after a removal
+
+| What | Where | After `ay uninstall` |
+|---|---|---|
+| `ay`, `ay-*`, the gateway | `~/.local/bin` | gone |
+| Plugins | `~/.local/share/ay-gateway/plugins` | gone |
+| ay-bar | `/Applications/ay-bar.app` | gone |
+| Background service | `~/Library/LaunchAgents/com.tanguc.ay-gateway.plist` | gone |
+| Settings of `ay`, admin key | `~/.config/ay` | stays, `--purge` deletes it |
+| Settings of the gateway, keys | `~/.config/ay-gateway` | stays, `--purge` deletes it |
+| Sign-ins, usage counts | `~/.ay-gateway` | stays, `--purge` deletes it |
+| [Kept conversations](/docs/logbook/) | `~/.local/share/llm-archive` | stays |
+| Claude Code | where it was | stays, also with `--purge` |
+
+Something else is wrong? [Fix a problem](/docs/troubleshooting/).

@@ -6,8 +6,10 @@ description: See which account answers for a key, and why the others don't.
 import { Steps } from '@astrojs/starlight/components';
 import Office from '../../components/Office.astro';
 import Flow from '../../components/Flow.astro';
+import AskOrDo from '../../components/AskOrDo.astro';
+import ForAgent from '../../components/ForAgent.astro';
 
-Open <Office to="/keys">Keys</Office> and click your key. The card **Who answers** says it in one sentence:
+Several accounts, one key: see which account answers, and why the others don't.
 
 <Flow
   title="The card says who answers, and why"
@@ -58,6 +60,26 @@ Open <Office to="/keys">Keys</Office> and click your key. The card **Who answers
   ]}
 />
 
+<ForAgent>
+In a session of `ay`, `$AY_PROFILE` is the command without `ay-`. The key of `ay-claude-work` is `work`, the one of `ay-codex-work` is `codex-work`. `consumers_list` has all names.
+
+- Who answers: `consumer_who_answers` with `name` and `model`, which `~/.local/bin/ay models claude-work` prints. Each account has its `reasons`, such as `limit_reached` with `until`. The table below says what to do.
+- Who answered: `usage_stats` with `group_by` `account`, `consumer` (the key) and `from`, a time like `2027-01-31T18:00:00Z`. Failed requests: `request_tries` with `consumer`.
+- A plan that is `off`: ask, then `credential_set_status` with `name` (the `id` of the account) and `disabled` `false`.
+- `needs_sign_in`: [sign in again](/docs/providers/), together with the user.
+</ForAgent>
+
+<AskOrDo page="who-answers" asks={[
+  "Which of my accounts answers right now, and why not the others?",
+  "Why does my Work account not answer? Repair what you can.",
+  "Who answers when I use Opus with my command for both accounts?",
+  "Which account answered me in the last hour?",
+]}>
+
+## For a key
+
+Open <Office to="/keys">Keys</Office> and click your key. The card **Who answers** says it in one sentence, as above.
+
 ## For one model
 
 An account can work and still not have your model. This check looks at one model, and it sends nothing.
@@ -78,6 +100,8 @@ An account can work and still not have your model. This check looks at one model
 | **Refused** | Nobody answers. The last line says why. |
 
 It answers for a new conversation. A running one can [stay on its account](/docs/two-accounts/#a-running-conversation).
+
+</AskOrDo>
 
 ## Why an account does not answer
 
@@ -109,7 +133,6 @@ The key page and Routing use different words for some reasons. Both are here.
 |---|---|
 | Who answered the last requests? | <Office to="/usage?tab=live">Live</Office> on the page **Usage** |
 | Which accounts can each key use? | `ay key list` in the terminal |
-| Who answers, asked in a chat? | [Connect Claude Code to the gateway](/docs/mcp/) |
 | What does the config file say? | Only the order, never who answers now |
 
 Next: [change the order](/docs/two-accounts/#four-ways-to-take-turns), or [fix something else](/docs/troubleshooting/).

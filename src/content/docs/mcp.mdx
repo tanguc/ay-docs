@@ -6,6 +6,8 @@ description: Ask Claude or Codex to look after your accounts, your gateway and i
 import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 import Office from '../../components/Office.astro';
 import Flow from '../../components/Flow.astro';
+import AskOrDo from '../../components/AskOrDo.astro';
+import ForAgent from '../../components/ForAgent.astro';
 
 Say what you want in Claude Code or Codex, and it's done. An agent gets its tools from an MCP server. There are three:
 
@@ -30,7 +32,26 @@ Say what you want in Claude Code or Codex, and it's done. An agent gets its tool
   ]}
 />
 
-## ay: accounts on this computer
+<ForAgent>
+- To connect yourself, run `ay mcp install` and the command for your app under "Connect ay-gateway". Run it as it is: it fills in the key without showing it. GitHub Copilot: `copilot mcp add --transport http --header "Authorization: Bearer $(cat ~/.config/ay/main.management-key)" ay-gateway http://127.0.0.1:8317/mcp`.
+- `claude mcp list` or `codex mcp list` shows what is there already, and afterwards if it works.
+- `ay-models` needs a key. Take the account from `ay list`, and use `$KEY` for `YOUR-KEY` in the same shell call:
+
+```sh
+KEY=$(~/.local/bin/ay key add ask-models --accounts personal) && ~/.local/bin/ay key limits ask-models --per-day 3M
+```
+
+- The tools are there in a new session only. Say so. Until then use `gw` from above.
+- Taken out again? Offer to remove the key too: `ay key remove ask-models --yes`.
+</ForAgent>
+
+<AskOrDo page="mcp" asks={[
+  "Connect yourself to AyStack, so that I can look after my accounts, keys and limits by chat.",
+  "I want you to ask other AI models for a second opinion, through AyStack. Use my Personal account, at most 3 million tokens a day.",
+  "Take the tools of AyStack out of Claude Code and Codex again.",
+]}>
+
+## Connect ay
 
 Sessions you start with `ay` have it already. For all others, and for Codex:
 
@@ -38,20 +59,7 @@ Sessions you start with `ay` have it already. For all others, and for Codex:
 ay mcp install
 ```
 
-| Say | Tool | What happens |
-|---|---|---|
-| "Which account is this?" | `status` | Only reads |
-| "Which accounts and commands do I have?" | `accounts_list` | Only reads |
-| "Why does ay not work?" | `doctor` | Only reads |
-| "Is there a new version?" | `updates_check` | Only reads |
-| "Use Opus 5.6 on my work account" | `models_set` | Changes the models, from the next start |
-| "Rename ay-copilot-work-gpt to ay-gpt" | `command_rename` | Changes the command |
-| "Start Personal when I type ay" | `default_set` | Changes what `ay` starts |
-| "Show the branch in my status line" | `statusline_set` | Changes the [status line](/docs/status-line/) |
-
-It can't sign in, install updates or change the gateway. [All its tools](https://github.com/tanguc/ay/blob/main/docs/mcp.md)
-
-## ay-gateway: keys, limits and usage
+## Connect ay-gateway
 
 It needs the admin key, the master password of your gateway. The installer saved it in `~/.config/ay/main.management-key`. Connect your agent once, then start a new session:
 
@@ -101,44 +109,6 @@ Header   Authorization: Bearer YOUR-ADMIN-KEY
 </TabItem>
 </Tabs>
 
-| Say | Tool | What happens |
-|---|---|---|
-| **Look** | | |
-| "Why did my-app stop?" | `consumers_list`, `request_tries` | Only reads |
-| "Which account answers my-app now?" | `consumer_who_answers` | Only reads |
-| "How much of my Claude plan is left?" | `account_usage` | Only reads |
-| "What did each key use this week?" | `usage_stats` | Only reads |
-| "What changed in the gateway today?" | `admin_audit` | Only reads |
-| **Keys**, called `consumer` in the tools | | |
-| "Give Ben a key for Codex, 3 million tokens a day" | `consumer_create` | Makes a key |
-| "Pause my-app" | `consumer_set_rules` | Changes end date, limits, models or pause |
-| "Let my-app use Personal first, then Work" | `consumer_set_accounts` | Changes who answers |
-| "Renew the key of my-app" | `consumer_replace_key` | Ends the old key, at once or later |
-| "Take Ben's key away" | `consumer_revoke` | Ends the key for good |
-| **Accounts**, called `credential`, and settings | | |
-| "Add my second Claude account" | `login_start` | Adds it, you sign in in the browser |
-| "Switch off Work for now" | `credential_set_status` | Changes the account |
-| "Keep a conversation on one account" | `config_set` | Changes any setting |
-| "Take my last change of settings back" | `config_version_restore` | One of the last 10 versions, keys stay |
-
-[All its tools](https://github.com/tanguc/ay-gateway/blob/main/docs/mcp-server.md#tools)
-
-### Who may, and what it asks
-
-| | |
-|---|---|
-| Who | Everybody with the admin key, and they can do everything. A back office password doesn't work here. |
-| Before a tool runs | Claude Code asks you, if its permission prompts are on. The gateway doesn't ask. |
-| Keys made with `ay` | The gateway refuses first. The tool tells the agent to ask you. |
-| Secrets | The agent sees them shortened: `sk-...abcd`. It can't read old keys or sign-ins. |
-| A new key | It is in the conversation once, so the AI provider sees it too. |
-| Afterwards | <Office to="/history">History</Office> lists each change. **Show** says **Through MCP**. |
-| Undo | "Undo the last change of accounts of my-app" works for 7 days. |
-
-<Aside type="caution">
-After a new install, `ay` starts Claude Code without permission prompts, so it changes the gateway without asking. [Turn the prompts on](/docs/install/#turn-the-permission-prompts-on)
-</Aside>
-
 ### Your gateway is on a server
 
 <Tabs>
@@ -175,7 +145,7 @@ claude mcp add --transport http --scope user \
 </TabItem>
 </Tabs>
 
-## ay-models: ask other models
+## Connect ay-models
 
 Get a second opinion from another model. Make a <Office to="/keys?new">New key</Office> and pick your agent under **Which app is it for?** Then **As a tool** shows this, with the key in it:
 
@@ -226,6 +196,73 @@ Header   Authorization: Bearer YOUR-KEY
 </TabItem>
 </Tabs>
 
+## Take it out again
+
+| Server | Type |
+|---|---|
+| `ay` | `ay mcp uninstall` |
+| <code style="white-space:nowrap">ay-gateway</code> | `claude mcp remove --scope user ay-gateway` or `codex mcp remove ay-gateway` |
+| <code style="white-space:nowrap">ay-models</code> | `claude mcp remove --scope user ay-models` or `codex mcp remove ay-models` |
+
+</AskOrDo>
+
+## ay: accounts on this computer
+
+| Say | Tool | What happens |
+|---|---|---|
+| "Which account is this?" | `status` | Only reads |
+| "Which accounts and commands do I have?" | `accounts_list` | Only reads |
+| "Why does ay not work?" | `doctor` | Only reads |
+| "Is there a new version?" | `updates_check` | Only reads |
+| "Use Opus 5.6 on my work account" | `models_set` | Changes the models, from the next start |
+| "Rename ay-copilot-work-gpt to ay-gpt" | `command_rename` | Changes the command |
+| "Start Personal when I type ay" | `default_set` | Changes what `ay` starts |
+| "Show the branch in my status line" | `statusline_set` | Changes the [status line](/docs/status-line/) |
+
+It can't sign in, install updates or change the gateway. [All its tools](https://github.com/tanguc/ay/blob/main/docs/mcp.md)
+
+## ay-gateway: keys, limits and usage
+
+| Say | Tool | What happens |
+|---|---|---|
+| **Look** | | |
+| "Why did my-app stop?" | `consumers_list`, `request_tries` | Only reads |
+| "Which account answers my-app now?" | `consumer_who_answers` | Only reads |
+| "How much of my Claude plan is left?" | `account_usage` | Only reads |
+| "What did each key use this week?" | `usage_stats` | Only reads |
+| "What changed in the gateway today?" | `admin_audit` | Only reads |
+| **Keys**, called `consumer` in the tools | | |
+| "Give Ben a key for Codex, 3 million tokens a day" | `consumer_create` | Makes a key |
+| "Pause my-app" | `consumer_set_rules` | Changes end date, limits, models or pause |
+| "Let my-app use Personal first, then Work" | `consumer_set_accounts` | Changes who answers |
+| "Renew the key of my-app" | `consumer_replace_key` | Ends the old key, at once or later |
+| "Take Ben's key away" | `consumer_revoke` | Ends the key for good |
+| **Accounts**, called `credential`, and settings | | |
+| "Add my second Claude account" | `login_start` | Adds it, you sign in in the browser |
+| "Switch off Work for now" | `credential_set_status` | Changes the account |
+| "Keep a conversation on one account" | `config_set` | Changes any setting |
+| "Take my last change of settings back" | `config_version_restore` | One of the last 10 versions, keys stay |
+
+[All its tools](https://github.com/tanguc/ay-gateway/blob/main/docs/mcp-server.md#tools)
+
+### Who may, and what it asks
+
+| | |
+|---|---|
+| Who | Everybody with the admin key, and they can do everything. A back office password doesn't work here. |
+| Before a tool runs | Claude Code asks you, if its permission prompts are on. The gateway doesn't ask. |
+| Keys made with `ay` | The gateway refuses first. The tool tells the agent to ask you. |
+| Secrets | The agent sees them shortened: `sk-...abcd`. It can't read old keys or sign-ins. |
+| A new key | It is in the conversation once, so the AI provider sees it too. |
+| Afterwards | <Office to="/history">History</Office> lists each change. **Show** says **Through MCP**. |
+| Undo | "Undo the last change of accounts of my-app" works for 7 days. |
+
+<Aside type="caution">
+After a new install, `ay` starts Claude Code without permission prompts, so it changes the gateway without asking. [Turn the prompts on](/docs/install/#turn-the-permission-prompts-on)
+</Aside>
+
+## ay-models: ask other models
+
 | Say | Tool | What happens |
 |---|---|---|
 | "Which models can I ask, and what do they cost?" | `list_models` | Shows the models of this key |
@@ -234,13 +271,5 @@ Header   Authorization: Bearer YOUR-KEY
 | "Who sells DeepSeek for the least?" | `compare_prices` | Compares the models of this key |
 
 It can't change the gateway. The other model sees only what your agent sends it.
-
-## Take it out again
-
-| Server | Type |
-|---|---|
-| `ay` | `ay mcp uninstall` |
-| <code style="white-space:nowrap">ay-gateway</code> | `claude mcp remove --scope user ay-gateway` or `codex mcp remove ay-gateway` |
-| <code style="white-space:nowrap">ay-models</code> | `claude mcp remove --scope user ay-models` or `codex mcp remove ay-models` |
 
 Without an agent: [Ask AI in the back office](/docs/ask-ai/) or [Keys](/docs/keys/).
