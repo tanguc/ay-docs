@@ -27,16 +27,19 @@ A key is the password an app shows to your gateway, the program that passes requ
 />
 
 <ForAgent>
-Ask what is open: name, accounts, limit, end date. Use the commands under "Terminal", with `~/.local/bin/ay`. `ay list` has the account names. `add` and `renew` print only the key on stdout, so send it on unseen:
+Ask what is open: account, limit, end date. Use the commands under "Terminal", with `~/.local/bin/ay`.
 
-```sh
-~/.local/bin/ay key add shop-bot --accounts claude-work | pbcopy
-```
+- `ay list` has the account names. `add` prints only the key, so send it on unseen, and say that it is in the clipboard:
 
-- `pause`, `remove`, `renew` without `--overlap`, and a limit that stops the key now need `--yes`.
-- The tools call a key a consumer. For an account that is not in `ay list`, use `consumer_create` (`name`, `accounts` with ids from `consumers_list`, `tokens_per_day`), and behind it `| jq -r '.result.content[0].text | fromjson | .key' | pbcopy`.
-- Same accounts as another key: `consumer_set_accounts` with `same_as`, and `force: true` for a key made by `ay`.
-- What each key used: `consumer_usage` with `from` and `to`.
+  ```sh
+  ~/.local/bin/ay key add shop-bot --accounts claude-work | pbcopy
+  ~/.local/bin/ay key limits shop-bot --per-day 3M
+  ```
+
+- `renew` prints the new key too, so it also needs `| pbcopy`.
+- Add `--yes` to `pause` and `remove`, to `renew` without `--overlap`, and to a limit that stops the key now.
+- For an account that `ay list` does not have, such as a bought key: `consumer_create` with `name`, `accounts` and `tokens_per_day`.
+- What each key used this month: `usage_stats` with `{"group_by": "consumer", "from": "2027-01-01", "top": 100}`, from the first day of the month.
 </ForAgent>
 
 <AskOrDo page="keys" asks={[
@@ -64,7 +67,7 @@ Ask what is open: name, accounts, limit, end date. Use the commands under "Termi
 On the Mac with the gateway:
 
 ```sh
-ay key add recipe-app --accounts work,personal
+ay key add recipe-app --accounts claude-work,claude-personal
 ```
 
 The last line is the key. It has no limit and no end date. Its accounts answer [as the gateway does](/docs/two-accounts/#four-ways-to-take-turns).

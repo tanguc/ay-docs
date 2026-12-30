@@ -52,7 +52,7 @@ It grows fast: each request holds the whole conversation so far. Nothing is dele
 Other sizes, or another disk: [all settings](https://github.com/tanguc/ay-logbook/blob/main/docs/configuration.md#archiveyaml).
 
 <ForAgent>
-- Skip step 1 if `~/.config/llm-archive/archive.yaml` exists: it would be overwritten.
+- Look first: `df -h ~` must show more than 20 GB free, or nothing is kept, without an error. Skip step 1 if `~/.config/llm-archive/archive.yaml` exists: it would be overwritten.
 - Step 2 restarts the gateway and cuts off answers in other windows. Ask first.
 - The installer says it kept `config.yaml`? Use the tool `plugin_config_set` with `{"id": "archive", "config": {"enabled": true, "settings_file": "/Users/ada/.config/llm-archive/archive.yaml"}}` and the user's own folder.
 - Check: `plugins_list` shows `archive` with `registered` and `effective_enabled` true.

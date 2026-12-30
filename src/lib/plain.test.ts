@@ -16,7 +16,7 @@ test('links lead to the plain pages, and into the back office', () => {
 });
 test('tabs keep their names, the ask is not repeated to the agent, its own part is there', () => {
   const page = '<AskOrDo page="keys" asks={[\n  "Make it > fast",\n]}>\n\n<Tabs syncKey="k">\n<TabItem label="Terminal">\nType it.\n</TabItem>\n</Tabs>\n\n</AskOrDo>\n\n<ForAgent>\nUse `consumer_create`.\n</ForAgent>';
-  expect(p(page)).toBe('**Terminal:**\nType it.\n\nUse `consumer_create`.\n');
+  expect(p(page)).toBe('**Terminal:**\nType it.\n\n**You, the agent:**\n\nUse `consumer_create`.\n');
 });
 test('a note stays a note', () => {
   expect(p('<Aside type="caution">\nMind this.\n</Aside>')).toBe('> **Caution:** Mind this.\n');

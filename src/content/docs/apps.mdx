@@ -32,19 +32,20 @@ Your code can use your accounts through the gateway. Change two things: the addr
 />
 
 <ForAgent>
-Ask first: which account, a daily limit or none, where the app runs. `127.0.0.1` works only on the Mac with the gateway.
+Ask first: which account, a limit or none, where the app runs. `127.0.0.1` works only on the computer with the gateway.
 
-1. Make the key unseen. `ay list` has the account names. `.env` must be in `.gitignore`. For Codex, write `export AY_KEY=` into `~/.zshrc` instead:
+1. Make the key unseen. `ay list` has the account names. `.env` must be in `.gitignore`:
 
    ```sh
    K=$(~/.local/bin/ay key add my-app --accounts claude-work) && printf '\nAY_KEY=%s\n' "$K" >> .env
    ~/.local/bin/ay key limits my-app --per-day 3M
    ```
 
-2. The tool `consumer_setup` (`name`: `my-app`) lists the addresses and models of this key. Keep the model of the code if it is there, else ask which one to take.
+   For Codex, write `export AY_KEY=%s` into `~/.zshrc` instead.
+2. The tool `consumer_setup` with `name` `my-app` lists the addresses and models of this key. Keep the model of the code if it is there, else ask which one to take.
 3. Change address and key where the code makes its client. Then send one short request through the app.
 
-After an error, `request_tries` (`consumer`: the name of the key) says who refused and why. In Cursor, the user types the values.
+An error: `request_tries` with `consumer` `my-app` says who refused and why. The table at the end has the fix. In Cursor, the user types the values.
 </ForAgent>
 
 <AskOrDo page="apps" asks={[

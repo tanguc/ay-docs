@@ -35,13 +35,13 @@ Say what you want in Claude Code or Codex, and it's done. An agent gets its tool
 <ForAgent>
 - To connect yourself, run `ay mcp install` and the command for your app under "Connect ay-gateway". Run it as it is: it fills in the key without showing it. GitHub Copilot: `copilot mcp add --transport http --header "Authorization: Bearer $(cat ~/.config/ay/main.management-key)" ay-gateway http://127.0.0.1:8317/mcp`.
 - `claude mcp list` or `codex mcp list` shows what is there already, and afterwards if it works.
-- `ay-models` needs a key. Take the account from `ay list`, and use `$KEY` for `YOUR-KEY` in the same shell call:
+- `ay-models` needs a key. Take the account from `ay list`, and write `$KEY` for `YOUR-KEY` in the same shell call:
 
-```sh
-KEY=$(~/.local/bin/ay key add ask-models --accounts personal) && ~/.local/bin/ay key limits ask-models --per-day 3M
-```
+  ```sh
+  KEY=$(~/.local/bin/ay key add ask-models --accounts claude-personal) && ~/.local/bin/ay key limits ask-models --per-day 3M
+  ```
 
-- The tools are there in a new session only. Say so. Until then use `gw` from above.
+- The tools are there in a new session only. Say so. Until then use `bash /tmp/gw`.
 - Taken out again? Offer to remove the key too: `ay key remove ask-models --yes`.
 </ForAgent>
 

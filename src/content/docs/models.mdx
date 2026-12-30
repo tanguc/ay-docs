@@ -23,10 +23,10 @@ Claude Code has four places for a model. You choose which model of your account 
 <ForAgent>
 `~/.local/bin/ay models claude-work` prints the models in use and all you can choose from. With the flags below it changes them.
 
-Another model when the account is full: ask which one, because the answers then come from it.
+Another model when the account is full: ask which one, because the answers then come from it. Take its name from that list. A wrong name is not refused.
 
-- On another account: `consumer_create` with `name` `work-or-gpt`, `accounts` (both ids, in `consumers_list` under the keys `work` and `codex-work`), `order` `fill-first`, `next_models` `{"on": true, "models": ["gpt-6-luna"]}` and `users` `["me"]`. Then `~/.local/bin/ay sync` makes `ay-work-or-gpt`. Leave the key `work` as it is: a new sign-in would undo it. The error `choose_person`: the user [opens the back office once](/docs/back-office/), then try again.
-- On the same account: `consumer_set_accounts` with `name` `work`, `order` `fill-first`, `next_models`, and `force` `true` once the user agreed.
+- **On another account:** `consumer_create` with `name` `work-or-gpt`, `accounts` (the ids of both, the first answers first), `order` `fill-first`, `next_models` `{"on": true, "models": ["gpt-6-luna"]}` and `users` `["me"]`. Then `~/.local/bin/ay sync` makes `ay-work-or-gpt`. Leave the key of `ay-claude-work` as it is: a new sign-in would undo it.
+- **On the same account:** `consumer_set_accounts` with `name` (its key), `order` `fill-first` and `next_models`.
 </ForAgent>
 
 <AskOrDo page="models" asks={[

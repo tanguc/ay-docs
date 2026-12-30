@@ -28,7 +28,7 @@ export function plain(body: string, site: string): string {
     .replace(/<(?:Link)?Card\b([^>]*?)\/>/g, (_, a) => `- [${attr(a, 'title')}](${attr(a, 'href')}): ${attr(a, 'description')}`)
     .replace(/<Card\b([^>]*)>([\s\S]*?)<\/Card>/g, (_, a, text) => `**${attr(a, 'title')}**\n${flat(text.trim())}`)
     .replace(/<Aside\b([^>]*)>([\s\S]*?)<\/Aside>/g, (_, a, text) => `> **${attr(a, 'title') || (attr(a, 'type') === 'caution' ? 'Caution' : 'Note')}:** ${text.trim().replace(/\n/g, '\n> ')}`)
-    .replace(/<\/?ForAgent>/g, '')
+    .replace(/<ForAgent>\s*/g, '**You, the agent:**\n\n').replace(/<\/ForAgent>/g, '')
     .replace(/!\[([^\]]*)\]\([^)]*\)/g, 'Picture: $1')
     .replace(/<a\b([^>]*)>([\s\S]*?)<\/a>/g, (_, a, text) => `[${text.replace(/<\/?[a-z][^>]*>/g, '')}](${attr(a, 'href')})`)
     .replace(/<code\b[^>]*>([\s\S]*?)<\/code>/g, '`$1`').replace(/<br\s*\/?>/g, ' ')

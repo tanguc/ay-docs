@@ -14,11 +14,11 @@ import ForAgent from '../../components/ForAgent.astro';
 See what is left of each plan and who used it.
 
 <ForAgent>
-- Left: tool `accounts_list` (`limits`: `used_percent`, `resets_at`). Newer for Claude: `account_usage`.
-- Used: `usage_stats` with `{"group_by": "consumer"}` (a key), then `account`, `model` or `app`. Without `from` and `to`: the last 7 days.
-- Own price: ask for the price of cached text too, or it counts as `input`. Read `config_get` with `path` `observability/usage/usage-prices` (Not Found: none yet), put yours in front, and give `config_set` the whole list as `value`: `[{"model": "acme-large*", "input": "3", "output": "15", "cache-read": "0.3"}]`.
-- Sellers: `compare_prices` with `{"query": "deepseek"}` knows those that are accounts here. Prices missing? Ask, set `observability/usage/fetch-usage-prices` to `true`, wait 2 minutes.
-- An app sees everybody's usage and all account names: ask, then `consumer_set_usage_access` with `name` and `"access": "all"`.
+- **Left:** tool `accounts_list` (`limits`: `used_percent`, `resets_at`). Newer for Claude: `account_usage`. No `limits`: this account has not answered yet, or never says it.
+- **Used:** `usage_stats` with `{"group_by": "consumer", "top": 100}` (a key), then `account`, `model` or `app`. `from` is a day like `2027-01-01`. Without it: the last 7 days.
+- **Own price:** ask for the price of cached text too, or it counts as `input`. Read `config_get` with `path` `observability/usage/usage-prices` (`not_found`: none yet), put yours in front, and give `config_set` the whole list as `value`: `[{"model": "acme-large*", "input": "3", "output": "15", "cache-read": "0.3"}]`.
+- **Sellers:** `compare_prices` with `{"query": "deepseek"}` knows those that are accounts here. Prices missing? Ask, set `observability/usage/fetch-usage-prices` to `true`, wait 2 minutes.
+- **An app sees everybody's usage** and all account names: ask, then `consumer_set_usage_access` with `name` and `"access": "all"`.
 </ForAgent>
 
 <AskOrDo page="usage" asks={[

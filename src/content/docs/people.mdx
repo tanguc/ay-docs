@@ -66,14 +66,11 @@ Her computer can open the link only if your gateway has an [https address](/docs
 For a role of your own, open <Office to="/access?tab=roles">Roles</Office>, select the closest one and click **New role**. Tick its rights, then **Save**.
 
 <ForAgent>
+Inviting, roles, links, passwords and removing a person need the user's own password: open the page with `open` and say what to click. The keys you can do:
 
-**You, the agent:** inviting, roles, new links, passwords and removing a person ask for the user's own password. Open the page for them with `open` and say what to click. You can do the keys:
-
-- **Who Ada is:** tools take her id. `consumers_list` has it under `users` of a key she uses. If not, `admin_audit` with `limit` 1000 has it as `person_id` next to her name. Not there either: she has not opened her invite, so the user adds her by hand. `"me"` is the only owner.
-- **Give:** `consumer_change_users` with `name` and `add`, a list of ids. For a new key, `consumer_create` takes `users`.
-- **Ada leaves:** find her keys in `consumers_list` and show the user the list. Only she uses it: `consumer_revoke`. Others use it too: `consumer_change_users` with `remove`, then `consumer_replace_key`. Connected computers of the others get the new key by themselves. Then the user removes her from the back office.
-- **Error `protected`:** say that a command of `ay` may run on this key, ask, then repeat with `force: true`.
-
+- **Who Ada is:** tools take her id, not her name. It is under `users` in `consumers_list`, or in `admin_audit` with `limit` 1000, as `person_id` next to `person`. In neither: she has not opened her invite. `"me"` is the owner, if there is only one.
+- **Give:** `consumer_change_users` with `name` and `add`, a list of ids. A new key: `consumer_create` with `name`, `accounts`, `users` and `tokens_per_day`.
+- **She leaves:** show the user her keys from `consumers_list`. Only hers: `ay key remove NAME --yes`. Shared: `consumer_change_users` with `remove`, then `ay key renew NAME --yes`. The computers of the others get the new key by themselves. Then the user removes her from the back office.
 </ForAgent>
 
 <AskOrDo page="people" asks={[

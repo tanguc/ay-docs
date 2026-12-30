@@ -62,14 +62,12 @@ Click a key in **Keys** to see its accounts and what is left of them.
 **Usage** shows who used how much. Choose a time, a key, an account, a model or an app.
 
 <ForAgent>
-
-**You, the agent:** you can't see this page, but you get the same with tools.
+You can't see this page, but you get the same with tools.
 
 - **What needs the user:** in `accounts_list` every enabled account with `state` `needs_sign_in`, `plan_ended` or `error`, or with a `used_percent` over 90 in `limits`. In `consumers_list` every key with `state` `no_accounts`, or `rules.expires_at` within 7 days. Then `ay doctor`. A sign-in is for the user.
 - **Who changed what:** `admin_audit` with `since`, such as `2026-01-31T00:00:00Z`. No `person` means that it was done with the admin key, for example by `ay` or an agent.
 - **Take back who answers:** `consumer_undo_accounts` with `name`. Call it once: a second call brings the change back.
-- **Older settings:** `config_versions_list`, then `config_version_diff` with the `id`. Show the user what would change, and only after a yes `config_version_restore`.
-
+- **Settings of yesterday:** `config_versions_list`, the newest version with a `time` before today. None? Say so. `config_version_diff` with its `id` says what changes. Tell the user, and after a yes `config_version_restore`.
 </ForAgent>
 
 <AskOrDo page="back-office" asks={[

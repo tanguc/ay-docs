@@ -27,16 +27,14 @@ Ask about your gateway in your own words, or say what to change. Nothing changes
 />
 
 <ForAgent>
+Everybody's questions go to the accounts that answer, so ask which ones if the user did not say. Then:
 
-**You, the agent:** everybody's questions go to the accounts that answer, so ask which ones if the user did not say. Then:
+1. `consumer_create` with `name` `ask-ai` and `accounts`. Add `tokens_per_day` if the user wants a limit. Nobody has to paste this key.
+2. `consumer_setup` with `name` `ask-ai` lists its `models`. Let the user pick one that can use tools.
+3. `config_set` with `path` `management/ask-ai` and `value` `{"consumer": "ask-ai", "model": "THE_MODEL", "per-day": 100}`.
+4. Check with `consumer_who_answers`, with that `name` and `model`: `answers` has an account.
 
-1. `consumer_create` with `name` `ask-ai` and `accounts`, each one by its id from `consumers_list`. Add `tokens_per_day` if the user wants a limit. Nobody needs this key, so don't show it.
-2. `consumer_setup` with `name` `ask-ai` lists the `models` it can use. Let the user pick one that can use tools.
-3. `config_set` with `path` `management/ask-ai` and `value` `{"consumer": "ask-ai", "model": "THE_MODEL", "per-day": 100}`. It works without a restart.
-4. Check with `consumer_who_answers`, with that `name` and `model`.
-
-Another model or number: read `management/ask-ai` with `config_get`, then `config_set` with all three values, since it replaces everything. Off: `config_delete` with the same `path`. What it used: `usage_stats` with `consumer` `ask-ai` and `from`. You can't use the chat itself, it is only in the back office.
-
+Another model: `config_set` with `path` `management/ask-ai/model` and the name as `value`. The number: `management/ask-ai/per-day`. Off: `config_delete` with `path` `management/ask-ai`. What it used: `usage_stats` with `consumer` `ask-ai` and `from`. You can't use the chat itself.
 </ForAgent>
 
 <AskOrDo page="ask-ai" asks={[

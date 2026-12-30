@@ -36,21 +36,21 @@ Your second Mac uses the accounts of your gateway. You don't sign in to them aga
 <ForAgent>
 Ask which computer this is. The tools work only on the one with the gateway.
 
-**The one with the gateway.** Step 2 is the tool `consumer_change_users`: `name` from `consumers_list`, `add: ["me"]`. `choose_person` means: step 1 is missing. Steps 1 and 3 are for the user.
+**The one with the gateway.** Step 2 is the tool `consumer_change_users` with `name` and `add` `["me"]`, once for each key. Steps 1 and 3 are for the user.
 
-**The other Mac.** No `ay` there is normal: don't follow `agent.md`. Ask whether Claude Code should ask before it runs commands. Install with `--components ay --yes --no-login`, and `--ask-permissions` after a yes. Then connect in the background, and show the user the code and link from the file. It is done at `Connected as`:
+**The other Mac.** No `ay` there is normal: don't follow `agent.md`. Ask whether Claude Code should ask before it runs commands. Install with `--components ay --yes --no-login`, and `--ask-permissions` after a yes. Then connect in the background, and show the user the code and the link in the file. It is done at `Connected as`:
 
 ```sh
 nohup ~/.local/bin/ay connect https://ay.example.com < /dev/null > /tmp/ay-connect.txt 2>&1 &
 ```
 
-The tunnel, before that. If SSH refuses, the user opens it:
+For the tunnel, run this first and leave the address out above. If SSH refuses, the user opens the tunnel:
 
 ```sh
 ssh -f -N -o BatchMode=yes -o ExitOnForwardFailure=yes -L 8317:127.0.0.1:8317 ada@mac-mini.local
 ```
 
-**A lost computer.** First the user clicks **Take away**, or it gets the new keys too. Then renew the keys that name this user under `users` in `consumers_list`, with `--yes`.
+**A lost computer.** First the user clicks **Take away**, or it gets the new keys too. Then run `ay key renew NAME --yes` for each key in `consumers_list` that has this user under `users`.
 </ForAgent>
 
 <AskOrDo page="another-computer" note="The first two are for the other Mac, the last two for the computer with the gateway." asks={[
@@ -98,15 +98,6 @@ ssh -f -N -o BatchMode=yes -o ExitOnForwardFailure=yes -L 8317:127.0.0.1:8317 ad
 
    ```sh
    ssh -N -L 8317:127.0.0.1:8317 ada@mac-mini.local
-   ```
-
-   In `~/.config/ay/config.yaml`, add the line `remote: true` below `url:`
-
-   ```yaml
-   gateways:
-     main:
-       url: http://127.0.0.1:8317
-       remote: true
    ```
 
    In a second window:
@@ -182,6 +173,6 @@ ay disconnect https://ay.example.com
 | `does not know this computer any more` | Connect again. It was taken away, unused for 90 days, or you set a new password with a link. |
 | `no command for claude-work: config.yaml has a profile` | This Mac has an account of that name. Make a key with another name. |
 | `would send your keys where others can read them` | You typed an `http://` address. Use https or the tunnel. |
-| `FAIL gateway main` in `ay doctor`, after connecting by https | Normal on a Mac without a gateway of its own. |
+| `FAIL gateway main` in `ay doctor`, after connecting | Normal on a Mac without a gateway of its own. |
 
 Next: [people and passwords](/docs/people/), or [fix another problem](/docs/troubleshooting/).

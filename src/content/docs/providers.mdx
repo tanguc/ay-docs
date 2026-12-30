@@ -27,21 +27,22 @@ Use Claude Code with ChatGPT, Copilot, Gemini and others. Each account gets its 
 />
 
 <ForAgent>
-**A plan, new or signed out.** Run this in the background, with `claude-`, `codex-`, `copilot-` or `gemini-` and the name. For a company GitHub add `--host acme.ghe.com`.
+**A plan, new or signed out.** Start it in the background, with `claude-`, `codex-`, `copilot-` or `gemini-` and the name. For a company GitHub add `--host acme.ghe.com`.
 
 ```sh
-nohup ~/.local/bin/ay login codex-work --yes > /tmp/ay-login.txt 2>&1 &
+nohup ~/.local/bin/ay login codex-work --yes < /dev/null > /tmp/ay-login.txt 2>&1 &
+sleep 8; grep -oE 'https://[^ ]+|device code: .*' /tmp/ay-login.txt
 ```
 
-Give the user the link in that file, for Copilot also the code. Done: the file names the command.
+Open the link with `open`, and show it to the user, for Copilot also the code. Ignore what the file says about SSH. Done: the file ends with `run:` and the command.
 
 **A bought key.** Ask which models. The user copies the key, you take it from the clipboard:
 
 ```sh
-gw '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"provider_key_add","arguments":{"provider":"openai-compatibility","entry":{"name":"openrouter","base-url":"https://openrouter.ai/api/v1","api-key-entries":[{"api-key":"'"$(pbpaste)"'"}],"models":[{"name":"MODEL"}]}}}}'
+[ "$(pbpaste | wc -c)" -gt 20 ] && bash /tmp/gw provider_key_add '{"provider":"openai-compatibility","entry":{"name":"openrouter","base-url":"https://openrouter.ai/api/v1","api-key-entries":[{"api-key":"'"$(pbpaste)"'"}],"models":[{"name":"MODEL"}]}}'
 ```
 
-For Anthropic (`provider` `claude`) and Google (`gemini`), `entry` is only `{"api-key": "..."}`. When `accounts_list` says `active`, call `consumer_create` with `name`, `accounts` (its `account_ids`) and `users` `["me"]`, then `~/.local/bin/ay sync`. Error `choose_person`: the user [opens the back office once](/docs/back-office/).
+For Anthropic (`provider` `claude`) and Google (`gemini`), `entry` is only `{"api-key": "..."}`. Run it once. `accounts_list` then has the account with its `account_ids`. Test the key with `credential_verify`, `name` is that id. Then call `consumer_create` with `name`, `accounts` (the id) and `users` `["me"]`, and run `~/.local/bin/ay sync`.
 
 **Kimi:** `login_start` with `provider` `kimi` gives the link. Once `login_status` with its `state` says `ok`, make the key the same way.
 </ForAgent>

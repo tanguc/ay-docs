@@ -61,12 +61,12 @@ Several accounts, one key: see which account answers, and why the others don't.
 />
 
 <ForAgent>
-In a session of `ay`, `$AY_PROFILE` is the command without `ay-`. The key of `ay-claude-work` is `work`, the one of `ay-codex-work` is `codex-work`. `consumers_list` has all names.
+`$AY_PROFILE` is the command of this session, without `ay-`.
 
-- Who answers: `consumer_who_answers` with `name` and `model`, which `~/.local/bin/ay models claude-work` prints. Each account has its `reasons`, such as `limit_reached` with `until`. The table below says what to do.
-- Who answered: `usage_stats` with `group_by` `account`, `consumer` (the key) and `from`, a time like `2027-01-31T18:00:00Z`. Failed requests: `request_tries` with `consumer`.
-- A plan that is `off`: ask, then `credential_set_status` with `name` (the `id` of the account) and `disabled` `false`.
-- `needs_sign_in`: [sign in again](/docs/providers/), together with the user.
+- **Who answers:** `consumer_who_answers` with `name` (the key) and `model`. `~/.local/bin/ay models claude-work` prints the models. `answers` has who gets the next request, `reasons` why the others don't, such as `limit_reached` with `until`. The table below says what to do. Leave out the accounts with `not_in_accounts`: they don't belong to this key.
+- **Who answered:** `usage_stats` with `group_by` `account`, `consumer` (the key) and `from`, a time like `2027-01-31T18:00:00Z`. Failed requests: `request_tries` with `consumer`.
+- **A plan that is `off`:** ask, then `credential_set_status` with `name` (the `id` of the account) and `disabled` `false`.
+- **`needs_sign_in`:** [sign in again](/docs/providers/), together with the user.
 </ForAgent>
 
 <AskOrDo page="who-answers" asks={[

@@ -33,8 +33,7 @@ Your gateway at your own address. You reach it from everywhere. Nobody else gets
 | A name | `ay.example.com` on this page. Its DNS record points to the server |
 
 <ForAgent>
-
-**You, the agent:** you work on the user's computer and reach the server over SSH. `HOST` below is their login, such as `ada@203.0.113.5`. Write their address in place of `ay.example.com` everywhere. A link to `http://localhost:8317/admin` means `https://ay.example.com/admin` on this page.
+You work on the user's computer and reach the server over SSH. `HOST` below is their login, such as `ada@203.0.113.5`. Write their address in place of `ay.example.com` everywhere. A link to `http://localhost:8317/admin` means `https://ay.example.com/admin` on this page.
 
 A gateway is there already, and they want a backup, an update or help? Go to "Backup, update, logs". For a new one, look first and change nothing:
 
@@ -237,8 +236,7 @@ The first sign-in works only on the server itself. SSH takes you there.
 </Steps>
 
 <ForAgent>
-
-**You, the agent:** open the tunnel and the page, and put the key in the user's clipboard. Never print it.
+Open the tunnel and the page, and put the key in the user's clipboard. Never print it.
 
 ```sh
 ssh -fNM -S ~/.ssh/ay-tunnel -o ExitOnForwardFailure=yes -L 9000:127.0.0.1:8317 HOST > /dev/null 2>&1
@@ -279,8 +277,7 @@ ay-claude-work
 ```
 
 <ForAgent>
-
-**You, the agent:** if `~/.local/bin/ay` is missing, add `--yes --no-login` to the first command. Then start this in the background, because it waits for the user:
+If `~/.local/bin/ay` is missing, add `--yes --no-login` to the first command. Then start this in the background, because it waits for the user:
 
 ```sh
 nohup ~/.local/bin/ay connect https://ay.example.com --no-browser > /tmp/ay-connect.txt 2>&1 &
@@ -306,16 +303,17 @@ journalctl -u ay-gateway -f
 ```
 
 <ForAgent>
+A restart stops answers that are on their way, so ask before a backup or an update. Send the lines with `run` from above, and check afterwards as after step 2. Leave out `-f` in `journalctl`, or it never ends: use `-n 50 --no-pager`. No answer from outside? Look at `systemctl status ay-gateway caddy` and `journalctl -u caddy`. If both run well, the firewall of the hosting company may block 80 and 443, which only the user can open.
 
-**You, the agent:** a restart stops answers that are on their way, so ask before a backup or an update. Send the lines with `run` from above, and check afterwards as after step 2. Leave out `-f` in `journalctl`, or it never ends: use `-n 50 --no-pager`. No answer from outside? Look at `systemctl status ay-gateway caddy` and `journalctl -u caddy`. If both run well, the firewall of the hosting company may block 80 and 443, which only the user can open.
-
-The tools of the gateway on the server, such as `accounts_list`, work with this `gw` in place of the one at the top. The admin key stays on the server.
+The tools of the gateway on the server, such as `accounts_list`, work with `/tmp/gw` from the top once this file is there. The admin key stays on the server. In place of `ay key renew` and `ay key remove`, use `consumer_replace_key` and `consumer_revoke`.
 
 ```sh
-gw() { printf %s "$1" | ssh HOST 'sudo bash -c "curl -s http://127.0.0.1:8317/mcp -H @<(printf \"Authorization: Bearer \"; cat /root/ay-admin-key) -H \"Content-Type: application/json\" -H \"Accept: application/json, text/event-stream\" -d @-"'; }
-gw '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"accounts_list","arguments":{}}}'
+cat > /tmp/gw-server <<'EOF'
+ssh HOST 'curl -sS http://127.0.0.1:8317/mcp -H @<(printf "Authorization: Bearer "; sudo cat /root/ay-admin-key) \
+  -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" --data-binary @-'
+EOF
+GW_SEND='bash /tmp/gw-server' bash /tmp/gw accounts_list
 ```
-
 </ForAgent>
 
 ## Or open the gateway on your Mac

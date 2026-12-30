@@ -13,9 +13,10 @@ Most settings are switches in the back office, on <Office to="/settings">Setting
 <ForAgent>
 Don't edit the file. Read with the tool `config_get` and write with `config_set`: `path` is `routing/retry/request-retry`, `value` is `2`. A list is replaced whole. Never send back text from `config_yaml_get`, its keys are masked.
 
-- One account until it is full: `routing_set` with `fill-first`. It counts only for keys whose `answers.order` in `consumers_list` is `gateway`. Tell the user which keys have another order.
-- Proxy: test it first with `curl -sS -o /dev/null -x <proxy> https://api.anthropic.com`. A wrong one stops every answer, yours too.
-- Earlier settings: `config_versions_list`, then `config_version_diff`. Tell the user what changes, and after a yes `config_version_restore`. For a broken file: `config_file_check`, then `config_file_put_back`.
+- **One account until it is full:** `routing_set` with `strategy` `fill-first`. It counts only for keys whose `answers.order` in `consumers_list` is `gateway`. Tell the user which keys have another order.
+- **Proxy:** test it first with `curl -sS -o /dev/null -x <proxy> https://api.anthropic.com`. It prints nothing? Then set `requests/proxy-url`. A wrong one stops every answer, yours too.
+- **Earlier settings:** `config_versions_list`. Those of yesterday are the newest version with a `time` before today. None? Say so. `config_version_diff` with its `id` says what changes. Tell the user, and after a yes `config_version_restore`.
+- **A broken file:** `config_file_check`, then `config_file_put_back`.
 - No tool restarts the gateway. Use the command below, after a yes.
 </ForAgent>
 
