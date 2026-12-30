@@ -1,0 +1,36 @@
+# builds the docs and keeps the result as a release. the server takes one by its tag and checksum
+name: publish
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['README.md']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Bun
+        run: npm install --global bun@1.4.5
+      - run: bun install --frozen-lockfile
+      - run: bun test src
+      - run: bun run build
+      - name: Keep the result
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          tag="site-${GITHUB_SHA::12}"
+          tar -C dist --owner=0 --group=0 --numeric-owner --sort=name --mtime='@0' -czf ay-docs-site.tar.gz .
+          sha256sum ay-docs-site.tar.gz | tee checksums.txt
+          gh release view "$tag" >/dev/null 2>&1 && { echo "$tag is there already"; exit 0; }
+          gh release create "$tag" ay-docs-site.tar.gz checksums.txt --target "$GITHUB_SHA" --title "$tag" --notes "The built docs of $GITHUB_SHA"
