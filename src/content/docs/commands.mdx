@@ -115,13 +115,13 @@ More: [choose what /model offers](/docs/models/).
 
 | Command | What it does |
 |---|---|
-| `ay key add recipe-app --accounts claude-work,claude-personal` | Makes a key and shows it once |
+| `ay key add recipe-app --accounts claude-work,claude-personal` | Makes a key for 90 days and shows it once. `--expires` sets another last day |
 | `ay key list` | Shows all keys and their accounts |
 | `ay key limits recipe-app` | Shows its limits and what it used |
 | `ay key pause recipe-app` | Stops it for a while |
 | `ay key resume recipe-app` | Lets it work again |
-| `ay key renew recipe-app` | Makes a new key. The old one stops at once |
-| `ay key renew recipe-app --overlap 7d` | The old one works 7 more days |
+| `ay key renew recipe-app` | Makes a new key. The old one works 7 more days |
+| `ay key renew recipe-app --overlap none` | The old one stops at once |
 | `ay key remove recipe-app` | Removes it |
 
 Flags of `ay key limits`:

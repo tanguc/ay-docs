@@ -19,6 +19,7 @@ const text = (say: string) => `${say} First run curl -fsSL ${url} and follow it.
         </div>
       ))}
       {note && <p set:html={note} />}
+      <slot name="quick" />
     </TabItem>
     <TabItem label="By hand"><slot /></TabItem>
   </Tabs>

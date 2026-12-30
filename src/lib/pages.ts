@@ -1,4 +1,5 @@
 // the menu, also for llms.txt. titles come from the pages: a task starts with a verb, a list is a noun
+export const advanced = ['logbook'];
 export const groups = [
   { label: 'Start', items: ['index', 'install', 'two-accounts', 'providers', 'models', 'back-office'] },
   { label: 'Every day', items: ['who-answers', 'usage', 'ay-bar', 'status-line'] },

@@ -26,9 +26,18 @@ You need a Mac with macOS 13 or later, and a Claude plan, a ChatGPT plan or GitH
   ]}
 />
 
-<AskOrDo page="agent" note="It asks which account you want to use, installs, and shows a link. You sign in yourself, in your browser. No agent yet? Choose <b>By hand</b>. Codex can't open the page? Type <code>/permissions</code> there and choose <b>Ask for approval</b>." asks={[
+<AskOrDo page="agent" note="It asks which account you want to use, installs, and shows a link. You sign in yourself, in your browser. Codex can't open the page? Type <code>/permissions</code> there and choose <b>Ask for approval</b>." asks={[
   "Install AyStack for me.",
 ]}>
+<Fragment slot="quick">
+
+**Or type it yourself**, in the Terminal app:
+
+```sh
+curl -fsSL https://ay.sergentanguc.com/download | bash
+```
+
+</Fragment>
 
 Type this in the Terminal app:
 
@@ -51,7 +60,7 @@ Choose with Up, Down and Enter. Ctrl-C at the first question leaves, and nothing
 | --- | --- |
 | Which account do you want to use? | Choose Claude, ChatGPT / Codex or GitHub Copilot. Copilot also asks where your GitHub is |
 | Claude Code is not on this Mac. Install it? | Press Enter for yes. You see this only when it is missing |
-| To sign in to Claude, open this link in your browser | Press Enter, sign in, come back. Copilot shows a code to type there |
+| To sign in to Claude, open this link in your browser | Press Enter, and your browser opens. Sign in, come back. Copilot shows a code to type there |
 | Name this account | Type a short name, such as `work`. It becomes part of the command |
 | Which models should ay-claude-work use? | Press Enter. You can [change them later](/docs/models/) |
 | Add another account? | Press Enter for no. `ay login` adds one at any time |

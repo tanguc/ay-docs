@@ -20,6 +20,7 @@ export function plain(body: string, site: string): string {
     .replace(/<Flow\b[\s\S]*?\n[ \t]*\/>/g, figure)
     .replace(/<figure\b[\s\S]*?<\/figure>/g, '')
     .replace(/<MacMemory\b[\s\S]*?\/>/g, '')
+    .replace(/<Fragment slot="quick">[\s\S]*?<\/Fragment>/g, '')
     .replace(/<AskOrDo\b[\s\S]*?\]\}[^>]*>|<\/AskOrDo>/g, '')
     .replace(/<Image\b[^>]*alt="([^"]*)"[^>]*\/>/g, 'Picture: $1')
     .replace(/<Office\b([^>]*)>([\s\S]*?)<\/Office>/g, (_, a, text) => `[${text}](${OFFICE}${attr(a, 'to').replace(/^\/$/, '')})`)

@@ -213,3 +213,6 @@ starlight-tabs [role='tab'] { white-space: nowrap }
 .mem-say span { display: block; color: #e6d3c9 }
 .mem-from { color: #a3928a; font-size: .92rem }
 @media (max-width: 600px) { .ask p { margin: 0 } .ask button { position: static; margin-top: 14px; width: 100% } }
+/* the tag of an advanced page in the menu */
+.sidebar-content a:has(.sl-badge) { display: flex; align-items: center; flex-wrap: nowrap; gap: 7px; padding-right: 0 }
+.sidebar-content .sl-badge { flex: none; margin: 0; padding: 1px 5px; border-color: #7d675d; background: none; color: #c7b8b1; font: 600 .66rem/1.4 Archivo, Arial, sans-serif }

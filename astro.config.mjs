@@ -1,6 +1,6 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
-import { groups } from './src/lib/pages.ts';
+import { advanced, groups } from './src/lib/pages.ts';
 import code from './src/styles/code.json' with { type: 'json' };
 
 export default defineConfig({
@@ -24,7 +24,7 @@ export default defineConfig({
       },
       expressiveCode: { themes: [code], styleOverrides: { borderRadius: '14px', borderColor: '#4d3e37', codeBackground: '#120d0b', codeFontFamily: "'JetBrains Mono', Menlo, monospace", frames: { terminalBackground: '#120d0b', terminalTitlebarBackground: '#211815', terminalTitlebarBorderBottomColor: '#4d3e37', editorTabBarBackground: '#211815', editorActiveTabBackground: '#120d0b', frameBoxShadowCssValue: 'none' } } },
       head: [{ tag: 'meta', attrs: { property: 'og:image', content: 'https://ay.sergentanguc.com/docs/social.png' } }],
-      sidebar: groups,
+      sidebar: groups.map(g => ({ ...g, items: g.items.map(slug => advanced.includes(slug) ? { slug, badge: { text: 'Advanced', variant: 'note' } } : slug) })),
     }),
   ],
 });

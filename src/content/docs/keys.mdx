@@ -39,7 +39,7 @@ Ask what is open: account, limit, end date. Use the commands under "Terminal", w
   ```
 
 - `renew` prints the new key too, so it also needs `| pbcopy`.
-- Add `--yes` to `pause` and `remove`, to `renew` without `--overlap`, and to a limit that stops the key now.
+- Add `--yes` to `pause` and `remove`, to `renew` with `--overlap none`, and to a limit that stops the key now.
 - For an account that `ay list` does not have, such as a key you bought: `consumer_create` with `name`, `accounts` and `tokens_per_day`.
 - What each key used this month: `usage_stats` with `{"group_by": "consumer", "from": "2027-01-01", "top": 100}`, from the first day of the month.
 </ForAgent>
@@ -72,7 +72,7 @@ On the Mac with the gateway:
 ay key add recipe-app --accounts claude-work   # two accounts: claude-work,claude-personal
 ```
 
-The last line is the key. It has no limit and no end date. Two accounts answer [as the gateway does](/docs/two-accounts/#how-they-take-turns).
+The last line is the key. It works for 90 days. Add `--expires none` for a key without an end. Two accounts answer [as the gateway does](/docs/two-accounts/#how-they-take-turns).
 
 </TabItem>
 </Tabs>
@@ -121,11 +121,11 @@ A key made in the terminal also asks for its name.
 ```sh
 ay key pause recipe-app
 ay key resume recipe-app
-ay key renew recipe-app --overlap 7d    # the old key works 7 more days
+ay key renew recipe-app                 # the old key works 7 more days
 ay key remove recipe-app                # revoke it, for good
 ```
 
-Without `--overlap`, the old key stops at once.
+With `--overlap none`, the old key stops at once.
 
 </TabItem>
 </Tabs>

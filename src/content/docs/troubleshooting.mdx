@@ -84,6 +84,7 @@ With Homebrew, type `ay --port 8417`. Then read 8417 for 8317 in these docs, and
 | You see | Do this |
 | --- | --- |
 | `no account is signed in` | `ay login` |
+| The browser does not open | Press Enter in the terminal. Over SSH, copy the link into your browser |
 | `This is already ay-claude-work; its sign-in was renewed.` | Fine, if you wanted that. For another account, sign out in the browser first, then `ay login` |
 | `ay-bulkhead ... is not installed on this gateway` | Two accounts of one provider need this part. Install it, then `ay login` again |
 
@@ -156,7 +157,12 @@ Do this on the Mac with the gateway. Sign in with **Admin key**, open your name 
 | `Apple could not verify ay-bar` | Click **Done**. In System Settings, **Privacy & Security**, click **Open Anyway** |
 | It asks for the keychain again and again | Choose **Always Allow**, not **Allow** |
 | `ay-gateway refused the key.` | Give ay-bar a new key, below |
+| `ay-bar in /Applications stays as it is: you cannot write there` | Update it with your Mac password, below |
 | Nothing in the menu bar | It can hide behind the notch. `open aybar://open` shows its window |
+
+```sh title="Update ay-bar with your Mac password"
+curl -fsSL https://ay.sergentanguc.com/download | bash -s -- --use-sudo
+```
 
 ```sh title="Give ay-bar a new key"
 curl -fsSL https://ay.sergentanguc.com/download | bash -s -- --new-ay-bar-key
